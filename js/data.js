@@ -42,7 +42,7 @@
     let list = null;
     if (/^https?:/.test(location.protocol)) {
       try {
-        const res = await fetch('assets/phrasedata.csv', { cache: 'no-cache' });
+        const res = await fetch('assets/quotes.csv', { cache: 'no-cache' });
         if (res.ok) list = parseCSV(await res.text());
       } catch (e) { /* fall through to embedded copy */ }
     }

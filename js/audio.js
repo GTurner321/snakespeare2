@@ -1,33 +1,64 @@
 /* ==========================================================================
    SNAKESPEARE — audio.js
-   Background music: "Greensleeves" (anon., 16th c.) played on a synthesised
-   lute with a gentle bass, generated live with the Web Audio API — no audio
-   files needed. Also small sound effects for correct/incorrect words.
+   Background music generated live with the Web Audio API (no audio files):
+   a choice of traditional tunes, each playable on a choice of period
+   instruments. Also short sound effects.
    ========================================================================== */
 (function () {
   const SS = (window.SS = window.SS || {});
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
-  // [midi, beats] in 3/4.  null = rest.
-  const PICKUP = [[69, 1]];
-  const VERSE1 = [[72, 2], [74, 1], [76, 1.5], [77, .5], [76, 1], [74, 2], [71, 1], [67, 1.5], [69, .5], [71, 1],
-                  [72, 2], [69, 1], [69, 1.5], [68, .5], [69, 1], [71, 2], [68, 1], [64, 2], [69, 1]];
-  const VERSE2 = [[72, 2], [74, 1], [76, 1.5], [77, .5], [76, 1], [74, 2], [71, 1], [67, 1.5], [69, .5], [71, 1],
-                  [72, 1.5], [71, .5], [69, 1], [68, 1.5], [66, .5], [68, 1], [69, 3], [69, 2], [null, 1]];
-  const CHORUS1 = [[79, 3], [79, 1.5], [78, .5], [76, 1], [74, 2], [71, 1], [67, 1.5], [69, .5], [71, 1],
-                   [72, 2], [69, 1], [69, 1.5], [68, .5], [69, 1], [71, 2], [68, 1], [64, 3]];
-  const CHORUS2 = [[79, 3], [79, 1.5], [78, .5], [76, 1], [74, 2], [71, 1], [67, 1.5], [69, .5], [71, 1],
-                   [72, 1.5], [71, .5], [69, 1], [68, 1.5], [66, .5], [68, 1], [69, 3], [69, 2], [69, 1]];
-  // one bass root per bar (A2=45, C3=48, G2=43, E2=40)
-  const A = 45, C = 48, G = 43, E = 40;
-  const BASS = [A, C, G, E, A, A, E, E,   A, C, G, E, A, E, A, A,
-                C, C, G, E, A, A, E, E,   C, C, G, E, A, E, A, A];
-  const MELODY = [...VERSE1, ...VERSE2, ...CHORUS1, ...CHORUS2];
-  const BEAT = 0.46; // seconds per crotchet
+  /* ---------- tunes: melody as [midi, beats] (null = rest), one bass root per bar ---------- */
+  const A2 = 45, C3 = 48, D3 = 50, E2 = 40, F2 = 41, G2 = 43;
+  const TUNES = {
+    greensleeves: {
+      name: 'Greensleeves', beat: 0.46, bar: 3, pickup: [[69, 1]],
+      melody: [
+        [72, 2], [74, 1], [76, 1.5], [77, .5], [76, 1], [74, 2], [71, 1], [67, 1.5], [69, .5], [71, 1],
+        [72, 2], [69, 1], [69, 1.5], [68, .5], [69, 1], [71, 2], [68, 1], [64, 2], [69, 1],
+        [72, 2], [74, 1], [76, 1.5], [77, .5], [76, 1], [74, 2], [71, 1], [67, 1.5], [69, .5], [71, 1],
+        [72, 1.5], [71, .5], [69, 1], [68, 1.5], [66, .5], [68, 1], [69, 3], [69, 2], [null, 1],
+        [79, 3], [79, 1.5], [78, .5], [76, 1], [74, 2], [71, 1], [67, 1.5], [69, .5], [71, 1],
+        [72, 2], [69, 1], [69, 1.5], [68, .5], [69, 1], [71, 2], [68, 1], [64, 3],
+        [79, 3], [79, 1.5], [78, .5], [76, 1], [74, 2], [71, 1], [67, 1.5], [69, .5], [71, 1],
+        [72, 1.5], [71, .5], [69, 1], [68, 1.5], [66, .5], [68, 1], [69, 3], [69, 2], [69, 1]],
+      bass: [A2, C3, G2, E2, A2, A2, E2, E2, A2, C3, G2, E2, A2, E2, A2, A2,
+             C3, C3, G2, E2, A2, A2, E2, E2, C3, C3, G2, E2, A2, E2, A2, A2]
+    },
+    scarborough: {
+      name: 'Scarborough Fair', beat: 0.44, bar: 3, pickup: [],
+      melody: [
+        [62, 2], [62, 1], [69, 2], [69, 1], [64, 1.5], [65, .5], [64, 1], [62, 3],
+        [null, 1], [69, 1], [72, 1], [74, 2], [72, 1], [69, 1], [71, 1], [67, 1], [69, 3],
+        [null, 1], [74, 1], [74, 1], [74, 2], [72, 1], [69, 2], [69, 1], [67, 1], [65, 1], [64, 1],
+        [60, 3], [62, 2], [69, 1], [67, 1], [65, 1], [64, 1], [62, 3]],
+      bass: [D3, D3, C3, D3, F2, D3, G2, A2, D3, D3, F2, C3, C3, D3, C3, D3]
+    },
+    sailor: {
+      name: 'Drunken Sailor', beat: 0.3, bar: 4, pickup: [],
+      melody: [
+        [69, 1], [69, .5], [69, .5], [69, 1], [69, .5], [69, .5], [69, 1], [62, 1], [65, 1], [69, 1],
+        [67, 1], [67, .5], [67, .5], [67, 1], [67, .5], [67, .5], [67, 1], [60, 1], [64, 1], [67, 1],
+        [69, 1], [69, .5], [69, .5], [69, 1], [69, .5], [69, .5], [69, 1], [71, 1], [72, 1], [74, 1],
+        [72, 1], [69, 1], [67, 1], [64, 1], [62, 2], [62, 2],
+        [69, 2], [69, 1], [69, 1], [69, 1], [62, 1], [65, 1], [69, 1],
+        [67, 2], [67, 1], [67, 1], [67, 1], [60, 1], [64, 1], [67, 1],
+        [69, 2], [69, 1], [69, 1], [69, 1], [71, 1], [72, 1], [74, 1],
+        [72, 1], [69, 1], [67, 1], [64, 1], [62, 2], [62, 2]],
+      bass: [D3, D3, C3, C3, D3, D3, C3, D3, D3, D3, C3, C3, D3, D3, C3, D3]
+    }
+  };
+
+  /* ---------- instruments ---------- */
+  const INSTRUMENTS = {
+    lute: 'Lute', harpsichord: 'Harpsichord', recorder: 'Recorder', viol: 'Viol', concertina: 'Concertina'
+  };
 
   let ctx = null, master = null, musicBus = null, sfxBus = null, reverb = null;
   let enabled = true, playing = false, timer = null;
+  let tuneKey = 'greensleeves', inst = 'lute';
   let events = [], loopLen = 0, idx = 0, loopStart = 0;
+  const MUSIC_LEVEL = 0.16;
 
   function ensure() {
     if (ctx) return ctx;
@@ -35,7 +66,6 @@
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
-    // small hall reverb from generated noise
     reverb = ctx.createConvolver();
     const len = ctx.sampleRate * 1.8, buf = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
@@ -45,71 +75,121 @@
     reverb.buffer = buf;
     const wet = ctx.createGain(); wet.gain.value = 0.28;
     reverb.connect(wet).connect(master);
-    musicBus = ctx.createGain(); musicBus.gain.value = 0.16;
+    musicBus = ctx.createGain(); musicBus.gain.value = MUSIC_LEVEL;
     musicBus.connect(master); musicBus.connect(reverb);
     sfxBus = ctx.createGain(); sfxBus.gain.value = 0.35;
     sfxBus.connect(master); sfxBus.connect(reverb);
-    buildEvents();
     return ctx;
   }
 
   function buildEvents() {
+    const T = TUNES[tuneKey];
     events = []; let t = 0;
-    MELODY.forEach(([m, b]) => { if (m) events.push({ t, f: hz(m), dur: b, kind: 'mel' }); t += b; });
+    T.melody.forEach(([m, b]) => { if (m) events.push({ t, f: hz(m), dur: b, kind: 'mel' }); t += b; });
     loopLen = t;
-    // bass: the loop starts on a downbeat, 3 beats per bar
-    BASS.forEach((root, bar) => {
-      events.push({ t: bar * 3, f: hz(root), dur: 2, kind: 'bass' });
-      events.push({ t: bar * 3 + 2, f: hz(root + 7), dur: 1, kind: 'bass2' });
+    T.bass.forEach((root, bar) => {
+      events.push({ t: bar * T.bar, f: hz(root), dur: T.bar - 1, kind: 'bass' });
+      events.push({ t: bar * T.bar + T.bar - 1, f: hz(root + 7), dur: 1, kind: 'bass2' });
     });
     events.sort((a, b) => a.t - b.t);
   }
 
-  /* plucked-string voice: bright attack, decaying low-pass, long tail */
-  function pluck(f, when, { gain = 0.5, decay = 1.4, bright = 3200, bus } = {}) {
+  /* plucked string (lute / harpsichord) */
+  function pluck(f, when, { gain = 0.5, decay = 1.4, bright = 3200, bus, wave2 = 'sawtooth', octave = false } = {}) {
     const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
-    o1.type = 'triangle'; o2.type = 'sawtooth';
-    o1.frequency.value = f; o2.frequency.value = f * 1.003;
-    const g2 = ctx.createGain(); g2.gain.value = 0.35;
+    o1.type = 'triangle'; o2.type = wave2;
+    o1.frequency.value = f; o2.frequency.value = f * (octave ? 2.004 : 1.003);
+    const g2 = ctx.createGain(); g2.gain.value = octave ? 0.25 : 0.35;
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7;
     lp.frequency.setValueAtTime(bright, when);
     lp.frequency.exponentialRampToValueAtTime(Math.max(300, f * 1.5), when + 0.35);
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, when);
-    env.gain.exponentialRampToValueAtTime(gain, when + 0.006);
+    env.gain.exponentialRampToValueAtTime(gain, when + 0.005);
     env.gain.exponentialRampToValueAtTime(0.0001, when + decay);
     o1.connect(lp); o2.connect(g2).connect(lp); lp.connect(env).connect(bus || musicBus);
     o1.start(when); o2.start(when); o1.stop(when + decay + 0.05); o2.stop(when + decay + 0.05);
   }
 
+  /* sustained voice (recorder / viol / concertina) */
+  function sustain(f, when, dur, { gain = 0.3, attack = 0.04, release = 0.1, waves = ['sine'], detune = [0], cutoff = 3000, vib = 0, breath = 0 } = {}) {
+    const env = ctx.createGain();
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cutoff; lp.Q.value = 0.5;
+    env.gain.setValueAtTime(0.0001, when);
+    env.gain.linearRampToValueAtTime(gain, when + attack);
+    env.gain.setValueAtTime(gain * 0.85, when + Math.max(attack, dur - release));
+    env.gain.linearRampToValueAtTime(0.0001, when + dur + release);
+    lp.connect(env).connect(musicBus);
+    let lfo = null;
+    if (vib) { lfo = ctx.createOscillator(); lfo.frequency.value = 5.2; const lg = ctx.createGain(); lg.gain.value = f * vib; lfo.connect(lg); lfo._g = lg; lfo.start(when); lfo.stop(when + dur + release + 0.05); }
+    waves.forEach((w, i) => {
+      const o = ctx.createOscillator(); o.type = w; o.frequency.value = f; o.detune.value = detune[i] || 0;
+      if (lfo) lfo._g.connect(o.frequency);
+      const g = ctx.createGain(); g.gain.value = 1 / waves.length;
+      o.connect(g).connect(lp); o.start(when); o.stop(when + dur + release + 0.05);
+    });
+    if (breath) {
+      const n = ctx.createBufferSource(), L = Math.ceil(ctx.sampleRate * 0.12), b = ctx.createBuffer(1, L, ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / L);
+      n.buffer = b; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = 2;
+      const g = ctx.createGain(); g.gain.value = breath; n.connect(bp).connect(g).connect(musicBus); n.start(when);
+    }
+  }
+
+  function play(ev, when) {
+    const BEAT = TUNES[tuneKey].beat;
+    const dur = ev.dur * BEAT * 0.92;
+    const mel = ev.kind === 'mel', bass2 = ev.kind === 'bass2';
+    switch (inst) {
+      case 'harpsichord':
+        pluck(ev.f, when, mel ? { gain: 0.32, decay: Math.max(0.6, dur * 1.3), bright: 6500, octave: true } : { gain: bass2 ? 0.14 : 0.3, decay: 1.3, bright: 2500, octave: true });
+        break;
+      case 'recorder':
+        if (mel) sustain(ev.f * 2, when, dur, { gain: 0.22, attack: 0.035, release: 0.07, waves: ['sine', 'triangle'], cutoff: 4000, vib: 0.004, breath: 0.05 });
+        else sustain(ev.f, when, dur, { gain: bass2 ? 0.1 : 0.2, attack: 0.06, release: 0.15, waves: ['triangle'], cutoff: 900 });
+        break;
+      case 'viol':
+        if (mel) sustain(ev.f, when, dur, { gain: 0.2, attack: 0.09, release: 0.18, waves: ['sawtooth', 'sawtooth'], detune: [-4, 4], cutoff: 1900, vib: 0.005 });
+        else sustain(ev.f, when, dur, { gain: bass2 ? 0.1 : 0.22, attack: 0.1, release: 0.2, waves: ['sawtooth'], cutoff: 700 });
+        break;
+      case 'concertina':
+        if (mel) sustain(ev.f, when, dur, { gain: 0.16, attack: 0.03, release: 0.06, waves: ['square', 'square', 'sawtooth'], detune: [-7, 7, 0], cutoff: 2600 });
+        else sustain(ev.f, when, dur, { gain: bass2 ? 0.08 : 0.16, attack: 0.03, release: 0.08, waves: ['square', 'square'], detune: [-5, 5], cutoff: 900 });
+        break;
+      default: // lute
+        if (mel) pluck(ev.f, when, { gain: 0.42, decay: Math.max(0.9, dur * 2), bright: 3400 });
+        else pluck(ev.f, when, { gain: bass2 ? 0.16 : 0.38, decay: bass2 ? 1.2 : 2.2, bright: bass2 ? 1400 : 1200 });
+    }
+  }
+
   function tick() {
+    const BEAT = TUNES[tuneKey].beat;
     const ahead = ctx.currentTime + 0.35;
     for (;;) {
       if (idx >= events.length) { idx = 0; loopStart += loopLen * BEAT; }
       const ev = events[idx];
       const when = loopStart + ev.t * BEAT;
       if (when > ahead) break;
-      if (when >= ctx.currentTime - 0.05) {
-        if (ev.kind === 'mel') pluck(ev.f, when, { gain: 0.42, decay: Math.max(0.9, ev.dur * BEAT * 1.9), bright: 3400 });
-        else if (ev.kind === 'bass') pluck(ev.f, when, { gain: 0.38, decay: 2.2, bright: 1200 });
-        else pluck(ev.f, when, { gain: 0.16, decay: 1.2, bright: 1400 });
-      }
+      if (when >= ctx.currentTime - 0.05) play(ev, when);
       idx++;
     }
   }
 
   SS.Audio = {
+    TUNES: Object.fromEntries(Object.entries(TUNES).map(([k, v]) => [k, v.name])),
+    INSTRUMENTS,
     unlock() { if (ensure() && ctx.state === 'suspended') ctx.resume(); },
     startMusic() {
       if (!enabled || playing || !ensure()) return;
       this.unlock();
       playing = true;
-      // the pickup note, then the loop
-      const now = ctx.currentTime + 0.1;
-      pluck(hz(PICKUP[0][0]), now, { gain: 0.42, decay: 1.0 });
-      loopStart = now + BEAT; idx = 0;
+      buildEvents();
+      const T = TUNES[tuneKey], now = ctx.currentTime + 0.12;
+      let lead = 0;
+      T.pickup.forEach(([m, b]) => { play({ f: hz(m), dur: b, kind: 'mel' }, now + lead * T.beat); lead += b; });
+      loopStart = now + lead * T.beat; idx = 0;
       musicBus.gain.cancelScheduledValues(ctx.currentTime);
-      musicBus.gain.setValueAtTime(0.16, ctx.currentTime);
+      musicBus.gain.setValueAtTime(MUSIC_LEVEL, ctx.currentTime);
       timer = setInterval(tick, 90);
     },
     stopMusic() {
@@ -117,13 +197,16 @@
       if (timer) clearInterval(timer);
       timer = null;
     },
+    restart() { const was = playing; this.stopMusic(); if (was || enabled) this.startMusic(); },
     setMusic(on) { enabled = on; on ? this.startMusic() : this.stopMusic(); },
+    setTune(k) { if (TUNES[k]) { tuneKey = k; if (playing) { this.stopMusic(); this.startMusic(); } } },
+    setInstrument(k) { if (INSTRUMENTS[k]) inst = k; },
     get musicOn() { return enabled; },
     duck(on) {
       if (!ctx) return;
       const t = ctx.currentTime;
       musicBus.gain.cancelScheduledValues(t);
-      musicBus.gain.setTargetAtTime(on ? 0.05 : 0.16, t, 0.25);
+      musicBus.gain.setTargetAtTime(on ? 0.05 : MUSIC_LEVEL, t, 0.25);
     },
     /* --- effects --- */
     good() {
@@ -147,6 +230,16 @@
       const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.8;
       const g = ctx.createGain(); g.gain.value = 0.08;
       n.connect(bp).connect(g).connect(sfxBus); n.start(t);
+    },
+    unroll() {
+      if (!ensure()) return;
+      const t = ctx.currentTime, n = ctx.createBufferSource(), len = ctx.sampleRate * 0.45;
+      const b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len) * (0.6 + 0.4 * Math.random());
+      n.buffer = b;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500;
+      const g = ctx.createGain(); g.gain.value = 0.05;
+      n.connect(hp).connect(g).connect(sfxBus); n.start(t);
     },
     fanfare() {
       if (!ensure()) return; const t = ctx.currentTime + 0.02;

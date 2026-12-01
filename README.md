@@ -1,48 +1,59 @@
-# Snakespeare (v2)
+# Snakespeare (v3)
 
-Trace a hidden quotation across an island of letters before the tide takes the shore.
+Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
 ## Files
 
 ```
 index.html               page shell
 css/snakespeare.css      all styles
-js/phrasedata.js         embedded copy of the phrase bank (fallback)
-js/data.js               CSV loader + phrase analysis (letters, words, balanced lines)
-js/puzzle.js             path + island generator and the uniqueness solver
+js/quotes.js             embedded copy of the quote bank (fallback when opened from disk)
+js/data.js               CSV loader + phrase analysis
+js/puzzle.js             path + island generator and the one-route-only solver
 js/board.js              canvas renderer: endless sea grid, island, snake, camera
-js/bard.js               talking Shakespeare (voice + head wobble + flapping head)
-js/audio.js              Greensleeves on a synthesised lute + sound effects
-js/game.js               game state, input, tide, scoring, menu, modal screens
-assets/phrasedata.csv    the phrase bank (edit this)
+js/bard.js               Shakespeare's framed portrait + voice (recorded clips or browser voice)
+js/audio.js              music (3 tunes x 5 instruments, generated live) + sound effects
+js/game.js               game state, input, tide, scoring, menu, the unwinding scroll
+assets/quotes.csv        the quote bank (edit this)
 assets/shakespeare.jpg   the portrait
+assets/voice/lines.csv   every line Shakespeare speaks, with the clip file name for each
 ```
 
-Plain `<script>` tags (no modules), so it runs from GitHub Pages **or** by double-clicking `index.html`.
-When hosted, the game reads `assets/phrasedata.csv`; opened from disk it uses `js/phrasedata.js`.
-If you edit the CSV and also want the from-disk version updated, regenerate `phrasedata.js` (same columns, as a JS array).
+Plain `<script>` tags, so it runs from GitHub Pages or by double-clicking `index.html`.
+Hosted, it reads `assets/quotes.csv`; from disk it uses `js/quotes.js` (regenerate it if you edit the CSV).
 
-## How the rules are implemented
+## Quote bank format (`assets/quotes.csv`)
 
-- **One route only** – `puzzle.js` searches every route from the start square that matches the phrase. Any wrong route that could
-  finish a whole word is broken by re-lettering the square where it branched off. So a word is "right" by letters exactly when it is
-  right by squares, and only one route completes the phrase. Each island still gets ~8 tempting dead-end decoys.
-- **Wrong word** – letters show light grey while a word is being spelt; when the word completes it turns dark green if right or
-  crimson if wrong, and the snake cannot move on until you tap back.
-- **Tide** (`game.js`, top constants) – every 5 s: 7 % (first wave) then 12 % of the shore squares flash and sink, plus one wrong square
-  beside the snake's head whenever the head has at least two unpicked neighbours. Path squares and picked squares never sink.
-- **Start** – the head spins on the dark-green start square; its neighbours flash dark green until the first wave.
-- **Score** – 1000 points within 15 s, falling linearly to 0 at 2:00 (−100 per hint). Added to the total only when the phrase is
-  finished. Bard's Challenge adds +100 for guessing the author correctly.
-- **Modes** – *Bard's Challenge* (asks "did Shakespeare write it?") and *Quote Practice* (no follow-up question). Chosen on the welcome
-  screen or in the menu.
+| column  | what it is |
+|---------|------------|
+| Id      | unique number (also names the voice clip `gloss-<Id>.mp3`) |
+| phrase  | the line to trace |
+| play    | play title; Quote Practice offers one button per play |
+| scene   | e.g. `Act 3, Scene 1` |
+| speaker | who says it |
+| gloss   | Shakespeare's short, antique-flavoured explanation, spoken on completion |
+| context | who says it to whom, why, and why it matters (shown after the play question) |
+
+Wrong answers in the Bard's Challenge come from the plays in the bank plus a fixed list of other famous plays (`PLAY_POOL` at the top of `js/game.js`).
+
+## Shakespeare's voice
+
+Browser voices cannot do regional accents. For a West Country old salt, record (or generate) the lines in
+`assets/voice/lines.csv` as MP3s named exactly as listed, and put them in `assets/voice/`. Any clip that exists is
+played; any that is missing falls back to the browser's voice (slowed and lowered). Clips work when hosted; most browsers
+also play them from disk.
+
+## Rules as implemented (tuning constants at the top of `js/game.js`)
+
+- **Time**: 3 minutes (hourglass). 1000 points within 15 s, falling linearly to 0 at 3:00; −100 per hint. Added to the total only on completion.
+- **Tide**: every 5 s, 3.5 % (first wave) then 6 % of shore squares flash and sink, plus one wrong square beside the head whenever the head has at least two unpicked neighbours. Path and picked squares never sink.
+- **One route only**: no wrong route can complete even a single word, so a word is right by letters exactly when it is right by squares.
+- **Bard's Challenge**: after the gloss, unroll the scroll to name the play (4 choices, +100 if right), then the context.
+- **Quote Practice**: choose a play (or all); after the gloss, unroll for the context. No question.
+- **Home button**: back to the start menu (the current game pauses; the × resumes it).
+- **×** on the result scroll closes it; the bottom bar then shows a Next button.
 
 ## Controls
 
-Tap/click a neighbouring square to grow the snake; tap any square of the snake (or the back button / Backspace) to go back.
-Arrow keys / WASD also work. P pauses.
-
-## External resources
-
-Google Fonts (Cinzel, IM Fell English) and Font Awesome 6.5.2 from cdnjs. Speech uses the browser's built-in voices and prefers a
-British male voice (e.g. *Daniel* on Apple devices, *Google UK English Male* in Chrome, *Ryan/George* on Windows).
+Tap a neighbouring square to grow the snake; tap any square of the snake (or Backspace) to step back.
+Arrow keys / WASD also work. P pauses. On a scroll, ↓ unrolls the next part.

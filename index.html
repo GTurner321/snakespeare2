@@ -20,16 +20,26 @@
   <!-- bottom bar -->
   <div id="hud">
     <button id="menuBtn" class="round" aria-label="Menu"><span></span></button>
-    <button id="undoBtn" class="round" aria-label="Go back one square" title="Back one square (Backspace)"><i class="fa-solid fa-rotate-left"></i></button>
-    <div class="timer" title="Time left">
-      <svg viewBox="0 0 40 40"><circle class="track" cx="20" cy="20" r="16"/><circle id="timerRing" cx="20" cy="20" r="16" pathLength="100"/></svg>
-      <span id="timeText">2:00</span>
+    <button id="homeBtn" class="round" aria-label="Back to the start menu" title="Back to the start menu"><i class="fa-solid fa-house"></i></button>
+    <div class="hourglass" title="Time left">
+      <svg viewBox="0 0 30 46" aria-hidden="true">
+        <defs>
+          <clipPath id="hgTop"><path d="M7 5H23C23 13 16.5 17 15.6 22.5H14.4C13.5 17 7 13 7 5Z"/></clipPath>
+          <clipPath id="hgBot"><path d="M14.4 23.5H15.6C16.5 29 23 33 23 41H7C7 33 13.5 29 14.4 23.5Z"/></clipPath>
+        </defs>
+        <path class="glass" d="M6.5 4.5H23.5C23.5 13 16.6 17.5 16.2 23C16.6 28.5 23.5 33 23.5 41.5H6.5C6.5 33 13.4 28.5 13.8 23C13.4 17.5 6.5 13 6.5 4.5Z"/>
+        <rect id="sandTop" class="sand" x="5" y="5" width="20" height="18" clip-path="url(#hgTop)"/>
+        <rect id="sandBot" class="sand" x="5" y="41" width="20" height="0" clip-path="url(#hgBot)"/>
+        <line id="trickle" class="sand-line" x1="15" y1="22.5" x2="15" y2="41"/>
+        <rect class="plate" x="3" y="1.5" width="24" height="3.5" rx="1.2"/>
+        <rect class="plate" x="3" y="41" width="24" height="3.5" rx="1.2"/>
+        <line class="post" x1="5" y1="5" x2="5" y2="41"/><line class="post" x1="25" y1="5" x2="25" y2="41"/>
+      </svg>
+      <span id="timeText">3:00</span>
     </div>
-    <div class="scores">
-      <div><label>Worth</label><span id="worth">1,000</span></div>
-      <div><label>Total</label><span id="total">0</span></div>
-    </div>
+    <div class="scores"><label>Total</label><span id="total">0</span></div>
     <button id="hintBtn" class="round" aria-label="Hint" title="Hint (−100 points)"><i class="fa-solid fa-lightbulb"></i></button>
+    <button id="nextBtn" class="round next" aria-label="Next phrase" title="Next phrase" hidden><i class="fa-solid fa-forward"></i></button>
   </div>
   <nav id="menu"></nav>
 
@@ -43,16 +53,20 @@
     </div>
   </div>
 
-  <!-- Shakespeare and his speech bubble -->
+  <!-- Shakespeare and his scroll -->
   <div id="modal">
-    <div class="card">
-      <div class="bubble"><div class="bubble-body"></div></div>
+    <div class="stage">
       <div class="bard-slot"></div>
+      <div class="scroll">
+        <div class="roller top"><button class="scroll-close" aria-label="Close" hidden><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="sheet"><div class="sheet-inner"></div></div>
+        <div class="roller bottom"><button class="unroll" aria-label="Unroll further" hidden><i class="fa-solid fa-chevron-down"></i></button></div>
+      </div>
     </div>
   </div>
 
   <!-- scripts (plain scripts so the game also runs when opened straight from disk) -->
-  <script src="js/phrasedata.js"></script>
+  <script src="js/quotes.js"></script>
   <script src="js/data.js"></script>
   <script src="js/puzzle.js"></script>
   <script src="js/audio.js"></script>

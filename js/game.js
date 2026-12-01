@@ -1,68 +1,82 @@
 /* ==========================================================================
    SNAKESPEARE — game.js
-   Game state, input, the rising tide, scoring, the phrase panel, the menu
-   and Shakespeare's speeches.
+   Game state, input, the rising tide, scoring, the phrase panel, the menu,
+   and Shakespeare's scroll (the unwinding parchment for all messages).
    ========================================================================== */
 (function () {
   const SS = window.SS;
   const key = SS.cellKey, DIRS = SS.DIRS;
 
   /* ---------- tuning ---------- */
-  const TIME_LIMIT = 120;          // seconds per game
+  const TIME_LIMIT = 180;          // three minutes per game
   const FULL_MARKS_TIME = 15;      // 1000 points if finished within this
   const MAX_POINTS = 1000;
-  const TIDE_INTERVAL = 5;         // a square-sinking wave every 5 seconds
-  const FIRST_WAVE_SHARE = 0.07;   // share of shore squares taken by the first wave
-  const WAVE_SHARE = 0.12;         // ...and by each later wave
+  const TIDE_INTERVAL = 5;         // a sinking wave every 5 seconds
+  const FIRST_WAVE_SHARE = 0.035;  // share of shore squares taken by the first wave
+  const WAVE_SHARE = 0.06;         // ...and by each later wave
   const FLASH_TIME = 1.8;          // seconds a square flashes before it sinks
   const HINT_COST = 100;
   const QUIZ_BONUS = 100;
+
+  // plays used as wrong answers in the Bard's Challenge (as well as those in the quote bank)
+  const PLAY_POOL = ['Hamlet', 'Macbeth', 'Romeo and Juliet', 'Julius Caesar', "A Midsummer Night's Dream", 'The Merchant of Venice',
+    'Othello', 'King Lear', 'The Tempest', 'Twelfth Night', 'Much Ado About Nothing', 'As You Like It'];
 
   const $ = s => document.querySelector(s);
   const store = {
     get(k, d) { try { const v = localStorage.getItem('snakespeare.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('snakespeare.' + k, JSON.stringify(v)); } catch (e) {} }
   };
-  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const pickI = a => Math.floor(Math.random() * a.length);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
 
-  /* ---------- Shakespeare's lines ---------- */
+  /* ---------- Shakespeare's stock lines (each has a voice-clip key: line-<group>-<n>) ---------- */
   const LINES = {
-    farewell: 'Come, let us assay the measure of thy wit!',
-    question: ['Yet dost thou reckon these words sprang from my quill?', 'Still! Did I, in sooth, give breath to this utterance?',
-      'Dost thou believe these words were writ by mine own hand?', 'Perchance, came this speech from mine ink, or another\'s?',
-      'Wouldst thou claim this verse as mine own crafting?', 'Say then, thinkest thou I did father this phrase?'],
-    right: ['Thou hast spoken true!', 'Aye, thy wit hath struck the mark!', 'Rightly thou hast judged!', 'By my troth, thou art most astute!',
-      'Verily, thy mind doth shine bright.', 'Well said! Thy judgment serveth thee well.'],
-    wrong: ['Alack, thy guess falleth wide of the mark.', 'Forsooth, thy wit hath failed thee this time.', 'Fie! Thou art deceived.',
-      'Woe! That was a false scent thou didst follow.', 'Nay, that be not the truth thou seek\'st.', 'Alas, thy answer strays from wisdom\'s path.'],
+    farewell: ['Come, let us assay the measure of thy wit!'],
+    question: ['Now then, from which play did these words come?', 'Tell me, matey: which of my plays spake this?',
+      'Name the play these words were plucked from!'],
+    right: ['Aye, thou hast it!', 'Right as rain, by my troth!', 'Well steered! That be the very play.'],
+    wrong: ['Nay, thou art adrift!', 'Alack, wide of the mark!', 'Fie! Not that one.'],
     timeout: ['Alas! The tide hath swallowed thy chances whole.', 'Time, that old thief, hath picked thy pocket clean.',
-      'The sands are run, and so, alas, is thy turn.', 'O cruel clock! Thy hour is spent, yet here is the line thou sought.'],
-    paused: 'The tide waits upon thee… for now.'
+      'The sands are run, and so, alas, is thy turn.']
   };
+  const line = (group, i = pickI(LINES[group])) => ({ text: LINES[group][i], key: `line-${group}-${i + 1}` });
 
   const Game = {
     /* ===================================================================== */
     async init() {
       this.board = new SS.Board($('#board'));
       this.bard = new SS.Bard($('.bard-slot'), 'assets/shakespeare.jpg');
-      this.settings = Object.assign({ mode: 'challenge', music: true, voice: true }, store.get('settings', {}));
+      this.settings = Object.assign({ mode: 'challenge', play: 'all', music: true, voice: true, tune: 'greensleeves', instrument: 'lute' }, store.get('settings', {}));
       this.total = store.get('total', 0);
-      this.played = store.get('played', 0);
       SS.setVoice(this.settings.voice);
+      SS.Audio.setTune(this.settings.tune);
+      SS.Audio.setInstrument(this.settings.instrument);
       SS.Audio.setMusic(false);   // music begins on the first click (browser rule)
 
       this.phrases = await SS.loadPhrases();
-      this.bag = new SS.PhraseBag(this.phrases);
+      this.plays = [...new Set(this.phrases.map(p => p.play))].filter(Boolean)
+        .map(name => ({ name, count: this.phrases.filter(p => p.play === name).length }));
+      if (this.settings.play !== 'all' && !this.plays.some(p => p.name === this.settings.play)) this.settings.play = 'all';
+      this.makeBag();
       this._xy = new Map();
       this.bindInput();
+      this.bindScroll();
       this.buildMenu();
       this.newPuzzle();
       this.measureFocus();
-      this.showWelcome();
+      this.showHome();
 
       this.last = performance.now();
       requestAnimationFrame(t => this.loop(t));
+    },
+
+    makeBag() {
+      const list = this.settings.mode === 'practice' && this.settings.play !== 'all'
+        ? this.phrases.filter(p => p.play === this.settings.play) : this.phrases;
+      this.bag = new SS.PhraseBag(list.length ? list : this.phrases);
+      this._bagFor = this.settings.mode + '|' + this.settings.play;
     },
 
     cellXY(k) {
@@ -73,6 +87,7 @@
 
     /* ---------- new puzzle ---------- */
     newPuzzle() {
+      if (this._bagFor !== this.settings.mode + '|' + this.settings.play) this.makeBag();
       this.phrase = this.bag.next();
       this.info = SS.analysePhrase(this.phrase.phrase);
       const pz = SS.buildPuzzle(this.info);
@@ -89,6 +104,7 @@
       this.headAnim = null; this.spinning = true; this.lastAngle = 0;
       this.won = false; this.revealPath = false; this.startFlash = null;
       this.points = 0;
+      $('#pauseVeil').classList.remove('open');
       this.renderPhrase();
       this.updateHUD(true);
       const s = this.cellXY(this.startKey), c = this.board.centre(s.x, s.y);
@@ -115,7 +131,6 @@
         this.updateHUD();
       }
       this.spinning = this.route.length === 1 && (this.status === 'playing' || this.status === 'ready');
-      // start squares' neighbours flash until the first wave
       if (this.route.length === 1 && this.elapsed < TIDE_INTERVAL && (this.status === 'playing' || this.status === 'ready')) {
         const s = this.cellXY(this.startKey);
         this.startFlash = new Set(DIRS.map(([dx, dy]) => key(s.x + dx, s.y + dy)).filter(k => this.land.has(k)));
@@ -129,7 +144,6 @@
 
     /* ---------- the rising tide ---------- */
     tide() {
-      // sink squares whose flashing time is up
       const now = performance.now() / 1000;
       let splashed = false;
       for (const c of [...this.land.values()]) {
@@ -152,14 +166,14 @@
       }
       SS.shuffle(shore);
       const share = this.waves === 0 ? FIRST_WAVE_SHARE : WAVE_SHARE;
-      const n = shore.length ? Math.max(1, Math.ceil(shore.length * share)) : 0;
+      const n = shore.length ? Math.max(1, Math.round(shore.length * share)) : 0;
       shore.slice(0, n).forEach(c => doom.add(c));
-      // b) one wrong square beside the head — only if the head has at least two unpicked neighbours
+      // b) one wrong square beside the head, only if the head has at least two unpicked neighbours
       const h = this.cellXY(this.route[this.route.length - 1]);
       const around = DIRS.map(([dx, dy]) => this.land.get(key(h.x + dx, h.y + dy))).filter(c => c && !this.routeIndex.has(c.key));
       if (around.length >= 2) {
         const removable = around.filter(c => !c.isPath && c.doomAt == null);
-        if (removable.length && !removable.some(c => doom.has(c))) doom.add(pick(removable));
+        if (removable.length && !removable.some(c => doom.has(c))) doom.add(removable[pickI(removable)]);
       }
       doom.forEach(c => (c.doomAt = this.elapsed + FLASH_TIME));
       this.waves++;
@@ -177,9 +191,9 @@
     extend(k) {
       const c = this.land.get(k);
       if (!c || this.routeIndex.has(k)) return;
-      const hk = this.route[this.route.length - 1], h = this.cellXY(hk);
+      const h = this.cellXY(this.route[this.route.length - 1]);
       if (Math.abs(c.x - h.x) + Math.abs(c.y - h.y) !== 1) return;
-      if (this.blockedWord >= 0) { this.nudgeBlocked(); return; }
+      if (this.blockedWord >= 0) { SS.Audio.bad(); this.shakePanel(); return; }
       if (this.route.length >= this.info.letters.length) return;
       c.doomAt = null;  // picking a flashing square rescues it
       this.headAnim = { fx: h.x, fy: h.y, t0: performance.now() / 1000 };
@@ -191,7 +205,7 @@
     },
 
     truncate(idx) {
-      const hk = this.route[this.route.length - 1], h = this.cellXY(hk);
+      const h = this.cellXY(this.route[this.route.length - 1]);
       while (this.route.length > idx + 1) this.routeIndex.delete(this.route.pop());
       this.headAnim = { fx: h.x, fy: h.y, t0: performance.now() / 1000 };
       this.evaluate(false);
@@ -207,7 +221,6 @@
       else this.extend(k);
     },
 
-    /* is the word containing letter index k (fully picked) right? */
     wordCorrect(wi) {
       const w = this.info.words[wi];
       for (let i = w.start; i <= w.end; i++) if (this.land.get(this.route[i]).letter !== this.info.letters[i]) return false;
@@ -228,8 +241,6 @@
       }
     },
 
-    nudgeBlocked() { SS.Audio.bad(); this.shakePanel(); },
-
     /* ---------- scoring ---------- */
     pointsNow() {
       const t = this.elapsed;
@@ -241,32 +252,30 @@
     win() {
       this.status = 'won'; this.won = true;
       this.points = this.pointsNow();
-      this.total += this.points; this.played++;
-      store.set('total', this.total); store.set('played', this.played);
+      this.total += this.points;
+      store.set('total', this.total);
       this.land.forEach(c => (c.doomAt = null));
       SS.Audio.fanfare();
       this.panelState('won');
       this.updateHUD(true);
-      setTimeout(() => this.showWinScreen(), 1300);
+      setTimeout(() => { if (this.status === 'won') this.showResult(true); }, 1300);
     },
 
     lose() {
       this.status = 'lost';
       this.land.forEach(c => (c.doomAt = null));
-      this.revealPath = true; this.played++;
-      store.set('played', this.played);
+      this.revealPath = true;
       this.renderSlots(true);
       this.panelState('lost');
       this.updateHUD(true);
       SS.Audio.bad();
-      setTimeout(() => this.showTimeoutScreen(), 1600);
+      setTimeout(() => { if (this.status === 'lost') this.showResult(false); }, 1600);
     },
 
     /* ======================= phrase panel ======================= */
     renderPhrase() {
       const el = $('#phrase');
       el.innerHTML = '';
-      el.style.width = '';
       $('#phrasePanel').className = '';
       const nodes = [];
       this.slots = [];
@@ -276,13 +285,13 @@
         w.className = 'word';
         for (const ch of tok.chars) {
           const s = document.createElement('span');
-          if (ch.li >= 0) { s.className = 'slot'; s.textContent = ''; this.slots[ch.li] = s; }
+          if (ch.li >= 0) { s.className = 'slot'; this.slots[ch.li] = s; }
           else { s.className = 'punct'; s.textContent = ch.ch; }
           w.appendChild(s);
         }
         nodes.push(w);
       }
-      // measure each word, then break into lines of roughly equal width
+      // measure each word, then break into the fewest lines, as equal in width as possible
       const meas = document.createElement('div');
       meas.className = 'line measure';
       nodes.forEach(n => meas.appendChild(n));
@@ -303,15 +312,14 @@
       let lo = Math.max(...widths), hi = Math.max(lo, avail);
       for (let i = 0; i < 22; i++) { const mid = (lo + hi) / 2; if (linesFor(mid) <= k) hi = mid; else lo = mid; }
       el.innerHTML = '';
-      let line = null, cur = -1;
+      let ln = null, cur = -1;
       nodes.forEach((n, i) => {
         const w = widths[i];
-        if (cur < 0 || cur + gap + w > hi + 0.5) {
-          line = document.createElement('div'); line.className = 'line'; el.appendChild(line); cur = w;
-        } else cur += gap + w;
-        line.appendChild(n);
+        if (cur < 0 || cur + gap + w > hi + 0.5) { ln = document.createElement('div'); ln.className = 'line'; el.appendChild(ln); cur = w; }
+        else cur += gap + w;
+        ln.appendChild(n);
       });
-      this.renderSlots();
+      this.renderSlots(this.status === 'lost');
       requestAnimationFrame(() => this.measureFocus());
     },
 
@@ -322,10 +330,8 @@
         let cls = 'slot', txt = '';
         const wi = this.info.wordOf[i], w = this.info.words[wi];
         const wordDone = w.end < this.route.length, wordOk = wordDone && this.blockedWord !== wi;
-        if (reveal) {
-          // time's up: keep the words they got, show the rest in gold
-          if (wordOk) { cls += ' ok'; txt = L[i]; } else { cls += ' rev'; txt = L[i]; }
-        } else if (i < this.route.length) {
+        if (reveal) { cls += wordOk ? ' ok' : ' rev'; txt = L[i]; }
+        else if (i < this.route.length) {
           const c = this.land.get(this.route[i]);
           txt = c ? c.letter : '';
           cls += wordDone ? (wordOk ? ' ok' : ' bad') : ' pend';
@@ -335,12 +341,8 @@
     },
 
     panelState(st) { $('#phrasePanel').className = st; },
-    shakePanel() {
-      const p = $('#phrasePanel');
-      p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake');
-    },
+    shakePanel() { const p = $('#phrasePanel'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake'); },
 
-    /* where on screen the snake's head should sit: middle of the clear area */
     measureFocus() {
       const top = $('#phrasePanel').getBoundingClientRect().bottom;
       const bottom = $('#hud').getBoundingClientRect().top;
@@ -351,19 +353,23 @@
     updateHUD(force) {
       const left = Math.max(0, TIME_LIMIT - (this.status === 'ready' ? 0 : this.elapsed));
       const secs = Math.ceil(left);
-      const worth = this.status === 'won' ? this.points : (this.status === 'lost' ? 0 : this.pointsNow());
-      if (!force && secs === this._secs && worth === this._worth) return;
-      this._secs = secs; this._worth = worth;
-      const m = Math.floor(secs / 60), s = secs % 60;
-      $('#timeText').textContent = `${m}:${String(s).padStart(2, '0')}`;
+      const ended = this.status === 'won' || this.status === 'lost';
+      const modalOpen = $('#modal').classList.contains('open');
+      const sig = secs + '|' + this.status + '|' + this.total + '|' + modalOpen;
+      if (!force && sig === this._hudSig) return;
+      this._hudSig = sig;
+      $('#timeText').textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+      // hourglass: sand drains from the top bulb into the bottom one
       const frac = left / TIME_LIMIT;
-      const ring = $('#timerRing');
-      ring.style.strokeDashoffset = (1 - frac) * 100;
-      ring.style.stroke = frac > 0.5 ? '#2f9e6a' : frac > 0.2 ? '#d99a1e' : '#b0172d';
-      $('#worth').textContent = worth.toLocaleString();
+      const topY = 5 + (1 - frac) * 17.5, botH = (1 - frac) * 17.5;
+      $('#sandTop').setAttribute('y', topY); $('#sandTop').setAttribute('height', Math.max(0, 23 - topY));
+      $('#sandBot').setAttribute('y', 41 - botH); $('#sandBot').setAttribute('height', botH);
+      $('#trickle').style.display = this.status === 'playing' && frac > 0 ? '' : 'none';
+      document.querySelector('.hourglass').classList.toggle('low', frac < 0.2);
       $('#total').textContent = this.total.toLocaleString();
+      $('#hintBtn').hidden = ended;
       $('#hintBtn').disabled = this.status !== 'playing';
-      $('#undoBtn').disabled = this.status !== 'playing';
+      $('#nextBtn').hidden = !(ended && !modalOpen);
     },
 
     /* ======================= input ======================= */
@@ -377,7 +383,11 @@
         this.tap(cell.x, cell.y);
       });
       window.addEventListener('keydown', e => {
-        if ($('#modal').classList.contains('open')) return;
+        if ($('#modal').classList.contains('open')) {
+          if (e.key === 'ArrowDown' && !$('.unroll').hidden) { this.scrollNext(); e.preventDefault(); }
+          else if (e.key === 'Escape' && !$('.scroll-close').hidden) this.scrollClose();
+          return;
+        }
         const k = e.key;
         if (k === 'ArrowUp' || k === 'w' || k === 'W') this.arrow(0, -1);
         else if (k === 'ArrowDown' || k === 's' || k === 'S') this.arrow(0, 1);
@@ -389,10 +399,11 @@
         else return;
         e.preventDefault();
       });
-      $('#undoBtn').addEventListener('click', () => this.undo());
+      $('#homeBtn').addEventListener('click', () => { this.closeMenu(); this.goHome(); });
       $('#hintBtn').addEventListener('click', () => this.useHint());
+      $('#nextBtn').addEventListener('click', () => this.nextPhrase());
       $('#resumeBtn').addEventListener('click', () => this.togglePause());
-      window.addEventListener('resize', () => { this.renderPhrase(); });
+      window.addEventListener('resize', () => { this.renderPhrase(); if ($('#modal').classList.contains('open')) this.fit(); });
       document.addEventListener('visibilitychange', () => { if (document.hidden && this.status === 'playing') this.togglePause(); });
     },
 
@@ -404,8 +415,7 @@
       if (!target) return;
       this.hintsUsed++;
       this.hint = { key: target, until: performance.now() / 1000 + 3 };
-      this.toast(p === this.route.length ? `The gilded square is next (−${HINT_COST})` : `Thou hast strayed — return to the gilded square (−${HINT_COST})`);
-      this.updateHUD(true);
+      this.toast(p === this.route.length ? `The gilded square is next (−${HINT_COST})` : `Thou hast strayed: return to the gilded square (−${HINT_COST})`);
     },
 
     toast(msg) {
@@ -416,61 +426,59 @@
     },
 
     togglePause() {
-      if (this.status === 'playing') {
-        this.status = 'paused';
-        $('#pauseVeil').classList.add('open');
-        this.closeMenu();
-      } else if (this.status === 'paused') {
-        this.status = 'playing';
-        $('#pauseVeil').classList.remove('open');
-      }
+      if (this.status === 'playing') { this.status = 'paused'; $('#pauseVeil').classList.add('open'); this.closeMenu(); }
+      else if (this.status === 'paused' && !$('#modal').classList.contains('open')) { this.status = 'playing'; $('#pauseVeil').classList.remove('open'); }
       this.refreshMenu();
     },
 
     /* ======================= menu ======================= */
     buildMenu() {
       const m = $('#menu');
+      const chips = (group, map) => Object.entries(map).map(([k, v]) => `<button class="chip" data-${group}="${k}">${v}</button>`).join('');
       m.innerHTML = `
         <div class="menu-title">SNAKESPEARE</div>
         <button class="menu-item" data-act="new"><i class="fa-solid fa-scroll"></i>New Phrase</button>
         <button class="menu-item" data-act="pause"><i class="fa-solid fa-pause"></i><span>Pause</span></button>
         <button class="menu-item" data-act="hint"><i class="fa-solid fa-lightbulb"></i>Hint <small>(−${HINT_COST} pts)</small></button>
         <div class="menu-sep">Play mode</div>
-        <button class="menu-item radio" data-mode="challenge"><i class="fa-regular fa-circle"></i>Bard's Challenge<small>Who penned it? Guess after each phrase</small></button>
-        <button class="menu-item radio" data-mode="practice"><i class="fa-regular fa-circle"></i>Quote Practice<small>Just the quotes — no follow-up question</small></button>
-        <div class="menu-sep">Sound</div>
+        <button class="menu-item radio" data-mode="challenge"><i class="fa-regular fa-circle"></i>Bard's Challenge<small>Name the play after each quote</small></button>
+        <button class="menu-item radio" data-mode="practice"><i class="fa-regular fa-circle"></i>Quote Practice<small>Pick a play; no question afterwards</small></button>
+        <button class="menu-item sub" data-act="choose"><i class="fa-solid fa-book"></i><span class="playname"></span><b>Change</b></button>
+        <div class="menu-sep">Music</div>
         <button class="menu-item toggle" data-act="music"><i class="fa-solid fa-music"></i>Music<b></b></button>
+        <div class="chips-label">Tune</div><div class="chips">${chips('tune', SS.Audio.TUNES)}</div>
+        <div class="chips-label">Instrument</div><div class="chips">${chips('inst', SS.Audio.INSTRUMENTS)}</div>
+        <div class="menu-sep">Voice</div>
         <button class="menu-item toggle" data-act="voice"><i class="fa-solid fa-comment-dots"></i>Shakespeare's voice<b></b></button>
         <div class="menu-sep"></div>
-        <button class="menu-item" data-act="help"><i class="fa-solid fa-circle-question"></i>How to play</button>
+        <button class="menu-item" data-act="home"><i class="fa-solid fa-house"></i>Start menu</button>
         <button class="menu-item" data-act="reset"><i class="fa-solid fa-rotate-left"></i>Reset total score</button>`;
       $('#menuBtn').addEventListener('click', e => { e.stopPropagation(); m.classList.toggle('open'); $('#menuBtn').classList.toggle('open'); this.refreshMenu(); });
-      document.addEventListener('pointerdown', e => { if (!m.contains(e.target) && e.target !== $('#menuBtn') && !$('#menuBtn').contains(e.target)) this.closeMenu(); });
+      document.addEventListener('pointerdown', e => { if (!m.contains(e.target) && !$('#menuBtn').contains(e.target)) this.closeMenu(); });
       m.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
         SS.Audio.unlock();
-        if (b.dataset.mode) {
-          this.settings.mode = b.dataset.mode; this.saveSettings(); this.refreshMenu();
-          this.toast(b.dataset.mode === 'practice' ? 'Quote Practice: no authorship question' : 'Bard\'s Challenge: guess the author after each phrase');
-          return;
-        }
+        if (b.dataset.mode) { this.settings.mode = b.dataset.mode; this.saveSettings(); this.refreshMenu(); this.toast('Takes effect from the next phrase'); return; }
+        if (b.dataset.tune) { this.settings.tune = b.dataset.tune; SS.Audio.setTune(b.dataset.tune); if (!this.settings.music) { this.settings.music = true; SS.Audio.setMusic(true); } this.saveSettings(); this.refreshMenu(); return; }
+        if (b.dataset.inst) { this.settings.instrument = b.dataset.inst; SS.Audio.setInstrument(b.dataset.inst); if (!this.settings.music) { this.settings.music = true; SS.Audio.setMusic(true); } this.saveSettings(); this.refreshMenu(); return; }
         const a = b.dataset.act;
-        if (a === 'new') { this.closeMenu(); this.bard.stop(); this.closeModal(); $('#pauseVeil').classList.remove('open'); this.newPuzzle(); this.startPlaying(); }
+        if (a === 'new') { this.closeMenu(); this.nextPhrase(); }
         else if (a === 'pause') this.togglePause();
         else if (a === 'hint') { this.closeMenu(); this.useHint(); }
+        else if (a === 'choose') { this.closeMenu(); this.goHome(true); }
+        else if (a === 'home') { this.closeMenu(); this.goHome(); }
         else if (a === 'music') { this.settings.music = !this.settings.music; SS.Audio.setMusic(this.settings.music); this.saveSettings(); this.refreshMenu(); }
-        else if (a === 'voice') { this.settings.voice = !this.settings.voice; SS.setVoice(this.settings.voice); this.saveSettings(); this.refreshMenu(); }
-        else if (a === 'help') { this.closeMenu(); if (this.status === 'playing') this.togglePause(); this.showWelcome(true); }
+        else if (a === 'voice') { this.settings.voice = !this.settings.voice; SS.setVoice(this.settings.voice); if (!this.settings.voice) this.bard.stop(); this.saveSettings(); this.refreshMenu(); }
         else if (a === 'reset') {
-          // tap twice to confirm (no browser dialogs)
+          const label = b.lastChild;
           if (!b.classList.contains('confirm')) {
-            b.classList.add('confirm'); b.lastChild.textContent = 'Tap again to reset';
+            b.classList.add('confirm'); label.textContent = 'Tap again to reset';
             clearTimeout(this._resetT);
-            this._resetT = setTimeout(() => { b.classList.remove('confirm'); b.lastChild.textContent = 'Reset total score'; }, 3000);
+            this._resetT = setTimeout(() => { b.classList.remove('confirm'); label.textContent = 'Reset total score'; }, 3000);
             return;
           }
-          b.classList.remove('confirm'); b.lastChild.textContent = 'Reset total score';
-          this.total = 0; this.played = 0; store.set('total', 0); store.set('played', 0); this.updateHUD(true);
+          b.classList.remove('confirm'); label.textContent = 'Reset total score';
+          this.total = 0; store.set('total', 0); this.updateHUD(true);
           this.toast('Thy total is reset to nought');
           this.closeMenu();
         }
@@ -484,6 +492,10 @@
         b.classList.toggle('on', on);
         b.querySelector('i').className = on ? 'fa-solid fa-circle-dot' : 'fa-regular fa-circle';
       });
+      m.querySelector('[data-act="choose"]').hidden = this.settings.mode !== 'practice';
+      m.querySelector('.playname').textContent = this.settings.play === 'all' ? 'All plays' : this.settings.play;
+      m.querySelectorAll('[data-tune]').forEach(b => b.classList.toggle('on', b.dataset.tune === this.settings.tune));
+      m.querySelectorAll('[data-inst]').forEach(b => b.classList.toggle('on', b.dataset.inst === this.settings.instrument));
       m.querySelector('[data-act="music"] b').textContent = this.settings.music ? 'On' : 'Off';
       m.querySelector('[data-act="voice"] b').textContent = this.settings.voice ? 'On' : 'Off';
       m.querySelector('[data-act="voice"]').disabled = !SS.voiceAvailable;
@@ -496,107 +508,190 @@
     closeMenu() { $('#menu').classList.remove('open'); $('#menuBtn').classList.remove('open'); },
     saveSettings() { store.set('settings', this.settings); },
 
-    /* ======================= modal screens ======================= */
-    openModal(html, cls) {
-      const md = $('#modal');
-      $('.bubble-body').innerHTML = html;
-      md.className = 'open ' + (cls || '');
+    /* ======================= the scroll ======================= */
+    bindScroll() {
+      $('.unroll').addEventListener('click', () => this.scrollNext());
+      $('.scroll-close').addEventListener('click', () => this.scrollClose());
     },
-    closeModal() { $('#modal').className = ''; },
 
-    showWelcome(fromMenu) {
+    scrollOpen({ closable = false, onClose = null } = {}) {
+      this.bard.stop();
+      $('#modal').className = 'open';
+      $('.sheet-inner').innerHTML = '';
+      $('.sheet').style.height = '0px';
+      this.pending = [];
+      $('.unroll').hidden = true;
+      $('.scroll-close').hidden = !closable;
+      this.onScrollClose = onClose;
+      SS.Audio.unroll();
+      this.updateHUD(true);
+    },
+
+    /* add a section; auto:false waits behind the down arrow */
+    scrollAdd(html, { auto = true, onReveal = null } = {}) {
+      const p = document.createElement('div');
+      p.className = 'part'; p.innerHTML = html; p._onReveal = onReveal;
+      if (auto) { $('.sheet-inner').appendChild(p); this.fit(); if (onReveal) onReveal(p); }
+      else { this.pending.push(p); $('.unroll').hidden = false; }
+      return p;
+    },
+
+    scrollNext() {
+      const p = this.pending.shift();
+      if (!p) return;
+      $('.sheet-inner').appendChild(p);
+      $('.unroll').hidden = !this.pending.length;
+      SS.Audio.unroll();
+      this.fit();
+      if (p._onReveal) p._onReveal(p);
+    },
+
+    /* size the sheet to its content; if there is not room, roll away the oldest sections */
+    fit() {
+      requestAnimationFrame(() => {
+        const inner = $('.sheet-inner');
+        const stacked = window.innerWidth <= 640;
+        const portraitH = stacked ? $('.portrait-wrap').getBoundingClientRect().height + 6 : 0;
+        const max = window.innerHeight - 24 - 52 - portraitH - 8;
+        const parts = [...inner.querySelectorAll('.part')];
+        parts.forEach(p => p.classList.remove('rolled'));
+        let i = 0;
+        while (inner.scrollHeight > max && i < parts.length - 1) parts[i++].classList.add('rolled');
+        $('.sheet').style.height = Math.min(inner.scrollHeight, max) + 'px';
+      });
+    },
+
+    scrollClose() {
+      const cb = this.onScrollClose;
+      this.bard.stop();
+      $('#modal').className = '';
+      this.onScrollClose = null;
+      this.updateHUD(true);
+      if (cb) cb();
+    },
+
+    /* ---------- start menu ---------- */
+    goHome(chooser) {
+      const wasPlaying = this.status === 'playing';
+      if (wasPlaying) this.status = 'paused';
+      $('#pauseVeil').classList.remove('open');
+      const closable = this.status !== 'ready';
+      const onClose = () => { if (this.status === 'paused') this.status = 'playing'; this.refreshMenu(); };
+      this.showHome({ closable, onClose, chooser });
+    },
+
+    showHome({ closable = false, onClose = null, chooser = false } = {}) {
+      this.scrollOpen({ closable, onClose });
+      if (chooser) return this.showPlayChooser();
       const tiles = 'SNAKESPEARE'.split('').map((ch, i) => `<span class="tile" style="--i:${i}">${ch}</span>`).join('');
-      this.openModal(`
+      this.scrollAdd(`
         <div class="title-tiles">${tiles}</div>
         <ul class="rules">
-          <li>Begin where the <b>emerald square</b> doth lie, and trace the hidden phrase from tile to neighbouring tile.</li>
-          <li>Each word must ring true ere thou may proceed — a false word turneth <span class="crimson">crimson</span>. Tap a square of thy snake to go back.</li>
-          <li>The sea doth swallow the shore every few breaths. Swift wit is richly paid: a <b>thousand points</b> within fifteen seconds, nought after two minutes.</li>
+          <li>Begin at the <b>emerald square</b> and trace a hidden line of Shakespeare from tile to neighbouring tile.</li>
+          <li>Each word must ring true ere thou proceed; a false word turneth <span class="crimson">crimson</span>. Tap thy snake to step back.</li>
+          <li>The sea doth swallow the shore. Three minutes on the glass: a <b>thousand points</b> if thou finish within fifteen seconds, fewer the longer thou tarry.</li>
         </ul>
         <div class="actions">
           <button class="btn primary" data-go="challenge"><i class="fa-solid fa-feather-pointed"></i> Bard's Challenge</button>
           <button class="btn" data-go="practice"><i class="fa-solid fa-book-open"></i> Quote Practice</button>
         </div>
-        <p class="small-note">Bard's Challenge asketh thee after each phrase whether Shakespeare penned it. Quote Practice is the phrases alone.</p>
-        <p class="farewell"></p>`, 'welcome');
-      $('.bubble-body').querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
-        this.settings.mode = b.dataset.go; this.saveSettings(); this.refreshMenu();
+        <p class="small-note">The Challenge asketh which play each quote came from. Practice lets thee choose a play.</p>`);
+      $('.sheet-inner').querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
         SS.Audio.unlock();
-        if (this.settings.music) SS.Audio.setMusic(true);
-        $('.bubble-body .actions').classList.add('gone');
-        const f = $('.bubble-body .farewell'); f.textContent = LINES.farewell; f.classList.add('show');
-        this.bard.say(LINES.farewell).then(() => {
-          this.closeModal();
-          if (this.status === 'paused') this.togglePause();
-          else this.startPlaying();
-        });
+        if (b.dataset.go === 'practice') this.showPlayChooser();
+        else this.begin('challenge', this.settings.play);
       }, { once: true }));
     },
 
-    async showWinScreen() {
+    showPlayChooser() {
+      $('.sheet-inner').innerHTML = '';
+      const btn = (name, count, cls = '') => `<button class="btn ${cls}" data-play="${esc(name)}">${esc(name === 'all' ? 'All plays' : name)}<small>${count} quote${count > 1 ? 's' : ''}</small></button>`;
+      this.scrollAdd(`
+        <p class="lead"><b>Quote Practice</b>: which play wilt thou study?</p>
+        <div class="plays">${btn('all', this.phrases.length, 'all primary')}${this.plays.map(p => btn(p.name, p.count)).join('')}</div>`);
+      $('.sheet-inner').querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => this.begin('practice', b.dataset.play), { once: true }));
+    },
+
+    async begin(mode, play) {
+      this.settings.mode = mode; this.settings.play = play || 'all';
+      this.saveSettings(); this.refreshMenu();
+      if (this.settings.music) SS.Audio.setMusic(true);
+      $('.sheet-inner').querySelectorAll('button').forEach(b => (b.disabled = true));
+      $('.scroll-close').hidden = true; this.onScrollClose = null;
+      const f = line('farewell', 0);
+      this.scrollAdd(`<p class="gloss">${esc(f.text)}</p>`);
+      await Promise.all([this.bard.say(f.text, f.key), wait(1500)]);
+      $('#modal').className = '';
+      this.newPuzzle();
+      this.startPlaying();
+    },
+
+    /* ---------- end-of-game scroll ---------- */
+    showResult(won) {
       const p = this.phrase;
-      this.openModal(`
-        <div class="score-banner"><span class="plus">+${this.points}</span> points
-          <small>${this.elapsed.toFixed(1)} s${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''} · total ${this.total.toLocaleString()}</small></div>
-        <p class="speech">${esc(p.response || 'Well played, good friend!')}</p>
-        <div class="followup"></div>`, 'result');
-      const minShow = new Promise(r => setTimeout(r, 2200));
-      await Promise.all([this.bard.say(p.response || 'Well played, good friend!'), minShow]);
-      if (this.status !== 'won') return;
-      if (this.settings.mode === 'challenge') this.askAuthor();
-      else this.showInfo();
-    },
-
-    askAuthor() {
-      const f = $('.followup');
-      const q = pick(LINES.question);
-      f.innerHTML = `<p class="question">${esc(q)}</p>
-        <div class="actions"><button class="btn primary" data-a="yes">YEA</button><button class="btn" data-a="no">NAY</button></div>`;
-      f.classList.add('show');
-      this.bard.say(q);
-      f.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {
-        const isShakes = /^william shakespeare$/i.test((this.phrase.author || '').trim());
-        const right = (b.dataset.a === 'yes') === isShakes;
-        if (right) { this.total += QUIZ_BONUS; store.set('total', this.total); this.updateHUD(true); }
-        const line = pick(right ? LINES.right : LINES.wrong);
-        this.showInfo({ right, line });
-        this.bard.say(line);
-      }, { once: true }));
-    },
-
-    showInfo(fb) {
-      const p = this.phrase, f = $('.followup');
-      f.innerHTML = `
-        ${fb ? `<p class="feedback ${fb.right ? 'ok' : 'no'}">${esc(fb.line)}${fb.right ? ` <b>+${QUIZ_BONUS}</b>` : ''}</p>` : ''}
-        <div class="info">
-          <p class="quote">“${esc(p.phrase)}”</p>
-          <p class="author">— ${esc(p.author || 'Unknown')}</p>
-          ${p.combined ? `<p class="combined">${esc(p.combined)}</p>` : ''}
-        </div>
+      this.scrollOpen({ closable: true });
+      const where = `${esc(p.scene || '')}${p.speaker ? ` · spoken by ${esc(p.speaker)}` : ''}`;
+      const contextHTML = verdict => `
+        ${verdict || ''}
+        <p class="where">${esc(p.play)}${where ? ' · ' + where : ''}</p>
+        <p class="context">${esc(p.context || '')}</p>
         <div class="actions"><button class="btn primary" data-next><i class="fa-solid fa-scroll"></i> Next Phrase</button></div>`;
-      f.classList.add('show');
-      f.querySelector('[data-next]').addEventListener('click', () => this.nextPhrase(), { once: true });
-    },
+      const wireNext = part => part.querySelector('[data-next]').addEventListener('click', () => this.nextPhrase(), { once: true });
 
-    async showTimeoutScreen() {
-      const line = pick(LINES.timeout);
-      this.openModal(`
-        <div class="score-banner lost"><span class="plus">0</span> points <small>The tide came in · total ${this.total.toLocaleString()}</small></div>
-        <p class="speech">${esc(line)}</p>
-        <div class="followup"></div>`, 'result');
-      await this.bard.say(line);
-      if (this.status !== 'lost') return;
-      this.showInfo();
+      if (won) {
+        this.scrollAdd(`
+          <div class="score-line"><span class="plus">+${this.points}</span> points
+            <small>${this.elapsed.toFixed(1)} s${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''} · total ${this.total.toLocaleString()}</small></div>
+          <p class="quote">“${esc(p.phrase)}”</p>
+          <p class="gloss">${esc(p.gloss || '')}</p>`);
+        this.bard.say(p.gloss || '', 'gloss-' + p.Id);
+      } else {
+        const q = line('timeout');
+        this.scrollAdd(`
+          <div class="score-line lost"><span class="plus">0</span> points <small>The tide came in · total ${this.total.toLocaleString()}</small></div>
+          <p class="quote">“${esc(p.phrase)}”</p>
+          <p class="gloss">${esc(q.text)}</p>`);
+        this.bard.say(q.text, q.key);
+        this.scrollAdd(`<p class="gloss">${esc(p.gloss || '')}</p>${contextHTML()}`, { auto: false, onReveal: part => { wireNext(part); this.bard.say(p.gloss || '', 'gloss-' + p.Id); } });
+        return;
+      }
+
+      if (this.settings.mode === 'practice') {
+        this.scrollAdd(contextHTML(), { auto: false, onReveal: wireNext });
+        return;
+      }
+
+      // Bard's Challenge: which play?
+      const others = SS.shuffle([...new Set([...PLAY_POOL, ...this.plays.map(x => x.name)])].filter(n => n !== p.play)).slice(0, 3);
+      const options = SS.shuffle([p.play, ...others]);
+      const q = line('question');
+      this.scrollAdd(`
+        <p class="ask">${esc(q.text)}</p>
+        <div class="choices">${options.map(o => `<button class="btn" data-play="${esc(o)}">${esc(o)}</button>`).join('')}</div>`,
+      { auto: false, onReveal: part => {
+        this.bard.say(q.text, q.key);
+        part.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => {
+          const right = b.dataset.play === p.play;
+          part.querySelectorAll('[data-play]').forEach(x => { x.disabled = true; if (x.dataset.play === p.play) x.classList.add('right'); });
+          if (!right) b.classList.add('wrong');
+          if (right) { this.total += QUIZ_BONUS; store.set('total', this.total); this.updateHUD(true); }
+          const v = line(right ? 'right' : 'wrong');
+          const verdict = `<p class="verdict ${right ? 'ok' : 'no'}">${esc(v.text)}${right ? ` +${QUIZ_BONUS}` : ''}</p>`;
+          wireNext(this.scrollAdd(contextHTML(verdict)));
+          this.bard.say(v.text, v.key);
+        }, { once: true }));
+      } });
     },
 
     nextPhrase() {
       this.bard.stop();
-      this.closeModal();
+      $('#modal').className = '';
       this.newPuzzle();
       this.startPlaying();
     }
   };
 
   SS.Game = Game;
+  SS.LINES = LINES;
   window.addEventListener('DOMContentLoaded', () => Game.init());
 })();
