@@ -1,0 +1,96 @@
+/* ==========================================================================
+   SNAKESPEARE — data.js
+   Loads the phrase bank (CSV first, embedded fallback second) and turns a
+   phrase into the structures the game needs: the letter sequence, the words
+   and the display tokens for the phrase panel.
+   ========================================================================== */
+(function () {
+  const SS = (window.SS = window.SS || {});
+
+  /* ---------- tiny CSV parser (handles quotes, escaped quotes, newlines) ---------- */
+  function parseCSV(text) {
+    text = text.replace(/^﻿/, '');
+    const rows = [];
+    let row = [], field = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else inQuotes = false;
+        } else field += ch;
+      } else if (ch === '"') inQuotes = true;
+      else if (ch === ',') { row.push(field); field = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); field = '';
+        if (row.some(f => f.trim() !== '')) rows.push(row);
+        row = [];
+      } else field += ch;
+    }
+    row.push(field);
+    if (row.some(f => f.trim() !== '')) rows.push(row);
+    const head = rows.shift().map(h => h.trim());
+    return rows.map(r => {
+      const o = {};
+      head.forEach((h, i) => (o[h] = (r[i] || '').trim()));
+      return o;
+    });
+  }
+
+  SS.loadPhrases = async function () {
+    let list = null;
+    if (/^https?:/.test(location.protocol)) {
+      try {
+        const res = await fetch('assets/phrasedata.csv', { cache: 'no-cache' });
+        if (res.ok) list = parseCSV(await res.text());
+      } catch (e) { /* fall through to embedded copy */ }
+    }
+    if (!list || !list.length) list = (window.SS_PHRASES || []).slice();
+    return list.filter(p => p.phrase && /[A-Za-z0-9]/.test(p.phrase));
+  };
+
+  /* ---------- phrase analysis ----------
+     letters : ['T','O','B','E', ...]  (only A–Z / 0–9, upper case)
+     words   : [{start, end}]           (letter index range, inclusive)
+     tokens  : [{word: true, chars:[{ch, li}]}, {space:true}]  for display
+  */
+  SS.analysePhrase = function (text) {
+    const letters = [], words = [], tokens = [];
+    const parts = text.trim().split(/\s+/);
+    parts.forEach((part, pi) => {
+      const chars = [];
+      const start = letters.length;
+      for (const ch of part) {
+        if (/[A-Za-z0-9]/.test(ch)) {
+          chars.push({ ch: ch.toUpperCase(), li: letters.length });
+          letters.push(ch.toUpperCase());
+        } else chars.push({ ch, li: -1 });
+      }
+      const end = letters.length - 1;
+      const wi = end >= start ? words.length : -1;
+      if (wi >= 0) words.push({ start, end });
+      tokens.push({ word: true, wi, chars });
+      if (pi < parts.length - 1) tokens.push({ space: true });
+    });
+    const wordEnds = new Set(words.map(w => w.end));
+    const wordOf = new Array(letters.length);
+    words.forEach((w, i) => { for (let k = w.start; k <= w.end; k++) wordOf[k] = i; });
+    return { text, letters, words, tokens, wordEnds, wordOf };
+  };
+
+  /* ---------- shuffle-bag so phrases don't repeat until all are used ---------- */
+  SS.PhraseBag = class {
+    constructor(list) { this.list = list; this.bag = []; }
+    next() {
+      if (!this.bag.length) {
+        this.bag = this.list.map((_, i) => i);
+        for (let i = this.bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]];
+        }
+      }
+      return this.list[this.bag.pop()];
+    }
+  };
+})();
