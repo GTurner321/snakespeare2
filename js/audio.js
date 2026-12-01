@@ -9,7 +9,7 @@
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
   /* ---------- tunes: melody as [midi, beats] (null = rest), one bass root per bar ---------- */
-  const A2 = 45, C3 = 48, D3 = 50, E2 = 40, F2 = 41, G2 = 43;
+  const A2 = 45, C3 = 48, D3 = 50, E2 = 40, F2 = 41, G2 = 43, Bb2 = 46;
   const TUNES = {
     greensleeves: {
       name: 'Greensleeves', beat: 0.46, bar: 3, pickup: [[69, 1]],
@@ -34,6 +34,24 @@
         [60, 3], [62, 2], [69, 1], [67, 1], [65, 1], [64, 1], [62, 3]],
       bass: [D3, D3, C3, D3, F2, D3, G2, A2, D3, D3, F2, C3, C3, D3, C3, D3]
     },
+    pavane: {
+      name: "The Bard's Pavane", beat: 0.5, bar: 4, pickup: [],   // original, in Elizabethan style
+      melody: [
+        [62, 2], [65, 1], [67, 1], [69, 2], [69, 1], [67, 1], [65, 1.5], [64, .5], [62, 1], [65, 1], [64, 4],
+        [69, 2], [72, 1], [74, 1], [72, 1], [69, 1], [67, 1], [65, 1], [64, 1.5], [65, .5], [62, 1], [61, 1], [62, 4],
+        [65, 2], [67, 1], [69, 1], [70, 2], [69, 1], [67, 1], [69, 1], [65, 1], [67, 1], [64, 1], [65, 2], [69, 2],
+        [74, 2], [72, 1], [69, 1], [67, 1], [69, 1], [65, 1], [64, 1], [62, 1], [64, 1], [61, 1.5], [62, .5], [62, 4]],
+      bass: [D3, F2, D3, A2, F2, C3, A2, D3, F2, G2, C3, F2, D3, C3, A2, D3]
+    },
+    jig: {
+      name: "The Sea-Dog's Jig", beat: 0.17, bar: 6, pickup: [],   // original; beats are quavers in 6/8
+      melody: [
+        [67, 2], [71, 1], [74, 2], [71, 1], [72, 2], [76, 1], [74, 2], [71, 1], [69, 2], [71, 1], [72, 1], [71, 1], [69, 1], [67, 2], [69, 1], [71, 2], [62, 1],
+        [67, 2], [71, 1], [74, 2], [79, 1], [76, 2], [72, 1], [74, 2], [71, 1], [69, 1], [71, 1], [72, 1], [69, 2], [66, 1], [67, 3], [67, 2], [74, 1],
+        [79, 2], [78, 1], [76, 2], [74, 1], [76, 2], [72, 1], [69, 2], [72, 1], [74, 2], [71, 1], [67, 2], [71, 1], [69, 3], [69, 2], [74, 1],
+        [79, 2], [78, 1], [76, 2], [74, 1], [72, 2], [76, 1], [74, 2], [71, 1], [69, 1], [71, 1], [72, 1], [69, 2], [66, 1], [67, 3], [67, 3]],
+      bass: [G2, C3, D3, G2, G2, C3, D3, G2, G2, C3, G2, D3, G2, C3, D3, G2]
+    },
     sailor: {
       name: 'Drunken Sailor', beat: 0.3, bar: 4, pickup: [],
       melody: [
@@ -50,13 +68,11 @@
   };
 
   /* ---------- instruments ---------- */
-  const INSTRUMENTS = {
-    lute: 'Lute', harpsichord: 'Harpsichord', recorder: 'Recorder', viol: 'Viol', concertina: 'Concertina'
-  };
+  const INSTRUMENTS = { viol: 'viol', recorder: 'recorder' };
 
   let ctx = null, master = null, musicBus = null, sfxBus = null, reverb = null;
   let enabled = true, playing = false, timer = null;
-  let tuneKey = 'greensleeves', inst = 'lute';
+  let tuneKey = 'greensleeves', inst = 'viol';
   let events = [], loopLen = 0, idx = 0, loopStart = 0;
   const MUSIC_LEVEL = 0.16;
 
@@ -202,6 +218,15 @@
     setTune(k) { if (TUNES[k]) { tuneKey = k; if (playing) { this.stopMusic(); this.startMusic(); } } },
     setInstrument(k) { if (INSTRUMENTS[k]) inst = k; },
     get musicOn() { return enabled; },
+    /* a different tune on a random instrument (called for each new phrase) */
+    randomise() {
+      const keys = Object.keys(TUNES).filter(k => k !== tuneKey);
+      tuneKey = keys[Math.floor(Math.random() * keys.length)];
+      inst = Math.random() < 0.5 ? 'viol' : 'recorder';
+      if (playing) { this.stopMusic(); this.startMusic(); }
+      return this.nowPlaying();
+    },
+    nowPlaying() { return TUNES[tuneKey].name + ' on the ' + INSTRUMENTS[inst]; },
     duck(on) {
       if (!ctx) return;
       const t = ctx.currentTime;

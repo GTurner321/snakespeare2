@@ -1,4 +1,4 @@
-# Snakespeare (v3)
+# Snakespeare (v4)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -11,47 +11,43 @@ js/quotes.js             embedded copy of the quote bank (fallback when opened f
 js/data.js               CSV loader + phrase analysis
 js/puzzle.js             path + island generator and the one-route-only solver
 js/board.js              canvas renderer: endless sea grid, island, snake, camera
-js/bard.js               Shakespeare's framed portrait + voice (recorded clips or browser voice)
-js/audio.js              music (3 tunes x 5 instruments, generated live) + sound effects
+js/bard.js               Shakespeare's framed portrait + voice (recorded clips only)
+js/audio.js              music (5 tunes on viol or recorder, generated live; random per phrase) + sound effects
 js/game.js               game state, input, tide, scoring, menu, the unwinding scroll
 assets/quotes.csv        the quote bank (edit this)
 assets/shakespeare.jpg   the portrait
-assets/voice/lines.csv   every line Shakespeare speaks, with the clip file name for each
+assets/voice/lines.csv   the 90 clips Shakespeare can speak (80 retorts + 10 short prompts), with file names
 ```
 
 Plain `<script>` tags, so it runs from GitHub Pages or by double-clicking `index.html`.
 Hosted, it reads `assets/quotes.csv`; from disk it uses `js/quotes.js` (regenerate it if you edit the CSV).
 
-## Quote bank format (`assets/quotes.csv`)
+## Quote bank format (`assets/quotes.csv`, 80 quotes)
 
-| column  | what it is |
-|---------|------------|
-| Id      | unique number (also names the voice clip `gloss-<Id>.mp3`) |
-| phrase  | the line to trace |
-| play    | play title; Quote Practice offers one button per play |
-| scene   | e.g. `Act 3, Scene 1` |
-| speaker | who says it |
-| gloss   | Shakespeare's short, antique-flavoured explanation, spoken on completion |
-| context | who says it to whom, why, and why it matters (shown after the play question) |
+| column      | what it is |
+|-------------|------------|
+| Id          | unique number (also names the voice clip `retort-<Id>.mp3`) |
+| level       | 1–10; set from quote length and hard words, 8 per level (edit freely) |
+| phrase      | the line to trace |
+| play, scene, speaker | where it comes from |
+| retort      | Shakespeare's one-line quip on completion: old language, modern weariness |
+| explanation | meaning, who says it to whom and why, and why it matters |
 
-Wrong answers in the Bard's Challenge come from the plays in the bank plus a fixed list of other famous plays (`PLAY_POOL` at the top of `js/game.js`).
+Levels are ranks: Scullion, Groundling, Apprentice, Journeyman, Player, Merchant, Squire, Knight, Courtier, Master of the Revels.
+Master every quote in your top level (Bard's Challenge) to be promoted. Any unlocked level can be replayed from the start menu.
+Progress, ducats and settings are kept in the browser (localStorage).
 
 ## Shakespeare's voice
 
-Browser voices cannot do regional accents. For a West Country old salt, record (or generate) the lines in
-`assets/voice/lines.csv` as MP3s named exactly as listed, and put them in `assets/voice/`. Any clip that exists is
-played; any that is missing falls back to the browser's voice (slowed and lowered). Clips work when hosted; most browsers
-also play them from disk.
+Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/voice/`. Missing clips are simply silent.
 
-## Rules as implemented (tuning constants at the top of `js/game.js`)
+## Rules as implemented (constants at the top of `js/game.js`)
 
-- **Time**: 3 minutes (hourglass). 1000 points within 15 s, falling linearly to 0 at 3:00; −100 per hint. Added to the total only on completion.
-- **Tide**: every 5 s, 3.5 % (first wave) then 6 % of shore squares flash and sink, plus one wrong square beside the head whenever the head has at least two unpicked neighbours. Path and picked squares never sink.
-- **One route only**: no wrong route can complete even a single word, so a word is right by letters exactly when it is right by squares.
-- **Bard's Challenge**: after the gloss, unroll the scroll to name the play (4 choices, +100 if right), then the context.
-- **Quote Practice**: choose a play (or all); after the gloss, unroll for the context. No question.
-- **Home button**: back to the start menu (the current game pauses; the × resumes it).
-- **×** on the result scroll closes it; the bottom bar then shows a Next button.
+- **Time**: 3 minutes. 1000 ducats within 15 s, falling linearly to 0 at 3:00; −100 per hint; +100 for naming the play.
+- **Tide**: every 5 s, 3.5 % (first wave) then 6 % of shore squares sink, plus one wrong square beside the head when it has two or more free neighbours.
+- **Bard's Challenge**: retort → unroll → choose between two plays → explanation.
+- **Quote Practice**: choose a play; retort → unroll → explanation.
+- **Music**: a different tune on viol or recorder for each phrase (Greensleeves, Scarborough Fair, Drunken Sailor, and two originals in period style: The Bard's Pavane, The Sea-Dog's Jig).
 
 ## Controls
 

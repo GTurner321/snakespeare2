@@ -250,12 +250,33 @@ button { font: inherit; color: inherit; }
 .crimson { color: var(--crimson); font-weight: bold; }
 .small-note { text-align: center; color: var(--ink-soft); font-size: 15px; margin: 10px 0 0; }
 
+/* rank caption in the phrase panel */
+#rankCaption { text-align: center; font-family: var(--cinzel); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gilt-dark); margin: -4px 0 6px; }
+
+/* retort, promotion, level picker */
+.retort { font-size: clamp(18px, 2.4vw, 21px); font-style: italic; text-align: center; margin: 8px 0 0; line-height: 1.4; text-wrap: balance; }
+.retort::before { content: "❧ "; color: var(--gilt-dark); font-style: normal; }
+.promo { text-align: center; font-family: var(--cinzel); font-size: 18px; color: var(--gilt-dark); margin: 0 0 6px; animation: pop .7s; }
+.promo i { margin-right: 4px; }
+.rank { text-align: center; margin: 10px 0 6px; font-size: 17px; }
+.rank-name { font-family: var(--cinzel); color: var(--green-dark); }
+.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.lvl {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; min-width: 0; cursor: pointer;
+  border: 1px solid rgba(141, 106, 22, .45); border-radius: 10px; background: #fffaf0; font-size: 11.5px; line-height: 1.1;
+}
+.lvl b { font-family: var(--cinzel); font-size: 16px; }
+.lvl span { text-align: center; overflow-wrap: anywhere; }
+.lvl.on { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+.lvl:disabled { opacity: .45; cursor: default; }
+.lvl:focus-visible { outline: 3px solid var(--gilt); outline-offset: 2px; }
+
 /* ---------------- small screens ---------------- */
 @media (max-width: 640px) {
   .stage { flex-direction: column; align-items: center; gap: 6px; }
   .portrait-wrap { --s: .5; }
   .sheet-inner { padding: 16px 14px 14px; }
-  .plays, .choices { grid-template-columns: 1fr; }
+  .plays { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
   #phrasePanel { top: 8px; padding: 10px 10px 12px; border-radius: 12px; }

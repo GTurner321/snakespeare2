@@ -15,7 +15,7 @@
   <canvas id="board" aria-label="Game board"></canvas>
 
   <!-- the phrase to complete, floating over the grid -->
-  <header id="phrasePanel"><div id="phrase"></div></header>
+  <header id="phrasePanel"><div id="rankCaption"></div><div id="phrase"></div></header>
 
   <!-- bottom bar -->
   <div id="hud">
@@ -37,8 +37,9 @@
       </svg>
       <span id="timeText">3:00</span>
     </div>
-    <div class="scores"><label>Total</label><span id="total">0</span></div>
-    <button id="hintBtn" class="round" aria-label="Hint" title="Hint (−100 points)"><i class="fa-solid fa-lightbulb"></i></button>
+    <div class="scores" title="Thy purse of ducats"><label>Ducats</label><span id="total">0</span></div>
+    <button id="hintBtn" class="round" aria-label="Hint" title="Hint (−100 ducats)"><i class="fa-solid fa-lightbulb"></i></button>
+    <button id="fsBtn" class="round" aria-label="Full screen" title="Full screen"><i class="fa-solid fa-expand"></i></button>
     <button id="nextBtn" class="round next" aria-label="Next phrase" title="Next phrase" hidden><i class="fa-solid fa-forward"></i></button>
   </div>
   <nav id="menu"></nav>

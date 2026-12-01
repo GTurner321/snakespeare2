@@ -2,30 +2,13 @@
    SNAKESPEARE — bard.js
    Shakespeare's portrait in an ornate gilt frame, and his voice.
 
-   VOICE: if a recorded clip exists at assets/voice/<key>.mp3 it is played;
-   otherwise the browser's built-in English voice is used, slowed and lowered
-   to sound older. (Browser voices cannot do regional accents — for a West
-   Country sea-dog, record the lines listed in assets/voice/lines.csv.)
+   VOICE: recorded clips only. If assets/voice/<key>.mp3 exists it is played
+   (the retort for each quote and a few short prompts, listed with their file
+   names in assets/voice/lines.csv); if it does not, he stays silent.
    ========================================================================== */
 (function () {
   const SS = (window.SS = window.SS || {});
-  const synth = window.speechSynthesis;
-  let voice = null, voiceOn = true;
-
-  // prefer a British male voice; pitch/rate do the "old salt" work
-  const PREFERRED = [/Google UK English Male/i, /Daniel/i, /Arthur/i, /Oliver/i, /Ryan/i, /Thomas/i, /George/i, /UK English Male/i, /Malcolm/i, /Harry/i];
-  function pickVoice() {
-    if (!synth) return;
-    const vs = synth.getVoices();
-    if (!vs.length) return;
-    const gb = vs.filter(v => /en[-_]GB/i.test(v.lang));
-    for (const re of PREFERRED) {
-      const v = gb.find(v => re.test(v.name)) || vs.find(v => re.test(v.name) && /en/i.test(v.lang));
-      if (v) { voice = v; return; }
-    }
-    voice = gb.find(v => !/female|woman|Serena|Kate|Martha|Libby|Sonia|Hazel|Susan|Fiona|Maisie/i.test(v.name)) || gb[0] || null;
-  }
-  if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
+  let voiceOn = true;
 
   /* ---------- ornate frame (SVG over the portrait) ---------- */
   const CURL = 'M0 0c7-9 20-9 22 2c2 8-8 13-13 7c-3-4 1-9 5-6';
@@ -85,62 +68,29 @@
 
     setSpeaking(on) { this.el.classList.toggle('speaking', on); SS.Audio && SS.Audio.duck(on); }
 
-    /* say(text, key): play assets/voice/<key>.mp3 if it exists, else speak with the browser voice */
-    say(text, key) {
+    /* say(key): play assets/voice/<key>.mp3 if it exists; resolves when done (or at once if missing) */
+    say(key) {
       const my = ++this.token;
       this.cancel();
-      if (!voiceOn) return Promise.resolve();
-      this.setSpeaking(true);
-      const end = () => { if (my === this.token) this.setSpeaking(false); };
-      return this.playClip(key, my).then(played => played ? null : this.tts(text, my)).then(end, end);
-    }
-
-    playClip(key, my) {
-      if (!key) return Promise.resolve(false);
+      if (!voiceOn || !key) return Promise.resolve();
       return new Promise(res => {
         const a = new Audio('assets/voice/' + key + '.mp3');
         this.clip = a;
         let started = false;
-        a.addEventListener('ended', () => res(true));
-        a.addEventListener('error', () => res(started));
-        a.play().then(() => { started = true; }).catch(() => res(false));
-        setTimeout(() => { if (!started && my === this.token) { a.pause(); res(false); } }, 1500);
-      });
-    }
-
-    tts(text, my) {
-      if (!synth) return Promise.resolve();
-      const words = text.split(/\s+/).length;
-      const estimate = 1200 + words * 480;
-      return new Promise(res => {
-        const parts = text.replace(/—/g, ', ').match(/[^.!?;]+[.!?;]*/g) || [text];
-        let i = 0, finished = false;
-        const t0 = Date.now(), minTime = 500 + words * 260;
-        const finish = () => {
-          if (finished) return; finished = true; clearTimeout(guard);
-          setTimeout(res, Math.max(0, minTime - (Date.now() - t0)));
-        };
-        const guard = setTimeout(finish, estimate * 1.6 + 3000);
-        const next = () => {
-          if (my !== this.token || i >= parts.length) return finish();
-          const u = new SpeechSynthesisUtterance(parts[i++].trim());
-          if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-GB';
-          u.rate = 0.78; u.pitch = 0.62; u.volume = 1;   // slower and older-sounding
-          u.onend = next; u.onerror = next;
-          synth.speak(u);
-        };
-        next();
+        const end = () => { if (my === this.token) this.setSpeaking(false); res(); };
+        a.addEventListener('ended', end);
+        a.addEventListener('error', end);
+        a.play().then(() => { started = true; if (my === this.token) this.setSpeaking(true); }).catch(end);
+        setTimeout(() => { if (!started) { a.pause(); end(); } }, 2000);
       });
     }
 
     cancel() {
-      if (synth) synth.cancel();
       if (this.clip) { this.clip.pause(); this.clip = null; }
     }
     stop() { this.token++; this.cancel(); this.setSpeaking(false); }
   }
 
   SS.Bard = Bard;
-  SS.setVoice = on => { voiceOn = on; if (!on && synth) synth.cancel(); };
-  SS.voiceAvailable = !!synth;
+  SS.setVoice = on => { voiceOn = on; };
 })();

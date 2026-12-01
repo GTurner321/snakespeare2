@@ -31,15 +31,17 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
-  /* ---------- Shakespeare's stock lines (each has a voice-clip key: line-<group>-<n>) ---------- */
+  /* ten ranks of Shakespeare's England, lowest to highest */
+  const RANKS = ['Scullion', 'Groundling', 'Apprentice', 'Journeyman', 'Player', 'Merchant', 'Squire', 'Knight', 'Courtier', 'Master of the Revels'];
+
+  /* ---------- Shakespeare's short spoken prompts (voice clip: assets/voice/line-<group>-<n>.mp3) ---------- */
   const LINES = {
-    farewell: ['Come, let us assay the measure of thy wit!'],
-    question: ['Now then, from which play did these words come?', 'Tell me, matey: which of my plays spake this?',
-      'Name the play these words were plucked from!'],
-    right: ['Aye, thou hast it!', 'Right as rain, by my troth!', 'Well steered! That be the very play.'],
-    wrong: ['Nay, thou art adrift!', 'Alack, wide of the mark!', 'Fie! Not that one.'],
-    timeout: ['Alas! The tide hath swallowed thy chances whole.', 'Time, that old thief, hath picked thy pocket clean.',
-      'The sands are run, and so, alas, is thy turn.']
+    welcome: ['Ahoy! Shall we begin?'],
+    question: ['Which play, matey?', 'Name the play, me hearty!'],
+    right: ['Aye, that be it!', 'Right you are, matey!'],
+    wrong: ['Arr, not that one!', 'Nay, wide o\' the mark!'],
+    timeout: ['The tide\'s got thee, matey!', 'Time\'s up! The sea wins.'],
+    promoted: ['Promoted! Mind thy manners now.']
   };
   const line = (group, i = pickI(LINES[group])) => ({ text: LINES[group][i], key: `line-${group}-${i + 1}` });
 
@@ -48,14 +50,14 @@
     async init() {
       this.board = new SS.Board($('#board'));
       this.bard = new SS.Bard($('.bard-slot'), 'assets/shakespeare.jpg');
-      this.settings = Object.assign({ mode: 'challenge', play: 'all', music: true, voice: true, tune: 'greensleeves', instrument: 'lute' }, store.get('settings', {}));
+      this.settings = Object.assign({ mode: 'challenge', play: 'all', music: true, voice: true, level: 1 }, store.get('settings', {}));
+      this.progress = Object.assign({ max: 1, done: [] }, store.get('progress', {}));
       this.total = store.get('total', 0);
       SS.setVoice(this.settings.voice);
-      SS.Audio.setTune(this.settings.tune);
-      SS.Audio.setInstrument(this.settings.instrument);
       SS.Audio.setMusic(false);   // music begins on the first click (browser rule)
 
-      this.phrases = await SS.loadPhrases();
+      this.phrases = (await SS.loadPhrases()).map(p => Object.assign(p, { level: Math.min(10, Math.max(1, parseInt(p.level, 10) || 1)) }));
+      this.settings.level = Math.min(this.settings.level, this.progress.max);
       this.plays = [...new Set(this.phrases.map(p => p.play))].filter(Boolean)
         .map(name => ({ name, count: this.phrases.filter(p => p.play === name).length }));
       if (this.settings.play !== 'all' && !this.plays.some(p => p.name === this.settings.play)) this.settings.play = 'all';
@@ -73,10 +75,33 @@
     },
 
     makeBag() {
-      const list = this.settings.mode === 'practice' && this.settings.play !== 'all'
-        ? this.phrases.filter(p => p.play === this.settings.play) : this.phrases;
+      const list = this.settings.play !== 'all' ? this.phrases.filter(p => p.play === this.settings.play) : this.phrases;
       this.bag = new SS.PhraseBag(list.length ? list : this.phrases);
-      this._bagFor = this.settings.mode + '|' + this.settings.play;
+      this._bagFor = this.settings.play;
+    },
+
+    levelQuotes(lv) { return this.phrases.filter(p => p.level === lv); },
+    isDone(p) { return this.progress.done.includes(String(p.Id)); },
+    saveProgress() { store.set('progress', this.progress); },
+
+    /* Challenge: unsolved quotes of the chosen level first; Practice: the chosen play */
+    pickPhrase() {
+      if (this.settings.mode === 'practice') {
+        if (this._bagFor !== this.settings.play) this.makeBag();
+        return this.bag.next();
+      }
+      const all = this.levelQuotes(this.settings.level);
+      const fresh = all.filter(p => !this.isDone(p));
+      let pool = fresh.length ? fresh : all;
+      if (pool.length > 1 && this.phrase) pool = pool.filter(p => p !== this.phrase);
+      return pool[pickI(pool)];
+    },
+
+    caption() {
+      const c = $('#rankCaption');
+      if (this.settings.mode === 'practice') { c.textContent = `Quote Practice · ${this.settings.play === 'all' ? 'all plays' : this.settings.play}`; return; }
+      const lv = this.settings.level, all = this.levelQuotes(lv), n = all.filter(p => this.isDone(p)).length;
+      c.textContent = `Level ${lv} · ${RANKS[lv - 1]} · ${n} of ${all.length} mastered`;
     },
 
     cellXY(k) {
@@ -87,8 +112,7 @@
 
     /* ---------- new puzzle ---------- */
     newPuzzle() {
-      if (this._bagFor !== this.settings.mode + '|' + this.settings.play) this.makeBag();
-      this.phrase = this.bag.next();
+      this.phrase = this.pickPhrase();
       this.info = SS.analysePhrase(this.phrase.phrase);
       const pz = SS.buildPuzzle(this.info);
       this.land = pz.land;
@@ -105,6 +129,7 @@
       this.won = false; this.revealPath = false; this.startFlash = null;
       this.points = 0;
       $('#pauseVeil').classList.remove('open');
+      this.caption();
       this.renderPhrase();
       this.updateHUD(true);
       const s = this.cellXY(this.startKey), c = this.board.centre(s.x, s.y);
@@ -116,6 +141,8 @@
       if (this.status !== 'ready') return;
       this.status = 'playing';
       this.elapsed = 0;
+      this.nowPlaying = SS.Audio.randomise();   // a different tune and instrument for each phrase
+      this.refreshMenu();
       this.updateHUD(true);
     },
 
@@ -254,6 +281,18 @@
       this.points = this.pointsNow();
       this.total += this.points;
       store.set('total', this.total);
+      // mastery and promotion
+      this.promoted = 0;
+      const id = String(this.phrase.Id);
+      if (!this.progress.done.includes(id)) this.progress.done.push(id);
+      const lv = this.phrase.level;
+      if (this.settings.mode === 'challenge' && lv === this.progress.max && lv < 10 &&
+          this.levelQuotes(lv).every(p => this.isDone(p))) {
+        this.progress.max = lv + 1; this.settings.level = lv + 1; this.promoted = lv + 1;
+        this.saveSettings();
+      }
+      this.saveProgress();
+      this.caption();
       this.land.forEach(c => (c.doomAt = null));
       SS.Audio.fanfare();
       this.panelState('won');
@@ -400,6 +439,20 @@
         e.preventDefault();
       });
       $('#homeBtn').addEventListener('click', () => { this.closeMenu(); this.goHome(); });
+      // full screen (hidden where the browser doesn't allow it, e.g. iPhone Safari)
+      const fsOK = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+      const fsBtn = $('#fsBtn');
+      fsBtn.hidden = !fsOK;
+      const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+      fsBtn.addEventListener('click', () => {
+        const root = document.documentElement;
+        const p = fsEl() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+                         : (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+        if (p && p.catch) p.catch(() => this.toast('Full screen is not allowed here'));
+      });
+      const fsIcon = () => { fsBtn.querySelector('i').className = fsEl() ? 'fa-solid fa-compress' : 'fa-solid fa-expand'; };
+      document.addEventListener('fullscreenchange', fsIcon);
+      document.addEventListener('webkitfullscreenchange', fsIcon);
       $('#hintBtn').addEventListener('click', () => this.useHint());
       $('#nextBtn').addEventListener('click', () => this.nextPhrase());
       $('#resumeBtn').addEventListener('click', () => this.togglePause());
@@ -415,7 +468,7 @@
       if (!target) return;
       this.hintsUsed++;
       this.hint = { key: target, until: performance.now() / 1000 + 3 };
-      this.toast(p === this.route.length ? `The gilded square is next (−${HINT_COST})` : `Thou hast strayed: return to the gilded square (−${HINT_COST})`);
+      this.toast(p === this.route.length ? `The gilded square is next (−${HINT_COST} ducats)` : `Thou hast strayed: return to the gilded square (−${HINT_COST} ducats)`);
     },
 
     toast(msg) {
@@ -434,21 +487,19 @@
     /* ======================= menu ======================= */
     buildMenu() {
       const m = $('#menu');
-      const chips = (group, map) => Object.entries(map).map(([k, v]) => `<button class="chip" data-${group}="${k}">${v}</button>`).join('');
       m.innerHTML = `
         <div class="menu-title">SNAKESPEARE</div>
         <button class="menu-item" data-act="new"><i class="fa-solid fa-scroll"></i>New Phrase</button>
         <button class="menu-item" data-act="pause"><i class="fa-solid fa-pause"></i><span>Pause</span></button>
-        <button class="menu-item" data-act="hint"><i class="fa-solid fa-lightbulb"></i>Hint <small>(−${HINT_COST} pts)</small></button>
+        <button class="menu-item" data-act="hint"><i class="fa-solid fa-lightbulb"></i>Hint <small>(−${HINT_COST} ducats)</small></button>
         <div class="menu-sep">Play mode</div>
-        <button class="menu-item radio" data-mode="challenge"><i class="fa-regular fa-circle"></i>Bard's Challenge<small>Name the play after each quote</small></button>
+        <button class="menu-item radio" data-mode="challenge"><i class="fa-regular fa-circle"></i>Bard's Challenge<small>Climb ten ranks; name the play after each quote</small></button>
+        <button class="menu-item sub" data-act="level"><i class="fa-solid fa-crown"></i><span class="levelname"></span><b>Change</b></button>
         <button class="menu-item radio" data-mode="practice"><i class="fa-regular fa-circle"></i>Quote Practice<small>Pick a play; no question afterwards</small></button>
         <button class="menu-item sub" data-act="choose"><i class="fa-solid fa-book"></i><span class="playname"></span><b>Change</b></button>
-        <div class="menu-sep">Music</div>
+        <div class="menu-sep">Sound</div>
         <button class="menu-item toggle" data-act="music"><i class="fa-solid fa-music"></i>Music<b></b></button>
-        <div class="chips-label">Tune</div><div class="chips">${chips('tune', SS.Audio.TUNES)}</div>
-        <div class="chips-label">Instrument</div><div class="chips">${chips('inst', SS.Audio.INSTRUMENTS)}</div>
-        <div class="menu-sep">Voice</div>
+        <button class="menu-item sub" data-act="retune"><i class="fa-solid fa-shuffle"></i><span class="nowplaying"></span></button>
         <button class="menu-item toggle" data-act="voice"><i class="fa-solid fa-comment-dots"></i>Shakespeare's voice<b></b></button>
         <div class="menu-sep"></div>
         <button class="menu-item" data-act="home"><i class="fa-solid fa-house"></i>Start menu</button>
@@ -459,9 +510,9 @@
         const b = e.target.closest('button'); if (!b) return;
         SS.Audio.unlock();
         if (b.dataset.mode) { this.settings.mode = b.dataset.mode; this.saveSettings(); this.refreshMenu(); this.toast('Takes effect from the next phrase'); return; }
-        if (b.dataset.tune) { this.settings.tune = b.dataset.tune; SS.Audio.setTune(b.dataset.tune); if (!this.settings.music) { this.settings.music = true; SS.Audio.setMusic(true); } this.saveSettings(); this.refreshMenu(); return; }
-        if (b.dataset.inst) { this.settings.instrument = b.dataset.inst; SS.Audio.setInstrument(b.dataset.inst); if (!this.settings.music) { this.settings.music = true; SS.Audio.setMusic(true); } this.saveSettings(); this.refreshMenu(); return; }
         const a = b.dataset.act;
+        if (a === 'retune') { this.nowPlaying = SS.Audio.randomise(); if (!this.settings.music) { this.settings.music = true; SS.Audio.setMusic(true); } this.saveSettings(); this.refreshMenu(); return; }
+        if (a === 'level') { this.closeMenu(); this.goHome(); return; }
         if (a === 'new') { this.closeMenu(); this.nextPhrase(); }
         else if (a === 'pause') this.togglePause();
         else if (a === 'hint') { this.closeMenu(); this.useHint(); }
@@ -493,12 +544,12 @@
         b.querySelector('i').className = on ? 'fa-solid fa-circle-dot' : 'fa-regular fa-circle';
       });
       m.querySelector('[data-act="choose"]').hidden = this.settings.mode !== 'practice';
+      m.querySelector('[data-act="level"]').hidden = this.settings.mode !== 'challenge';
       m.querySelector('.playname').textContent = this.settings.play === 'all' ? 'All plays' : this.settings.play;
-      m.querySelectorAll('[data-tune]').forEach(b => b.classList.toggle('on', b.dataset.tune === this.settings.tune));
-      m.querySelectorAll('[data-inst]').forEach(b => b.classList.toggle('on', b.dataset.inst === this.settings.instrument));
+      m.querySelector('.levelname').textContent = `Level ${this.settings.level} · ${RANKS[this.settings.level - 1]}`;
+      m.querySelector('.nowplaying').textContent = this.nowPlaying ? `${this.nowPlaying} · shuffle` : 'Shuffle the tune';
       m.querySelector('[data-act="music"] b').textContent = this.settings.music ? 'On' : 'Off';
       m.querySelector('[data-act="voice"] b').textContent = this.settings.voice ? 'On' : 'Off';
-      m.querySelector('[data-act="voice"]').disabled = !SS.voiceAvailable;
       const pb = m.querySelector('[data-act="pause"]');
       pb.querySelector('span').textContent = this.status === 'paused' ? 'Resume' : 'Pause';
       pb.querySelector('i').className = this.status === 'paused' ? 'fa-solid fa-play' : 'fa-solid fa-pause';
@@ -584,19 +635,33 @@
       this.scrollOpen({ closable, onClose });
       if (chooser) return this.showPlayChooser();
       const tiles = 'SNAKESPEARE'.split('').map((ch, i) => `<span class="tile" style="--i:${i}">${ch}</span>`).join('');
+      const lv = this.settings.level, all = this.levelQuotes(lv), n = all.filter(p => this.isDone(p)).length;
+      const levels = RANKS.map((r, i) => {
+        const L = i + 1, locked = L > this.progress.max;
+        return `<button class="lvl${L === lv ? ' on' : ''}" data-level="${L}" ${locked ? 'disabled' : ''} title="${locked ? 'Locked' : r}">
+          <b>${L}</b><span>${locked ? '<i class="fa-solid fa-lock"></i>' : esc(r)}</span></button>`;
+      }).join('');
       this.scrollAdd(`
         <div class="title-tiles">${tiles}</div>
         <ul class="rules">
-          <li>Begin at the <b>emerald square</b> and trace a hidden line of Shakespeare from tile to neighbouring tile.</li>
-          <li>Each word must ring true ere thou proceed; a false word turneth <span class="crimson">crimson</span>. Tap thy snake to step back.</li>
-          <li>The sea doth swallow the shore. Three minutes on the glass: a <b>thousand points</b> if thou finish within fifteen seconds, fewer the longer thou tarry.</li>
+          <li>Start at the <b>emerald square</b> and trace a line of Shakespeare, tile to neighbouring tile. Tap thy snake to step back.</li>
+          <li>A false word turneth <span class="crimson">crimson</span>. The sea swalloweth the shore; three minutes on the glass. Be swift for more <b>ducats</b>.</li>
         </ul>
+        <p class="rank">Thy rank: <b class="rank-name">${esc(RANKS[lv - 1])}</b> · level ${lv} · ${n} of ${all.length} mastered</p>
+        <div class="levels">${levels}</div>
         <div class="actions">
           <button class="btn primary" data-go="challenge"><i class="fa-solid fa-feather-pointed"></i> Bard's Challenge</button>
           <button class="btn" data-go="practice"><i class="fa-solid fa-book-open"></i> Quote Practice</button>
-        </div>
-        <p class="small-note">The Challenge asketh which play each quote came from. Practice lets thee choose a play.</p>`);
-      $('.sheet-inner').querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+        </div>`);
+      const inner = $('.sheet-inner');
+      inner.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => {
+        this.settings.level = +b.dataset.level; this.saveSettings();
+        inner.querySelectorAll('[data-level]').forEach(x => x.classList.toggle('on', x === b));
+        const L = this.settings.level, A = this.levelQuotes(L), N = A.filter(p => this.isDone(p)).length;
+        inner.querySelector('.rank').innerHTML = `Level ${L}: <b class="rank-name">${esc(RANKS[L - 1])}</b> · ${N} of ${A.length} mastered`;
+        this.refreshMenu();
+      }));
+      inner.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
         SS.Audio.unlock();
         if (b.dataset.go === 'practice') this.showPlayChooser();
         else this.begin('challenge', this.settings.play);
@@ -606,79 +671,85 @@
     showPlayChooser() {
       $('.sheet-inner').innerHTML = '';
       const btn = (name, count, cls = '') => `<button class="btn ${cls}" data-play="${esc(name)}">${esc(name === 'all' ? 'All plays' : name)}<small>${count} quote${count > 1 ? 's' : ''}</small></button>`;
+      const plays = [...this.plays].sort((a, b) => b.count - a.count);
       this.scrollAdd(`
         <p class="lead"><b>Quote Practice</b>: which play wilt thou study?</p>
-        <div class="plays">${btn('all', this.phrases.length, 'all primary')}${this.plays.map(p => btn(p.name, p.count)).join('')}</div>`);
+        <div class="plays">${btn('all', this.phrases.length, 'all primary')}${plays.map(p => btn(p.name, p.count)).join('')}</div>`);
       $('.sheet-inner').querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => this.begin('practice', b.dataset.play), { once: true }));
     },
 
     async begin(mode, play) {
-      this.settings.mode = mode; this.settings.play = play || 'all';
+      this.settings.mode = mode;
+      if (mode === 'practice') this.settings.play = play || 'all';
       this.saveSettings(); this.refreshMenu();
       if (this.settings.music) SS.Audio.setMusic(true);
       $('.sheet-inner').querySelectorAll('button').forEach(b => (b.disabled = true));
       $('.scroll-close').hidden = true; this.onScrollClose = null;
-      const f = line('farewell', 0);
-      this.scrollAdd(`<p class="gloss">${esc(f.text)}</p>`);
-      await Promise.all([this.bard.say(f.text, f.key), wait(1500)]);
+      const w = line('welcome', 0);
+      this.scrollAdd(`<p class="retort">${esc(w.text)}</p>`);
+      await Promise.all([this.bard.say(w.key), wait(1100)]);
       $('#modal').className = '';
+      this.phrase = null;
       this.newPuzzle();
       this.startPlaying();
     },
 
-    /* ---------- end-of-game scroll ---------- */
+    /* ---------- end-of-game scroll: retort first, then (unrolled) the question and explanation ---------- */
     showResult(won) {
       const p = this.phrase;
       this.scrollOpen({ closable: true });
-      const where = `${esc(p.scene || '')}${p.speaker ? ` · spoken by ${esc(p.speaker)}` : ''}`;
-      const contextHTML = verdict => `
+      const where = `${esc(p.scene || '')}${p.speaker ? ` · ${esc(p.speaker)}` : ''}`;
+      const explainHTML = verdict => `
         ${verdict || ''}
         <p class="where">${esc(p.play)}${where ? ' · ' + where : ''}</p>
-        <p class="context">${esc(p.context || '')}</p>
+        <p class="context">${esc(p.explanation || '')}</p>
         <div class="actions"><button class="btn primary" data-next><i class="fa-solid fa-scroll"></i> Next Phrase</button></div>`;
       const wireNext = part => part.querySelector('[data-next]').addEventListener('click', () => this.nextPhrase(), { once: true });
 
-      if (won) {
+      if (!won) {
+        const t = line('timeout');
         this.scrollAdd(`
-          <div class="score-line"><span class="plus">+${this.points}</span> points
-            <small>${this.elapsed.toFixed(1)} s${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''} · total ${this.total.toLocaleString()}</small></div>
+          <div class="score-line lost"><span class="plus">0</span> ducats <small>The tide came in · purse ${this.total.toLocaleString()}</small></div>
           <p class="quote">“${esc(p.phrase)}”</p>
-          <p class="gloss">${esc(p.gloss || '')}</p>`);
-        this.bard.say(p.gloss || '', 'gloss-' + p.Id);
-      } else {
-        const q = line('timeout');
-        this.scrollAdd(`
-          <div class="score-line lost"><span class="plus">0</span> points <small>The tide came in · total ${this.total.toLocaleString()}</small></div>
-          <p class="quote">“${esc(p.phrase)}”</p>
-          <p class="gloss">${esc(q.text)}</p>`);
-        this.bard.say(q.text, q.key);
-        this.scrollAdd(`<p class="gloss">${esc(p.gloss || '')}</p>${contextHTML()}`, { auto: false, onReveal: part => { wireNext(part); this.bard.say(p.gloss || '', 'gloss-' + p.Id); } });
+          <p class="retort">${esc(t.text)}</p>`);
+        this.bard.say(t.key);
+        this.scrollAdd(explainHTML(), { auto: false, onReveal: wireNext });
         return;
       }
+
+      const promo = this.promoted ? `<p class="promo"><i class="fa-solid fa-crown"></i> Promoted to <b>${esc(RANKS[this.promoted - 1])}</b>!</p>` : '';
+      this.scrollAdd(`
+        ${promo}
+        <div class="score-line"><span class="plus">+${this.points}</span> ducats
+          <small>${this.elapsed.toFixed(1)} s${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''} · purse ${this.total.toLocaleString()}</small></div>
+        <p class="quote">“${esc(p.phrase)}”</p>
+        <p class="retort">${esc(p.retort || '')}</p>`);
+      const retortDone = this.bard.say('retort-' + p.Id);
+      if (this.promoted) retortDone.then(() => this.bard.say(line('promoted', 0).key));
 
       if (this.settings.mode === 'practice') {
-        this.scrollAdd(contextHTML(), { auto: false, onReveal: wireNext });
+        this.scrollAdd(explainHTML(), { auto: false, onReveal: wireNext });
         return;
       }
 
-      // Bard's Challenge: which play?
-      const others = SS.shuffle([...new Set([...PLAY_POOL, ...this.plays.map(x => x.name)])].filter(n => n !== p.play)).slice(0, 3);
-      const options = SS.shuffle([p.play, ...others]);
+      // Bard's Challenge: which of two plays?
+      const others = [...new Set([...PLAY_POOL, ...this.plays.map(x => x.name)])].filter(n => n !== p.play);
+      const options = SS.shuffle([p.play, others[pickI(others)]]);
       const q = line('question');
       this.scrollAdd(`
         <p class="ask">${esc(q.text)}</p>
         <div class="choices">${options.map(o => `<button class="btn" data-play="${esc(o)}">${esc(o)}</button>`).join('')}</div>`,
       { auto: false, onReveal: part => {
-        this.bard.say(q.text, q.key);
+        this.bard.say(q.key);
         part.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => {
           const right = b.dataset.play === p.play;
           part.querySelectorAll('[data-play]').forEach(x => { x.disabled = true; if (x.dataset.play === p.play) x.classList.add('right'); });
           if (!right) b.classList.add('wrong');
           if (right) { this.total += QUIZ_BONUS; store.set('total', this.total); this.updateHUD(true); }
           const v = line(right ? 'right' : 'wrong');
-          const verdict = `<p class="verdict ${right ? 'ok' : 'no'}">${esc(v.text)}${right ? ` +${QUIZ_BONUS}` : ''}</p>`;
-          wireNext(this.scrollAdd(contextHTML(verdict)));
-          this.bard.say(v.text, v.key);
+          const verdict = `<p class="verdict ${right ? 'ok' : 'no'}">${esc(v.text)}${right ? ` +${QUIZ_BONUS} ducats` : ''}</p>`;
+          wireNext(this.scrollAdd(explainHTML(verdict)));
+          this.bard.say(v.key);
         }, { once: true }));
       } });
     },
@@ -693,5 +764,6 @@
 
   SS.Game = Game;
   SS.LINES = LINES;
+  SS.RANKS = RANKS;
   window.addEventListener('DOMContentLoaded', () => Game.init());
 })();
