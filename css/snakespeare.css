@@ -91,10 +91,7 @@ button { font: inherit; color: inherit; }
 .hourglass .sand-line { stroke: #d9a441; stroke-width: 1.2; stroke-dasharray: 2 2; animation: trickle .5s linear infinite; }
 .hourglass .plate { fill: var(--wood); }
 .hourglass .post { stroke: var(--wood); stroke-width: 1.6; }
-.hourglass.low .sand { fill: #c9543a; }
-.hourglass.low .sand-line { stroke: #c9543a; }
 @keyframes trickle { to { stroke-dashoffset: -4; } }
-#timeText { font-family: var(--cinzel); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; min-width: 34px; }
 .scores { display: flex; flex-direction: column; align-items: center; min-width: 58px; padding: 0 4px; }
 .scores label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); font-family: var(--cinzel); }
 .scores span { font-family: var(--cinzel); font-weight: 900; font-size: 19px; font-variant-numeric: tabular-nums; }
@@ -265,6 +262,42 @@ button { font: inherit; color: inherit; }
 .lvl:disabled { opacity: .45; cursor: default; }
 .lvl:focus-visible { outline: 3px solid var(--gilt); outline-offset: 2px; }
 
+
+/* ---------------- ducats ---------------- */
+.coins { display: flex; flex-direction: column-reverse; align-items: center; width: 26px; height: 50px; justify-content: flex-start; }
+.coin {
+  display: block; width: 24px; height: 7px; margin-top: -2.4px; border-radius: 50%; flex: none;
+  background: radial-gradient(ellipse at 40% 35%, #fff3b8, #e2b43f 55%, #a87b17);
+  box-shadow: 0 2px 0 #7d5a12, 0 2.5px 1px rgba(0, 0, 0, .25);
+  transition: opacity .35s, transform .35s;
+}
+.coin:first-child { margin-top: 0; }
+.coin.gone { opacity: 0; transform: translateY(-10px) scale(.8); }
+.flycoin, .coin-src {
+  position: fixed; width: 22px; height: 22px; border-radius: 50%; z-index: 100; pointer-events: none;
+  background: radial-gradient(circle at 38% 32%, #fff6c8, #e5b83f 50%, #9c7014);
+  box-shadow: inset 0 0 0 2px rgba(125, 90, 18, .65), inset 0 0 0 4px rgba(255, 240, 180, .5), 0 2px 4px rgba(0, 0, 0, .3);
+}
+.coin-src { opacity: 0; }
+#total { display: inline-block; }
+#total.bump { animation: bump .28s ease-out; }
+@keyframes bump { 40% { transform: scale(1.3); color: #b8860b; } }
+#hud.lifted { z-index: 60; }
+.praise { text-align: center; font-family: var(--cinzel); font-weight: 700; font-size: 17px; color: var(--gilt-dark); margin: 0 0 2px; letter-spacing: .03em; }
+#followBtn i { color: #9aa3a8; }
+#followBtn.on i { color: var(--green-dark); }
+#followBtn.on { box-shadow: 0 2px 0 rgba(141, 106, 22, 0.35), inset 0 0 0 2px rgba(15, 138, 80, .35); }
+
+/* hourglass warnings: gold flashing in the last 20 s, red in the last 5 s */
+.hourglass svg { border-radius: 8px; }
+.hourglass.warn svg { animation: warnFlash 1s steps(2, jump-none) infinite; }
+.hourglass.danger svg { animation: dangerFlash .45s steps(2, jump-none) infinite; }
+.hourglass.danger .sand { fill: #c9243a; }
+.hourglass.spent svg { opacity: .45; filter: grayscale(1); }
+@keyframes warnFlash { 0% { background: rgba(240, 190, 60, .0); } 100% { background: rgba(240, 190, 60, .55); } }
+@keyframes dangerFlash { 0% { background: rgba(200, 30, 50, .0); } 100% { background: rgba(200, 30, 50, .6); } }
+@media (max-width: 480px) { #fsBtn { display: none; } #hud { gap: 6px; } .scores { min-width: 48px; } }
+
 /* ---------------- small screens ---------------- */
 @media (max-width: 640px) {
   .stage { flex-direction: column; align-items: center; gap: 6px; }
@@ -279,6 +312,7 @@ button { font: inherit; color: inherit; }
   .scores span { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hourglass.warn svg, .hourglass.danger svg { animation-duration: 2s; }
   .unroll { animation: none; }
   .sheet { transition: none; }
 }

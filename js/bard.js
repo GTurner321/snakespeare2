@@ -51,8 +51,8 @@
     </g>
     <!-- name plaque -->
     <g transform="translate(110 250)">
-      <rect x="-48" y="-9" width="96" height="18" rx="3" fill="url(#gilt)" stroke="#7d5a12" stroke-width="1.2"/>
-      <text y="4" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="9.5" letter-spacing="1.6" fill="#4d3507">W. SHAKESPEARE</text>
+      <rect x="-62" y="-9" width="124" height="18" rx="3" fill="url(#gilt)" stroke="#7d5a12" stroke-width="1.2"/>
+      <text x="0" y="3.6" text-anchor="middle" textLength="108" lengthAdjust="spacingAndGlyphs" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="9.5" fill="#4d3507">W. SHAKESPEARE</text>
     </g>
   </svg>`;
 

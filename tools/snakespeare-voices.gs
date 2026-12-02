@@ -20,7 +20,7 @@
  *  - When done: right-click the Drive folder → Download (gives a zip). Unzip the MP3s into
  *    the game's assets/voice/ folder.
  *
- * COST: about 4,300 characters in total, which is about 4,300 credits on the free plan
+ * COST: about 4,628 characters in total, which is about 4,628 credits on the free plan
  * (10,000 a month).
  */
 
@@ -39,12 +39,25 @@ const LINES = [
   ["line-welcome-1", "Come, let us begin!"],
   ["line-question-1", "Which play, good friend?"],
   ["line-question-2", "Name the play, if thou canst!"],
+  ["line-question-3", "Whence came these words?"],
   ["line-right-1", "Aye, thou hast it!"],
   ["line-right-2", "Well judged, by my troth!"],
+  ["line-right-3", "Bravely answered!"],
+  ["line-right-4", "Thou art a scholar, sirrah!"],
+  ["line-right-5", "Even so! Thy wit is sharp."],
+  ["line-right-6", "Right, as sure as Thames is wet!"],
   ["line-wrong-1", "Alack, not that one!"],
   ["line-wrong-2", "Nay, thou art wide of the mark!"],
-  ["line-timeout-1", "Alas, the tide hath taken thee!"],
-  ["line-timeout-2", "Thy time is spent; the sea hath won."],
+  ["line-wrong-3", "Fie! A false scent."],
+  ["line-wrong-4", "O, thou art deceived!"],
+  ["line-wrong-5", "Not so, good friend. Read on."],
+  ["line-wrong-6", "Out upon it! The other play."],
+  ["line-timeout-1", "Alas, the sands are run!"],
+  ["line-timeout-2", "Thy time is spent!"],
+  ["line-timeout-3", "The glass is empty, friend!"],
+  ["line-timeout-4", "Time, that old thief, hath caught thee!"],
+  ["line-reveal-1", "Here is the line thou sought."],
+  ["line-reveal-2", "Mark it well for next time."],
   ["line-promoted-1", "Promoted! Mind thy manners now."],
   ["retort-13", "Mine own war is with a coffee stain upon my doublet."],
   ["retort-19", "Ask any soul who hath tried to choose a username."],

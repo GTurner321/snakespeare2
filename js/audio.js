@@ -64,6 +64,15 @@
         [69, 2], [69, 1], [69, 1], [69, 1], [71, 1], [72, 1], [74, 1],
         [72, 1], [69, 1], [67, 1], [64, 1], [62, 2], [62, 2]],
       bass: [D3, D3, C3, C3, D3, D3, C3, D3, D3, D3, C3, C3, D3, D3, C3, D3]
+    },
+    londonBridge: {
+      name: 'London Bridge', beat: 0.36, bar: 4, pickup: [],   // traditional, 17th century
+      melody: [
+        [67, 1.5], [69, .5], [67, 1], [65, 1], [64, 1], [65, 1], [67, 2], [62, 1], [64, 1], [65, 2], [64, 1], [65, 1], [67, 2],
+        [67, 1.5], [69, .5], [67, 1], [65, 1], [64, 1], [65, 1], [67, 2], [62, 2], [67, 2], [64, 1], [60, 3],
+        [79, 1.5], [81, .5], [79, 1], [77, 1], [76, 1], [77, 1], [79, 2], [74, 1], [76, 1], [77, 2], [76, 1], [77, 1], [79, 2],
+        [79, 1.5], [81, .5], [79, 1], [77, 1], [76, 1], [77, 1], [79, 2], [74, 2], [79, 2], [76, 1], [72, 3]],
+      bass: [C3, C3, G2, C3, C3, C3, G2, C3, C3, C3, G2, C3, C3, C3, G2, C3]
     }
   };
 
@@ -95,7 +104,37 @@
     musicBus.connect(master); musicBus.connect(reverb);
     sfxBus = ctx.createGain(); sfxBus.gain.value = 0.35;
     sfxBus.connect(master); sfxBus.connect(reverb);
+    loadSamples();
     return ctx;
+  }
+
+  /* ---------- optional recorded effects ----------
+     Any of these files placed in assets/sfx/ replaces the synthesised sound:
+     scroll.mp3 (stone grinding), gull.mp3 (zoom out), snort.mp3 (zoom in), coin.mp3 */
+  const SAMPLE_NAMES = ['scroll', 'gull', 'snort', 'coin'];
+  const samples = {};
+  function loadSamples() {
+    if (!/^https?:/.test(location.protocol)) return;
+    SAMPLE_NAMES.forEach(n => {
+      fetch('assets/sfx/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+        .then(b => ctx.decodeAudioData(b)).then(buf => { samples[n] = buf; }).catch(() => {});
+    });
+  }
+  function playSample(n, gain = 1) {
+    if (!samples[n]) return false;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = samples[n]; g.gain.value = gain;
+    src.connect(g).connect(master); src.start();
+    return true;
+  }
+  function noiseBuffer(sec, brown) {
+    const len = Math.ceil(ctx.sampleRate * sec), b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+    }
+    return b;
   }
 
   function buildEvents() {
@@ -256,16 +295,87 @@
       const g = ctx.createGain(); g.gain.value = 0.08;
       n.connect(bp).connect(g).connect(sfxBus); n.start(t);
     },
+    /* the scroll unrolling: a heavy stone grinding round */
     unroll() {
-      if (!ensure()) return;
-      const t = ctx.currentTime, n = ctx.createBufferSource(), len = ctx.sampleRate * 0.45;
-      const b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len) * (0.6 + 0.4 * Math.random());
-      n.buffer = b;
-      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500;
-      const g = ctx.createGain(); g.gain.value = 0.05;
-      n.connect(hp).connect(g).connect(sfxBus); n.start(t);
+      if (!ensure() || playSample('scroll', 0.8)) return;
+      const t = ctx.currentTime, dur = 0.95;
+      // low rumble
+      const rum = ctx.createBufferSource(); rum.buffer = noiseBuffer(dur, true);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260;
+      const rg = ctx.createGain();
+      rg.gain.setValueAtTime(0.0001, t); rg.gain.linearRampToValueAtTime(0.55, t + 0.12);
+      rg.gain.setValueAtTime(0.5, t + dur - 0.25); rg.gain.linearRampToValueAtTime(0.0001, t + dur);
+      // wobble as the stone turns
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 7 + Math.random() * 4; lg.gain.value = 0.25;
+      lfo.connect(lg).connect(rg.gain); lfo.start(t); lfo.stop(t + dur);
+      rum.connect(lp).connect(rg).connect(sfxBus); rum.start(t);
+      // gritty crunch: bursts of mid noise
+      const grit = ctx.createBufferSource(), gb = noiseBuffer(dur, false), gd = gb.getChannelData(0);
+      let env = 0;
+      for (let i = 0; i < gd.length; i++) { if (Math.random() < 0.0009) env = 0.6 + Math.random() * 0.4; env *= 0.9975; gd[i] *= env; }
+      grit.buffer = gb;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 0.9;
+      const gg = ctx.createGain(); gg.gain.value = 0.5;
+      grit.connect(bp).connect(gg).connect(sfxBus); grit.start(t);
     },
+    /* zooming out: a seagull's cry */
+    gull() {
+      if (!ensure() || playSample('gull', 0.7)) return;
+      const t0 = ctx.currentTime + 0.02;
+      [[0, 1], [0.34, 1.08], [0.62, 0.95]].forEach(([d, k]) => {
+        const t = t0 + d, o = ctx.createOscillator(), o2 = ctx.createOscillator();
+        o.type = 'sawtooth'; o2.type = 'square';
+        [o, o2].forEach(x => {
+          x.frequency.setValueAtTime(1250 * k, t);
+          x.frequency.linearRampToValueAtTime(1950 * k, t + 0.07);
+          x.frequency.exponentialRampToValueAtTime(820 * k, t + 0.27);
+        });
+        o2.detune.value = 12;
+        const vib = ctx.createOscillator(), vg = ctx.createGain(); vib.frequency.value = 32; vg.gain.value = 45;
+        vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = 1.6;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.11, t + 0.03);
+        g.gain.setValueAtTime(0.1, t + 0.18); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+        o.connect(bp); o2.connect(bp); bp.connect(g).connect(sfxBus);
+        [o, o2, vib].forEach(x => { x.start(t); x.stop(t + 0.32); });
+      });
+    },
+    /* zooming in: a pig's snort */
+    snort() {
+      if (!ensure() || playSample('snort', 0.8)) return;
+      const t0 = ctx.currentTime + 0.02;
+      [[0, 0.22], [0.27, 0.16]].forEach(([d, len]) => {
+        const t = t0 + d;
+        const n = ctx.createBufferSource(); n.buffer = noiseBuffer(len + 0.05, false);
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 5;
+        bp.frequency.setValueAtTime(320, t); bp.frequency.linearRampToValueAtTime(650, t + len * 0.6); bp.frequency.linearRampToValueAtTime(420, t + len);
+        const rasp = ctx.createGain(); rasp.gain.value = 0;
+        const am = ctx.createOscillator(), ag = ctx.createGain(); am.type = 'square'; am.frequency.value = 38; ag.gain.value = 0.5;
+        am.connect(ag).connect(rasp.gain);
+        const growl = ctx.createOscillator(); growl.type = 'sawtooth'; growl.frequency.setValueAtTime(95, t); growl.frequency.linearRampToValueAtTime(130, t + len);
+        const glp = ctx.createBiquadFilter(); glp.type = 'lowpass'; glp.frequency.value = 500;
+        const gg = ctx.createGain(); gg.gain.value = 0.25;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        n.connect(bp).connect(rasp); growl.connect(glp).connect(gg).connect(rasp);
+        rasp.connect(g).connect(sfxBus);
+        n.start(t); [am, growl].forEach(x => { x.start(t); x.stop(t + len + 0.05); });
+      });
+    },
+    /* a ducat landing in the purse */
+    coin(pitch = 1) {
+      if (!ensure() || playSample('coin', 0.5)) return;
+      const t = ctx.currentTime + 0.005;
+      [[2350, 0.16], [3550, 0.1], [5200, 0.06]].forEach(([f, a]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f * pitch * (0.98 + Math.random() * 0.04);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+        o.connect(g).connect(sfxBus); o.start(t); o.stop(t + 0.3);
+      });
+    },
+    /* a coin slipping off the stack as time passes */
+    coinLost() { this.coin(0.62); },
     fanfare() {
       if (!ensure()) return; const t = ctx.currentTime + 0.02;
       [[69, 0], [73, .14], [76, .28], [81, .42], [76, .7], [81, .84]].forEach(([m, d]) =>

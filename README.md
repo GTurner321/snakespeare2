@@ -1,4 +1,4 @@
-# Snakespeare (v5)
+# Snakespeare (v6)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -12,11 +12,12 @@ js/data.js               CSV loader + phrase analysis
 js/puzzle.js             path + island generator and the one-route-only solver
 js/board.js              canvas renderer: endless sea grid, island, snake, camera
 js/bard.js               Shakespeare's framed portrait + voice (recorded clips only)
-js/audio.js              music (5 tunes on viol or recorder, generated live; random per phrase) + sound effects
+js/audio.js              music (6 tunes on viol or recorder, generated live; random per phrase) + sound effects
 js/game.js               game state, input, tide, scoring, menu, the unwinding scroll
 assets/quotes.csv        the quote bank (edit this)
 assets/shakespeare.jpg   the portrait
-assets/voice/lines.csv   the 90 clips Shakespeare can speak (80 retorts + 10 short prompts), with file names
+assets/voice/lines.csv   the 103 clips Shakespeare can speak (80 retorts + 23 short prompts), with file names
+assets/sfx/               optional recorded sound effects (see the README inside)
 ```
 
 Plain `<script>` tags, so it runs from GitHub Pages or by double-clicking `index.html`.
@@ -43,17 +44,25 @@ Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/
 
 ## Rules as implemented (constants at the top of `js/game.js`)
 
-- **Time**: 3 minutes. 1000 ducats within 15 s, falling linearly to 0 at 3:00; −100 per hint; +100 for naming the play.
-- **Tide**: every 5 s, 3.5 % (first wave) then 6 % of shore squares sink, plus one wrong square beside the head when it has two or more free neighbours.
-- **Bard's Challenge**: retort → unroll → choose between two plays → explanation.
-- **Quote Practice**: choose a play; retort → unroll → explanation.
-- **Music**: a different tune on viol or recorder for each phrase (Greensleeves, Scarborough Fair, Drunken Sailor, and two originals in period style: The Bard's Pavane, The Sea-Dog's Jig).
+- **Ducats**: 10 on offer per phrase, shown as a stack beside the hourglass. One slips away at 15 s, then the other nine at even
+  steps until the glass runs out at 3:00. The first hint each phrase is free; later hints cost 1 ducat each. Naming the play: +1.
+  Won ducats fly one by one into the purse.
+- **Hourglass**: flashes gold in the last 20 s, red in the last 5 s. When it runs out, the player can carry on untimed for 1 ducat
+  from the purse (no prize for that phrase, but the play bonus still counts), or see the line.
+- **Tide**: every 5 s, 2.8 % (first wave) then 4.8 % of shore squares sink, plus one wrong square beside the head when it has two or
+  more free neighbours. It stops if the player carries on untimed.
+- **Reset** (menu) empties the purse and returns the player to level 1 (Scullion).
+- **Bard's Challenge**: retort, then unroll to choose between two plays, then the explanation.
+- **Quote Practice**: choose a play; retort, then unroll for the explanation.
+- **Music**: a different tune on viol or recorder for each phrase: Greensleeves, Scarborough Fair, Drunken Sailor, London Bridge,
+  and two originals in period style (The Bard's Pavane, The Sea-Dog's Jig).
+- **Sounds**: stone grinding as scrolls unroll, a seagull when zooming out, a pig's snort when zooming in, coins clinking.
 
 ## Controls
 
-Each phrase opens on the whole island for 2 s, then glides in to the snake over 5 s; the clock starts when it arrives.
+Each phrase opens on the whole island for 1 s, then zooms in to the snake over 3 s (fast, then slowing); the clock starts when it arrives.
 Tap a neighbouring square to grow the snake (the view recentres smoothly, keeping your zoom); tap any square of the snake
 (or Backspace) to step back. Drag anywhere else to look around; pinch (or ctrl + scroll / trackpad pinch, or + and −) to zoom.
-Arrow keys / WASD also move. P pauses. On a scroll, ↓ unrolls the next part.
+The crosshairs button on the bar turns auto-centring on or off. Arrow keys / WASD also move. P pauses. On a scroll, ↓ unrolls the next part.
 
 `tools/snakespeare-voices.gs` is an Apps Script that makes all the voice clips in one go with ElevenLabs.

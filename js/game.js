@@ -9,16 +9,17 @@
 
   /* ---------- tuning ---------- */
   const TIME_LIMIT = 180;          // three minutes per game
-  const FULL_MARKS_TIME = 15;      // 1000 points if finished within this
-  const MAX_POINTS = 1000;
+  const FULL_MARKS_TIME = 15;      // all ten ducats if finished within this
+  const MAX_COINS = 10;            // ducats on offer per phrase
   const TIDE_INTERVAL = 5;         // a sinking wave every 5 seconds
-  const FIRST_WAVE_SHARE = 0.035;  // share of shore squares taken by the first wave
-  const WAVE_SHARE = 0.06;         // ...and by each later wave
+  const FIRST_WAVE_SHARE = 0.028;  // share of shore squares taken by the first wave
+  const WAVE_SHARE = 0.048;        // ...and by each later wave
   const FLASH_TIME = 1.8;          // seconds a square flashes before it sinks
-  const HINT_COST = 100;
-  const INTRO_HOLD = 2;            // seconds showing the whole island
-  const INTRO_ZOOM = 5;            // seconds gliding in to the snake
-  const QUIZ_BONUS = 100;
+  const HINT_COST = 1;             // ducats per hint (the first hint of each phrase is free)
+  const OVERTIME_COST = 1;         // ducats to carry on after the glass runs out
+  const INTRO_HOLD = 1;            // seconds showing the whole island
+  const INTRO_ZOOM = 3;            // seconds zooming in: fast at first, slowing at the end
+  const QUIZ_BONUS = 1;            // ducats for naming the play
 
   // plays used as wrong answers in the Bard's Challenge (as well as those in the quote bank)
   const PLAY_POOL = ['Hamlet', 'Macbeth', 'Romeo and Juliet', 'Julius Caesar', "A Midsummer Night's Dream", 'The Merchant of Venice',
@@ -39,11 +40,21 @@
   /* ---------- Shakespeare's short spoken prompts (voice clip: assets/voice/line-<group>-<n>.mp3) ---------- */
   const LINES = {
     welcome: ['Come, let us begin!'],
-    question: ['Which play, good friend?', 'Name the play, if thou canst!'],
-    right: ['Aye, thou hast it!', 'Well judged, by my troth!'],
-    wrong: ['Alack, not that one!', 'Nay, thou art wide of the mark!'],
-    timeout: ['Alas, the tide hath taken thee!', 'Thy time is spent; the sea hath won.'],
+    question: ['Which play, good friend?', 'Name the play, if thou canst!', 'Whence came these words?'],
+    right: ['Aye, thou hast it!', 'Well judged, by my troth!', 'Bravely answered!', 'Thou art a scholar, sirrah!',
+      'Even so! Thy wit is sharp.', 'Right, as sure as Thames is wet!'],
+    wrong: ['Alack, not that one!', 'Nay, thou art wide of the mark!', 'Fie! A false scent.', 'O, thou art deceived!',
+      'Not so, good friend. Read on.', 'Out upon it! The other play.'],
+    timeout: ['Alas, the sands are run!', 'Thy time is spent!', 'The glass is empty, friend!', 'Time, that old thief, hath caught thee!'],
+    reveal: ['Here is the line thou sought.', 'Mark it well for next time.'],
     promoted: ['Promoted! Mind thy manners now.']
+  };
+  /* written (not spoken) headlines on completing a line, by how quickly it was done */
+  const PRAISE = {
+    swift: ['Swift as a shooting star!', 'Fleeter than Puck!', 'Lightning in a bottle!', 'Quick as thought itself!'],
+    good: ['Nobly traced!', 'Well done, good friend!', 'A fine piece of work!', 'Neatly woven!'],
+    slow: ['Slow, but sure!', 'Better late than never!', 'Thou got there, i\' faith!', 'Patience is a virtue!'],
+    overtime: ['Won by sheer persistence!', 'Dogged as a bulldog!', 'Never say die!']
   };
   const line = (group, i = pickI(LINES[group])) => ({ text: LINES[group][i], key: `line-${group}-${i + 1}` });
 
@@ -52,9 +63,10 @@
     async init() {
       this.board = new SS.Board($('#board'));
       this.bard = new SS.Bard($('.bard-slot'), 'assets/shakespeare.jpg');
-      this.settings = Object.assign({ mode: 'challenge', play: 'all', music: true, voice: true, level: 1 }, store.get('settings', {}));
+      this.settings = Object.assign({ mode: 'challenge', play: 'all', music: true, voice: true, level: 1, follow: true }, store.get('settings', {}));
       this.progress = Object.assign({ max: 1, done: [] }, store.get('progress', {}));
       this.total = store.get('total', 0);
+      if (store.get('scale', 1) < 2) { this.total = Math.round(this.total / 100); store.set('total', this.total); store.set('scale', 2); }  // old 1000-point scores
       SS.setVoice(this.settings.voice);
       SS.Audio.setMusic(false);   // music begins on the first click (browser rule)
 
@@ -129,7 +141,7 @@
       this.sinking = []; this.hint = null; this.hintsUsed = 0;
       this.headAnim = null; this.spinning = true; this.lastAngle = 0;
       this.won = false; this.revealPath = false; this.startFlash = null;
-      this.points = 0;
+      this.points = 0; this.overtime = false; this.coinsShown = MAX_COINS;
       $('#pauseVeil').classList.remove('open');
       this.caption();
       this.renderPhrase();
@@ -170,7 +182,7 @@
       const from = this.introView, s = this.cellXY(this.startKey);
       const toZoom = this.settings.zoom || 1, tx = s.x + 0.5, ty = s.y + 0.5;
       const t = Math.max(0, Math.min(1, (this.introT - INTRO_HOLD) / INTRO_ZOOM));
-      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // ease in-out
+      const e = 1 - Math.pow(1 - t, 3.5);   // fast at first, settling gently at the end
       this.board.setZoom(from.zoom * Math.pow(toZoom / from.zoom, e));
       this.board.snapTo(from.x + (tx - from.x) * e, from.y + (ty - from.y) * e);
       if (t >= 1) { this.status = 'playing'; this.elapsed = 0; this.free = false; this.refreshMenu(); this.updateHUD(true); }
@@ -183,8 +195,10 @@
       const now = t / 1000;
       if (this.status === 'playing') {
         this.elapsed += dt;
-        this.tide();
-        if (this.elapsed >= TIME_LIMIT) this.lose();
+        if (!this.overtime) {
+          this.tide();
+          if (this.elapsed >= TIME_LIMIT) this.timeUp();
+        }
         this.updateHUD();
       }
       const early = this.status === 'playing' || this.status === 'ready' || this.status === 'intro';
@@ -195,7 +209,7 @@
       } else this.startFlash = null;
 
       if (this.status === 'intro') this.runIntro(dt);
-      else if (!this.free) { const hc = this.board.headCell(this, now); this.board.follow(hc.x, hc.y, dt); }
+      else if (!this.free && this.settings.follow) { const hc = this.board.headCell(this, now); this.board.follow(hc.x, hc.y, dt); }
       this.board.draw(this, now);
       requestAnimationFrame(tt => this.loop(tt));
     },
@@ -244,6 +258,17 @@
       if (!c || this.routeIndex.has(k)) return false;
       const h = this.cellXY(this.route[this.route.length - 1]);
       return Math.abs(c.x - h.x) + Math.abs(c.y - h.y) === 1;
+    },
+    /* a seagull when zooming out, a pig's snort when zooming in (at most every 1.5 s) */
+    zoomSound(factor) {
+      const now = performance.now();
+      if (now - (this._zLastT || 0) > 600) this._zAcc = 0;
+      this._zLastT = now;
+      this._zAcc = (this._zAcc || 0) + Math.log(factor);
+      if (Math.abs(this._zAcc) < 0.25 || now - (this._zSfxT || 0) < 1500) return;
+      this._zSfxT = now;
+      this._zAcc < 0 ? SS.Audio.gull() : SS.Audio.snort();
+      this._zAcc = 0;
     },
     saveZoom() { this.settings.zoom = Math.round(this.board.zoom * 100) / 100; this.saveSettings(); },
 
@@ -311,16 +336,23 @@
     },
 
     /* ---------- scoring ---------- */
-    pointsNow() {
-      const t = this.elapsed;
-      const base = t <= FULL_MARKS_TIME ? MAX_POINTS : Math.max(0, Math.round(MAX_POINTS * (TIME_LIMIT - t) / (TIME_LIMIT - FULL_MARKS_TIME)));
-      return Math.max(0, base - this.hintsUsed * HINT_COST);
+    /* ten ducats; one slips away at 15 s, then the other nine at even steps until the glass runs out */
+    coinsByTime(t) {
+      if (t < FULL_MARKS_TIME) return MAX_COINS;
+      const step = (TIME_LIMIT - FULL_MARKS_TIME) / (MAX_COINS - 1);
+      return Math.max(0, MAX_COINS - 1 - Math.floor((t - FULL_MARKS_TIME) / step));
+    },
+    coinsNow() {
+      if (this.overtime) return 0;
+      const t = this.status === 'ready' || this.status === 'intro' ? 0 : this.elapsed;
+      return Math.max(0, this.coinsByTime(t) - Math.max(0, this.hintsUsed - 1) * HINT_COST);
     },
 
     /* ---------- end of game ---------- */
     win() {
       this.status = 'won'; this.won = true;
-      this.points = this.pointsNow();
+      this.points = this.coinsNow();
+      this.counting = true;                       // the purse display counts up as coins arrive
       this.total += this.points;
       store.set('total', this.total);
       // mastery and promotion
@@ -339,7 +371,75 @@
       SS.Audio.fanfare();
       this.panelState('won');
       this.updateHUD(true);
-      setTimeout(() => { if (this.status === 'won') this.showResult(true); }, 1300);
+      const coins = [...document.querySelectorAll('#coins .coin:not(.gone)')].reverse();   // top of the stack first
+      setTimeout(() => {
+        this.flyCoins(coins, $('#total'), this.total - this.points).then(() => {
+          this.counting = false; this.updateHUD(true);
+          setTimeout(() => { if (this.status === 'won') this.showResult(true); }, 450);
+        });
+      }, 500);
+    },
+
+    /* coins travel one after another, like a line of carts, into the purse, which counts up as each lands */
+    flyCoins(els, target, startTotal) {
+      return new Promise(res => {
+        if (!els.length) return res();
+        const tr = target.getBoundingClientRect();
+        let shown = startTotal, landed = 0;
+        const gap = Math.min(150, 1500 / els.length);
+        els.forEach((el, i) => {
+          const r = el.getBoundingClientRect();
+          const f = document.createElement('div');
+          f.className = 'flycoin';
+          f.style.left = r.left + 'px'; f.style.top = r.top + 'px';
+          document.body.appendChild(f);
+          el.classList.add('gone');
+          const dx = tr.left + tr.width / 2 - (r.left + r.width / 2), dy = tr.top + tr.height / 2 - (r.top + r.height / 2);
+          const frames = [];
+          for (let k = 0; k <= 12; k++) {
+            const u = k / 12, lift = -Math.sin(Math.PI * u) * 46;
+            frames.push({ transform: `translate(${dx * u}px, ${dy * u + lift}px) rotateY(${u * 540}deg) scale(${1 + Math.sin(Math.PI * u) * 0.35})`, opacity: u > 0.92 ? 0.2 : 1 });
+          }
+          const a = f.animate(frames, { duration: 560, delay: i * gap, easing: 'ease-in', fill: 'forwards' });
+          a.onfinish = () => {
+            f.remove();
+            target.textContent = (++shown).toLocaleString();
+            target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump');
+            SS.Audio.coin(1 + landed * 0.03);
+            if (++landed === els.length) res();
+          };
+        });
+      });
+    },
+
+    /* the glass has run out: pay a ducat to carry on untimed, or see the answer */
+    timeUp() {
+      this.status = 'timeup';
+      this.land.forEach(c => (c.doomAt = null));
+      SS.Audio.bad();
+      this.updateHUD(true);
+      setTimeout(() => {
+        if (this.status !== 'timeup') return;
+        this.scrollOpen();
+        const t = line('timeout');
+        const can = this.total >= OVERTIME_COST;
+        const part = this.scrollAdd(`
+          <p class="retort">${esc(t.text)}</p>
+          <p class="lead">Carry on without the glass for ${OVERTIME_COST} ducat, or see the line?</p>
+          <div class="actions">
+            <button class="btn" data-reveal><i class="fa-solid fa-eye"></i> Show me the line</button>
+            <button class="btn primary" data-carry ${can ? '' : 'disabled'}><i class="fa-solid fa-coins"></i> Carry on (−${OVERTIME_COST} ducat)</button>
+          </div>
+          ${can ? '' : '<p class="small-note">Thy purse is empty, friend.</p>'}`);
+        this.bard.say(t.key);
+        part.querySelector('[data-reveal]').addEventListener('click', () => { this.scrollClose(); this.lose(); }, { once: true });
+        part.querySelector('[data-carry]').addEventListener('click', () => {
+          this.total -= OVERTIME_COST; store.set('total', this.total);
+          this.overtime = true; this.status = 'playing';
+          this.scrollClose(); this.refreshMenu(); this.updateHUD(true);
+          this.toast('No glass now. Take thy time.');
+        }, { once: true });
+      }, 700);
     },
 
     lose() {
@@ -349,7 +449,6 @@
       this.renderSlots(true);
       this.panelState('lost');
       this.updateHUD(true);
-      SS.Audio.bad();
       setTimeout(() => { if (this.status === 'lost') this.showResult(false); }, 1600);
     },
 
@@ -433,23 +532,32 @@
     /* ======================= HUD ======================= */
     updateHUD(force) {
       const left = Math.max(0, TIME_LIMIT - (this.status === 'ready' || this.status === 'intro' ? 0 : this.elapsed));
-      const secs = Math.ceil(left);
+      const coins = this.status === 'won' || this.status === 'lost' || this.status === 'timeup' ? this.coinsShown : this.coinsNow();
       const ended = this.status === 'won' || this.status === 'lost';
-      const modalOpen = $('#modal').classList.contains('open');
-      const sig = secs + '|' + this.status + '|' + this.total + '|' + modalOpen;
+      const sig = Math.round(left * 4) + '|' + this.status + '|' + this.total + '|' + coins + '|' + this.overtime + '|' + this.counting;
       if (!force && sig === this._hudSig) return;
       this._hudSig = sig;
-      $('#timeText').textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
       // hourglass: sand drains from the top bulb into the bottom one
-      const frac = left / TIME_LIMIT;
+      const frac = this.overtime ? 0 : left / TIME_LIMIT;
       const topY = 5 + (1 - frac) * 17.5, botH = (1 - frac) * 17.5;
       $('#sandTop').setAttribute('y', topY); $('#sandTop').setAttribute('height', Math.max(0, 23 - topY));
       $('#sandBot').setAttribute('y', 41 - botH); $('#sandBot').setAttribute('height', botH);
-      $('#trickle').style.display = this.status === 'playing' && frac > 0 ? '' : 'none';
-      document.querySelector('.hourglass').classList.toggle('low', frac < 0.2);
-      $('#total').textContent = this.total.toLocaleString();
+      $('#trickle').style.display = this.status === 'playing' && !this.overtime && frac > 0 ? '' : 'none';
+      const hg = document.querySelector('.hourglass'), live = this.status === 'playing' && !this.overtime;
+      hg.classList.toggle('warn', live && left <= 20 && left > 5);
+      hg.classList.toggle('danger', (live && left <= 5) || this.status === 'timeup');
+      hg.classList.toggle('spent', this.overtime);
+      // the ducat stack
+      if (!this.counting) {
+        if (this.status === 'playing' && coins < this.coinsShown) SS.Audio.coinLost();
+        document.querySelectorAll('#coins .coin').forEach((c, i) => c.classList.toggle('gone', i >= coins));
+        this.coinsShown = coins;
+        $('#total').textContent = this.total.toLocaleString();
+      }
+      $('#coins').title = `${coins} ducat${coins === 1 ? '' : 's'} on offer`;
       $('#hintBtn').hidden = ended;
       $('#hintBtn').disabled = this.status !== 'playing';
+      $('#followBtn').classList.toggle('on', !!this.settings.follow);
     },
 
     /* ======================= input ======================= */
@@ -478,7 +586,7 @@
         pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (pinch && pts.size >= 2) {
           const m = mid();
-          B.zoomAt(m.d / pinch.d, m.x, m.y);
+          B.zoomAt(m.d / pinch.d, m.x, m.y); this.zoomSound(m.d / pinch.d);
           B.panBy(m.x - pinch.x, m.y - pinch.y);
           pinch = m; this.free = true;
         } else if (drag) {
@@ -500,7 +608,7 @@
       cv.addEventListener('wheel', e => {
         e.preventDefault();
         if (!canLook()) return;
-        if (e.ctrlKey) B.zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+        if (e.ctrlKey) { const f = Math.exp(-e.deltaY * 0.01); B.zoomAt(f, e.clientX, e.clientY); this.zoomSound(f); }
         else B.panBy(-e.deltaX, -e.deltaY);
         this.free = true;
         clearTimeout(this._zoomT); this._zoomT = setTimeout(() => this.saveZoom(), 400);
@@ -518,7 +626,8 @@
         else if (k === 'Backspace' || k === 'Delete') this.undo();
         else if (k === 'p' || k === 'P') this.togglePause();
         else if ((k === '+' || k === '=' || k === '-' || k === '_') && this.status !== 'intro') {
-          this.board.zoomAt(k === '-' || k === '_' ? 1 / 1.2 : 1.2, this.board.focus.x, this.board.focus.y);
+          const f = k === '-' || k === '_' ? 1 / 1.2 : 1.2;
+          this.board.zoomAt(f, this.board.focus.x, this.board.focus.y); this.zoomSound(f * f);
           this.saveZoom();
         }
         else if (k === 'Escape') this.closeMenu();
@@ -541,6 +650,14 @@
       document.addEventListener('fullscreenchange', fsIcon);
       document.addEventListener('webkitfullscreenchange', fsIcon);
       $('#hintBtn').addEventListener('click', () => this.useHint());
+      $('#followBtn').addEventListener('click', () => {
+        this.settings.follow = !this.settings.follow; this.saveSettings();
+        if (this.settings.follow) this.free = false;
+        this.toast(this.settings.follow ? 'The view now follows thy snake' : 'The view stays where thou leav\'st it');
+        this.updateHUD(true);
+      });
+      this.toggleFullscreen = () => fsBtn.click();
+      this.fsOK = !!fsOK;
       $('#resumeBtn').addEventListener('click', () => this.togglePause());
       window.addEventListener('resize', () => { this.renderPhrase(); if ($('#modal').classList.contains('open')) this.fit(); });
       document.addEventListener('visibilitychange', () => { if (document.hidden && this.status === 'playing') this.togglePause(); });
@@ -554,7 +671,10 @@
       if (!target) return;
       this.hintsUsed++;
       this.hint = { key: target, until: performance.now() / 1000 + 3 };
-      this.toast(p === this.route.length ? `The gilded square is next (−${HINT_COST} ducats)` : `Thou hast strayed: return to the gilded square (−${HINT_COST} ducats)`);
+      this.free = false;
+      const cost = this.hintsUsed === 1 ? 'free' : `−${HINT_COST} ducat`;
+      this.toast(p === this.route.length ? `The gilded square is next (${cost})` : `Thou hast strayed: return to the gilded square (${cost})`);
+      this.updateHUD(true);
     },
 
     toast(msg) {
@@ -577,7 +697,8 @@
         <div class="menu-title">SNAKESPEARE</div>
         <button class="menu-item" data-act="new"><i class="fa-solid fa-scroll"></i>New Phrase</button>
         <button class="menu-item" data-act="pause"><i class="fa-solid fa-pause"></i><span>Pause</span></button>
-        <button class="menu-item" data-act="hint"><i class="fa-solid fa-lightbulb"></i>Hint <small>(−${HINT_COST} ducats)</small></button>
+        <button class="menu-item" data-act="hint"><i class="fa-solid fa-lightbulb"></i>Hint <small>(first free, then −${HINT_COST} ducat)</small></button>
+        <button class="menu-item" data-act="fullscreen"><i class="fa-solid fa-expand"></i>Full screen</button>
         <div class="menu-sep">Play mode</div>
         <button class="menu-item radio" data-mode="challenge"><i class="fa-regular fa-circle"></i>Bard's Challenge<small>Climb ten ranks; name the play after each quote</small></button>
         <button class="menu-item sub" data-act="level"><i class="fa-solid fa-crown"></i><span class="levelname"></span><b>Change</b></button>
@@ -589,7 +710,7 @@
         <button class="menu-item toggle" data-act="voice"><i class="fa-solid fa-comment-dots"></i>Shakespeare's voice<b></b></button>
         <div class="menu-sep"></div>
         <button class="menu-item" data-act="home"><i class="fa-solid fa-house"></i>Start menu</button>
-        <button class="menu-item" data-act="reset"><i class="fa-solid fa-rotate-left"></i>Reset total score</button>`;
+        <button class="menu-item" data-act="reset"><i class="fa-solid fa-rotate-left"></i>Reset ducats and rank</button>`;
       $('#menuBtn').addEventListener('click', e => { e.stopPropagation(); m.classList.toggle('open'); $('#menuBtn').classList.toggle('open'); this.refreshMenu(); });
       document.addEventListener('pointerdown', e => { if (!m.contains(e.target) && !$('#menuBtn').contains(e.target)) this.closeMenu(); });
       m.addEventListener('click', e => {
@@ -602,6 +723,7 @@
         if (a === 'new') { this.closeMenu(); this.nextPhrase(); }
         else if (a === 'pause') this.togglePause();
         else if (a === 'hint') { this.closeMenu(); this.useHint(); }
+        else if (a === 'fullscreen') { this.closeMenu(); this.toggleFullscreen(); }
         else if (a === 'choose') { this.closeMenu(); this.goHome(true); }
         else if (a === 'home') { this.closeMenu(); this.goHome(); }
         else if (a === 'music') { this.settings.music = !this.settings.music; SS.Audio.setMusic(this.settings.music); this.saveSettings(); this.refreshMenu(); }
@@ -611,12 +733,15 @@
           if (!b.classList.contains('confirm')) {
             b.classList.add('confirm'); label.textContent = 'Tap again to reset';
             clearTimeout(this._resetT);
-            this._resetT = setTimeout(() => { b.classList.remove('confirm'); label.textContent = 'Reset total score'; }, 3000);
+            this._resetT = setTimeout(() => { b.classList.remove('confirm'); label.textContent = 'Reset ducats and rank'; }, 3000);
             return;
           }
-          b.classList.remove('confirm'); label.textContent = 'Reset total score';
-          this.total = 0; store.set('total', 0); this.updateHUD(true);
-          this.toast('Thy total is reset to nought');
+          b.classList.remove('confirm'); label.textContent = 'Reset ducats and rank';
+          this.total = 0; store.set('total', 0);
+          this.progress = { max: 1, done: [] }; this.saveProgress();
+          this.settings.level = 1; this.saveSettings();
+          this.caption(); this.refreshMenu(); this.updateHUD(true);
+          this.toast('Back to Scullion, with an empty purse');
           this.closeMenu();
         }
       });
@@ -641,6 +766,7 @@
       pb.querySelector('i').className = this.status === 'paused' ? 'fa-solid fa-play' : 'fa-solid fa-pause';
       pb.disabled = !(this.status === 'playing' || this.status === 'paused');
       m.querySelector('[data-act="hint"]').disabled = this.status !== 'playing';
+      m.querySelector('[data-act="fullscreen"]').hidden = !this.fsOK;
     },
     closeMenu() { $('#menu').classList.remove('open'); $('#menuBtn').classList.remove('open'); },
     saveSettings() { store.set('settings', this.settings); },
@@ -800,7 +926,7 @@
       };
 
       if (!won) {
-        const t = line('timeout');
+        const t = line('reveal');
         this.scrollAdd(`
           <div class="score-line lost"><span class="plus">0</span> ducats <small>The tide came in · purse ${this.total.toLocaleString()}</small></div>
           <p class="quote">“${esc(p.phrase)}”</p>
@@ -813,8 +939,9 @@
       const promo = this.promoted ? `<p class="promo"><i class="fa-solid fa-crown"></i> Promoted to <b>${esc(RANKS[this.promoted - 1])}</b>!</p>` : '';
       this.scrollAdd(`
         ${promo}
-        <div class="score-line"><span class="plus">+${this.points}</span> ducats
-          <small>${this.elapsed.toFixed(1)} s${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''} · purse ${this.total.toLocaleString()}</small></div>
+        <p class="praise">${esc(this.praise())}</p>
+        <div class="score-line"><span class="plus">+${this.points}</span> ducat${this.points === 1 ? '' : 's'}
+          <small>${this.overtime ? 'untimed' : this.elapsed.toFixed(1) + ' s'}${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''} · purse ${this.total.toLocaleString()}</small></div>
         <p class="quote">“${esc(p.phrase)}”</p>
         <p class="retort">${esc(p.retort || '')}</p>`);
       const retortDone = this.bard.say('retort-' + p.Id);
@@ -838,13 +965,33 @@
           const right = b.dataset.play === p.play;
           part.querySelectorAll('[data-play]').forEach(x => { x.disabled = true; if (x.dataset.play === p.play) x.classList.add('right'); });
           if (!right) b.classList.add('wrong');
-          if (right) { this.total += QUIZ_BONUS; store.set('total', this.total); this.updateHUD(true); }
+          if (right) this.bonusCoin(b);
           const v = line(right ? 'right' : 'wrong');
-          const verdict = `<p class="verdict ${right ? 'ok' : 'no'}">${esc(v.text)}${right ? ` +${QUIZ_BONUS} ducats` : ''}</p>`;
+          const verdict = `<p class="verdict ${right ? 'ok' : 'no'}">${esc(v.text)}${right ? ` +${QUIZ_BONUS} ducat` : ''}</p>`;
           wireNext(this.scrollAdd(explainHTML(verdict)));
           this.bard.say(v.key);
         }, { once: true }));
       } });
+    },
+
+    praise() {
+      const set = PRAISE[this.overtime ? 'overtime' : this.elapsed < FULL_MARKS_TIME ? 'swift' : this.elapsed < 90 ? 'good' : 'slow'];
+      return set[pickI(set)];
+    },
+
+    /* the bonus ducat flies from the answer to the purse (the bar lifts above the scroll for a moment) */
+    bonusCoin(fromEl) {
+      this.total += QUIZ_BONUS; store.set('total', this.total);
+      this.counting = true;
+      const hud = $('#hud'); hud.classList.add('lifted');
+      const src = document.createElement('div'); src.className = 'coin-src';
+      const r = fromEl.getBoundingClientRect();
+      src.style.left = (r.left + r.width / 2 - 11) + 'px'; src.style.top = (r.top + 4) + 'px';
+      document.body.appendChild(src);
+      this.flyCoins([src], $('#total'), this.total - QUIZ_BONUS).then(() => {
+        src.remove(); this.counting = false; this.updateHUD(true);
+        setTimeout(() => hud.classList.remove('lifted'), 700);
+      });
     },
 
     nextPhrase() {
