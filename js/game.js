@@ -16,6 +16,8 @@
   const WAVE_SHARE = 0.06;         // ...and by each later wave
   const FLASH_TIME = 1.8;          // seconds a square flashes before it sinks
   const HINT_COST = 100;
+  const INTRO_HOLD = 2;            // seconds showing the whole island
+  const INTRO_ZOOM = 5;            // seconds gliding in to the snake
   const QUIZ_BONUS = 100;
 
   // plays used as wrong answers in the Bard's Challenge (as well as those in the quote bank)
@@ -36,11 +38,11 @@
 
   /* ---------- Shakespeare's short spoken prompts (voice clip: assets/voice/line-<group>-<n>.mp3) ---------- */
   const LINES = {
-    welcome: ['Ahoy! Shall we begin?'],
-    question: ['Which play, matey?', 'Name the play, me hearty!'],
-    right: ['Aye, that be it!', 'Right you are, matey!'],
-    wrong: ['Arr, not that one!', 'Nay, wide o\' the mark!'],
-    timeout: ['The tide\'s got thee, matey!', 'Time\'s up! The sea wins.'],
+    welcome: ['Come, let us begin!'],
+    question: ['Which play, good friend?', 'Name the play, if thou canst!'],
+    right: ['Aye, thou hast it!', 'Well judged, by my troth!'],
+    wrong: ['Alack, not that one!', 'Nay, thou art wide of the mark!'],
+    timeout: ['Alas, the tide hath taken thee!', 'Thy time is spent; the sea hath won.'],
     promoted: ['Promoted! Mind thy manners now.']
   };
   const line = (group, i = pickI(LINES[group])) => ({ text: LINES[group][i], key: `line-${group}-${i + 1}` });
@@ -132,18 +134,46 @@
       this.caption();
       this.renderPhrase();
       this.updateHUD(true);
-      const s = this.cellXY(this.startKey), c = this.board.centre(s.x, s.y);
       this.measureFocus();
-      this.board.snapTo(c.x, c.y);
+      this.free = false;
+      this.introView = this.islandView();
+      this.board.setZoom(this.introView.zoom);
+      this.board.snapTo(this.introView.x, this.introView.y);
     },
 
+    /* the whole island, fitted into the clear space between the phrase panel and the bottom bar */
+    islandView() {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const c of this.land.values()) { x0 = Math.min(x0, c.x); y0 = Math.min(y0, c.y); x1 = Math.max(x1, c.x); y1 = Math.max(y1, c.y); }
+      const top = $('#phrasePanel').getBoundingClientRect().bottom, bottom = $('#hud').getBoundingClientRect().top;
+      const zoom = this.board.fitZoom(x1 - x0 + 2, y1 - y0 + 2, window.innerWidth - 32, bottom - top - 24);
+      return { zoom, x: (x0 + x1 + 1) / 2, y: (y0 + y1 + 1) / 2 };
+    },
+
+    /* show the whole island for 2 s, glide in to the snake over 5 s, then the clock starts */
     startPlaying() {
       if (this.status !== 'ready') return;
-      this.status = 'playing';
+      this.status = 'intro';
+      this.introT = 0;
       this.elapsed = 0;
       this.nowPlaying = SS.Audio.randomise();   // a different tune and instrument for each phrase
+      this.introView = this.islandView();
+      this.board.setZoom(this.introView.zoom);
+      this.board.snapTo(this.introView.x, this.introView.y);
       this.refreshMenu();
       this.updateHUD(true);
+    },
+
+    runIntro(dt) {
+      if ($('#modal').classList.contains('open')) return;   // hold while a scroll is showing
+      this.introT += dt;
+      const from = this.introView, s = this.cellXY(this.startKey);
+      const toZoom = this.settings.zoom || 1, tx = s.x + 0.5, ty = s.y + 0.5;
+      const t = Math.max(0, Math.min(1, (this.introT - INTRO_HOLD) / INTRO_ZOOM));
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // ease in-out
+      this.board.setZoom(from.zoom * Math.pow(toZoom / from.zoom, e));
+      this.board.snapTo(from.x + (tx - from.x) * e, from.y + (ty - from.y) * e);
+      if (t >= 1) { this.status = 'playing'; this.elapsed = 0; this.free = false; this.refreshMenu(); this.updateHUD(true); }
     },
 
     /* ---------- main loop ---------- */
@@ -157,14 +187,15 @@
         if (this.elapsed >= TIME_LIMIT) this.lose();
         this.updateHUD();
       }
-      this.spinning = this.route.length === 1 && (this.status === 'playing' || this.status === 'ready');
-      if (this.route.length === 1 && this.elapsed < TIDE_INTERVAL && (this.status === 'playing' || this.status === 'ready')) {
+      const early = this.status === 'playing' || this.status === 'ready' || this.status === 'intro';
+      this.spinning = this.route.length === 1 && early;
+      if (this.route.length === 1 && this.elapsed < TIDE_INTERVAL && early) {
         const s = this.cellXY(this.startKey);
         this.startFlash = new Set(DIRS.map(([dx, dy]) => key(s.x + dx, s.y + dy)).filter(k => this.land.has(k)));
       } else this.startFlash = null;
 
-      const hp = this.board.headPoint(this, now);
-      this.board.follow(hp.x, hp.y, dt);
+      if (this.status === 'intro') this.runIntro(dt);
+      else if (!this.free) { const hc = this.board.headCell(this, now); this.board.follow(hc.x, hc.y, dt); }
       this.board.draw(this, now);
       requestAnimationFrame(tt => this.loop(tt));
     },
@@ -207,6 +238,15 @@
     },
 
     /* ---------- moving the snake ---------- */
+    isNextChoice(x, y) {
+      if (this.status !== 'playing') return false;
+      const k = key(x, y), c = this.land.get(k);
+      if (!c || this.routeIndex.has(k)) return false;
+      const h = this.cellXY(this.route[this.route.length - 1]);
+      return Math.abs(c.x - h.x) + Math.abs(c.y - h.y) === 1;
+    },
+    saveZoom() { this.settings.zoom = Math.round(this.board.zoom * 100) / 100; this.saveSettings(); },
+
     tap(x, y) {
       if (this.status !== 'playing') return;
       const k = key(x, y);
@@ -226,6 +266,7 @@
       this.headAnim = { fx: h.x, fy: h.y, t0: performance.now() / 1000 };
       this.route.push(k);
       this.routeIndex.set(k, this.route.length - 1);
+      this.free = false;   // recentre smoothly on the head, keeping the chosen zoom
       this.spinning = false;
       SS.Audio.step();
       this.evaluate(true);
@@ -234,6 +275,7 @@
     truncate(idx) {
       const h = this.cellXY(this.route[this.route.length - 1]);
       while (this.route.length > idx + 1) this.routeIndex.delete(this.route.pop());
+      this.free = false;
       this.headAnim = { fx: h.x, fy: h.y, t0: performance.now() / 1000 };
       this.evaluate(false);
     },
@@ -390,7 +432,7 @@
 
     /* ======================= HUD ======================= */
     updateHUD(force) {
-      const left = Math.max(0, TIME_LIMIT - (this.status === 'ready' ? 0 : this.elapsed));
+      const left = Math.max(0, TIME_LIMIT - (this.status === 'ready' || this.status === 'intro' ? 0 : this.elapsed));
       const secs = Math.ceil(left);
       const ended = this.status === 'won' || this.status === 'lost';
       const modalOpen = $('#modal').classList.contains('open');
@@ -408,23 +450,64 @@
       $('#total').textContent = this.total.toLocaleString();
       $('#hintBtn').hidden = ended;
       $('#hintBtn').disabled = this.status !== 'playing';
-      $('#nextBtn').hidden = !(ended && !modalOpen);
     },
 
     /* ======================= input ======================= */
     bindInput() {
       const cv = $('#board');
+      /* tap a next square to move (instantly); drag anywhere else to look around; pinch to zoom */
+      const pts = new Map();
+      let drag = null, pinch = null;
+      const B = this.board;
+      const mid = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+      const canLook = () => this.status !== 'intro' && !$('#modal').classList.contains('open');
       cv.addEventListener('pointerdown', e => {
         e.preventDefault();
         SS.Audio.unlock();
-        const r = cv.getBoundingClientRect();
-        const cell = this.board.cellAt(e.clientX - r.left, e.clientY - r.top);
-        this.tap(cell.x, cell.y);
+        if (!canLook()) return;
+        try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pts.size === 2) { pinch = mid(); drag = null; return; }
+        if (pts.size > 2) return;
+        const cell = B.cellAt(e.clientX, e.clientY);
+        if (this.isNextChoice(cell.x, cell.y)) { this.tap(cell.x, cell.y); drag = null; return; }
+        drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, cell };
       });
+      cv.addEventListener('pointermove', e => {
+        if (!pts.has(e.pointerId)) return;
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinch && pts.size >= 2) {
+          const m = mid();
+          B.zoomAt(m.d / pinch.d, m.x, m.y);
+          B.panBy(m.x - pinch.x, m.y - pinch.y);
+          pinch = m; this.free = true;
+        } else if (drag) {
+          if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 8) drag.moved = true;
+          if (drag.moved) { B.panBy(e.clientX - drag.x, e.clientY - drag.y); this.free = true; }
+          drag.x = e.clientX; drag.y = e.clientY;
+        }
+      });
+      const up = e => {
+        if (!pts.has(e.pointerId)) return;
+        pts.delete(e.pointerId);
+        if (pinch) { if (pts.size < 2) { pinch = null; drag = null; this.saveZoom(); } return; }
+        if (drag && !drag.moved && e.type === 'pointerup') this.tap(drag.cell.x, drag.cell.y);
+        drag = null;
+      };
+      cv.addEventListener('pointerup', up);
+      cv.addEventListener('pointercancel', up);
+      // desktop: trackpad pinch / ctrl+wheel zooms, plain wheel or two-finger swipe pans
+      cv.addEventListener('wheel', e => {
+        e.preventDefault();
+        if (!canLook()) return;
+        if (e.ctrlKey) B.zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+        else B.panBy(-e.deltaX, -e.deltaY);
+        this.free = true;
+        clearTimeout(this._zoomT); this._zoomT = setTimeout(() => this.saveZoom(), 400);
+      }, { passive: false });
       window.addEventListener('keydown', e => {
         if ($('#modal').classList.contains('open')) {
           if (e.key === 'ArrowDown' && !$('.unroll').hidden) { this.scrollNext(); e.preventDefault(); }
-          else if (e.key === 'Escape' && !$('.scroll-close').hidden) this.scrollClose();
           return;
         }
         const k = e.key;
@@ -434,6 +517,10 @@
         else if (k === 'ArrowRight' || k === 'd' || k === 'D') this.arrow(1, 0);
         else if (k === 'Backspace' || k === 'Delete') this.undo();
         else if (k === 'p' || k === 'P') this.togglePause();
+        else if ((k === '+' || k === '=' || k === '-' || k === '_') && this.status !== 'intro') {
+          this.board.zoomAt(k === '-' || k === '_' ? 1 / 1.2 : 1.2, this.board.focus.x, this.board.focus.y);
+          this.saveZoom();
+        }
         else if (k === 'Escape') this.closeMenu();
         else return;
         e.preventDefault();
@@ -454,7 +541,6 @@
       document.addEventListener('fullscreenchange', fsIcon);
       document.addEventListener('webkitfullscreenchange', fsIcon);
       $('#hintBtn').addEventListener('click', () => this.useHint());
-      $('#nextBtn').addEventListener('click', () => this.nextPhrase());
       $('#resumeBtn').addEventListener('click', () => this.togglePause());
       window.addEventListener('resize', () => { this.renderPhrase(); if ($('#modal').classList.contains('open')) this.fit(); });
       document.addEventListener('visibilitychange', () => { if (document.hidden && this.status === 'playing') this.togglePause(); });
@@ -562,18 +648,15 @@
     /* ======================= the scroll ======================= */
     bindScroll() {
       $('.unroll').addEventListener('click', () => this.scrollNext());
-      $('.scroll-close').addEventListener('click', () => this.scrollClose());
     },
 
-    scrollOpen({ closable = false, onClose = null } = {}) {
+    scrollOpen() {
       this.bard.stop();
       $('#modal').className = 'open';
       $('.sheet-inner').innerHTML = '';
       $('.sheet').style.height = '0px';
       this.pending = [];
       $('.unroll').hidden = true;
-      $('.scroll-close').hidden = !closable;
-      this.onScrollClose = onClose;
       SS.Audio.unroll();
       this.updateHUD(true);
     },
@@ -613,28 +696,29 @@
     },
 
     scrollClose() {
-      const cb = this.onScrollClose;
       this.bard.stop();
       $('#modal').className = '';
-      this.onScrollClose = null;
       this.updateHUD(true);
-      if (cb) cb();
     },
 
     /* ---------- start menu ---------- */
     goHome(chooser) {
-      const wasPlaying = this.status === 'playing';
-      if (wasPlaying) this.status = 'paused';
+      if (this.status === 'playing') this.status = 'paused';
       $('#pauseVeil').classList.remove('open');
-      const closable = this.status !== 'ready';
-      const onClose = () => { if (this.status === 'paused') this.status = 'playing'; this.refreshMenu(); };
-      this.showHome({ closable, onClose, chooser });
+      const resumable = this.status === 'paused' || this.status === 'intro';
+      this.showHome({ resumable, chooser });
     },
 
-    showHome({ closable = false, onClose = null, chooser = false } = {}) {
-      this.scrollOpen({ closable, onClose });
+    resume() {
+      this.scrollClose();
+      if (this.status === 'paused') this.status = 'playing';
+      this.refreshMenu();
+    },
+
+    showHome({ resumable = false, chooser = false } = {}) {
+      this.scrollOpen();
       if (chooser) return this.showPlayChooser();
-      const tiles = 'SNAKESPEARE'.split('').map((ch, i) => `<span class="tile" style="--i:${i}">${ch}</span>`).join('');
+      const tiles = 'SNAKESPEARE'.split('').map((ch, i) => `<span class="tile" style="--i:${i}">${i === 0 ? '<i class="fa-solid fa-staff-snake" aria-label="S"></i>' : ch}</span>`).join('');
       const lv = this.settings.level, all = this.levelQuotes(lv), n = all.filter(p => this.isDone(p)).length;
       const levels = RANKS.map((r, i) => {
         const L = i + 1, locked = L > this.progress.max;
@@ -650,10 +734,14 @@
         <p class="rank">Thy rank: <b class="rank-name">${esc(RANKS[lv - 1])}</b> · level ${lv} · ${n} of ${all.length} mastered</p>
         <div class="levels">${levels}</div>
         <div class="actions">
-          <button class="btn primary" data-go="challenge"><i class="fa-solid fa-feather-pointed"></i> Bard's Challenge</button>
+          ${resumable ? '<button class="btn primary" data-resume><i class="fa-solid fa-play"></i> Resume</button>' : ''}
+          <button class="btn ${resumable ? '' : 'primary'}" data-go="challenge"><i class="fa-solid fa-feather-pointed"></i> Bard's Challenge</button>
           <button class="btn" data-go="practice"><i class="fa-solid fa-book-open"></i> Quote Practice</button>
-        </div>`);
+        </div>
+        ${resumable ? '<p class="small-note">Choosing a mode starts a new phrase.</p>' : ''}`);
       const inner = $('.sheet-inner');
+      const rb = inner.querySelector('[data-resume]');
+      if (rb) rb.addEventListener('click', () => this.resume(), { once: true });
       inner.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => {
         this.settings.level = +b.dataset.level; this.saveSettings();
         inner.querySelectorAll('[data-level]').forEach(x => x.classList.toggle('on', x === b));
@@ -684,7 +772,6 @@
       this.saveSettings(); this.refreshMenu();
       if (this.settings.music) SS.Audio.setMusic(true);
       $('.sheet-inner').querySelectorAll('button').forEach(b => (b.disabled = true));
-      $('.scroll-close').hidden = true; this.onScrollClose = null;
       const w = line('welcome', 0);
       this.scrollAdd(`<p class="retort">${esc(w.text)}</p>`);
       await Promise.all([this.bard.say(w.key), wait(1100)]);
@@ -697,14 +784,20 @@
     /* ---------- end-of-game scroll: retort first, then (unrolled) the question and explanation ---------- */
     showResult(won) {
       const p = this.phrase;
-      this.scrollOpen({ closable: true });
+      this.scrollOpen();
       const where = `${esc(p.scene || '')}${p.speaker ? ` · ${esc(p.speaker)}` : ''}`;
       const explainHTML = verdict => `
         ${verdict || ''}
         <p class="where">${esc(p.play)}${where ? ' · ' + where : ''}</p>
         <p class="context">${esc(p.explanation || '')}</p>
-        <div class="actions"><button class="btn primary" data-next><i class="fa-solid fa-scroll"></i> Next Phrase</button></div>`;
-      const wireNext = part => part.querySelector('[data-next]').addEventListener('click', () => this.nextPhrase(), { once: true });
+        <div class="actions">
+          <button class="btn" data-home><i class="fa-solid fa-house"></i> Home</button>
+          <button class="btn primary" data-next><i class="fa-solid fa-scroll"></i> Next Phrase</button>
+        </div>`;
+      const wireNext = part => {
+        part.querySelector('[data-next]').addEventListener('click', () => this.nextPhrase(), { once: true });
+        part.querySelector('[data-home]').addEventListener('click', () => this.goHome(), { once: true });
+      };
 
       if (!won) {
         const t = line('timeout');

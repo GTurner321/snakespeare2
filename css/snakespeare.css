@@ -78,8 +78,6 @@ button { font: inherit; color: inherit; }
 .round:focus-visible, .btn:focus-visible, .menu-item:focus-visible, .chip:focus-visible { outline: 3px solid var(--gilt); outline-offset: 2px; }
 #hintBtn i { color: #b8860b; }
 #homeBtn i { color: var(--gilt-dark); }
-.round.next { background: linear-gradient(#2fd889, #14a862); color: #fff; border-color: #0d7a46; box-shadow: 0 2px 0 #0b6a3c; animation: nudge 1.6s ease-in-out infinite; }
-@keyframes nudge { 50% { transform: scale(1.08); } }
 #menuBtn span, #menuBtn span::before, #menuBtn span::after { content: ""; display: block; width: 18px; height: 2.5px; border-radius: 2px; background: var(--ink); position: relative; transition: .25s; }
 #menuBtn span::before { position: absolute; top: -6px; } #menuBtn span::after { position: absolute; top: 6px; }
 #menuBtn.open span { background: transparent; }
@@ -203,11 +201,6 @@ button { font: inherit; color: inherit; }
   box-shadow: inset 0 10px 12px -8px rgba(80, 50, 10, .45), inset 0 -10px 12px -8px rgba(80, 50, 10, .45);
 }
 .sheet-inner { padding: 22px 26px 20px; }
-.scroll-close {
-  position: absolute; right: 22px; top: -9px; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
-  border: 2px solid #7f0f20; color: #fff; font-size: 18px; display: grid; place-items: center;
-  background: radial-gradient(circle at 35% 30%, #e05265, #a3172b 60%, #6d0c19); box-shadow: 0 3px 6px rgba(0, 0, 0, .35);
-}
 .unroll {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%;
   border: 2px solid var(--gilt-dark); cursor: pointer; font-size: 19px; color: #4d3507; display: grid; place-items: center;
@@ -231,7 +224,7 @@ button { font: inherit; color: inherit; }
 .verdict { text-align: center; font-size: 20px; font-weight: bold; margin: 0 0 6px; }
 .verdict.ok { color: var(--green-dark); } .verdict.no { color: var(--crimson); }
 .where { text-align: center; font-family: var(--cinzel); font-weight: 700; font-size: 15px; color: var(--gilt-dark); margin: 0 0 6px; letter-spacing: .03em; }
-.context { margin: 0; font-size: 17px; line-height: 1.42; }
+.context { margin: 0; font-size: 17px; line-height: 1.42; text-align: center; text-wrap: pretty; }
 .lead { text-align: center; font-size: 18px; margin: 4px 0 0; }
 
 /* welcome */
@@ -243,6 +236,7 @@ button { font: inherit; color: inherit; }
   animation: tileIn .5s calc(var(--i) * 60ms) both cubic-bezier(.2, .9, .3, 1.4);
 }
 .title-tiles .tile:first-child { background: var(--green); color: #fff; }
+.title-tiles .tile i { font-size: .95em; }
 @keyframes tileIn { from { transform: translateY(-14px) scale(.6); opacity: 0; } }
 .rules { margin: 0; padding-left: 22px; font-size: clamp(16px, 2.2vw, 19px); line-height: 1.36; }
 .rules li { margin-bottom: 6px; }
@@ -285,6 +279,6 @@ button { font: inherit; color: inherit; }
   .scores span { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .unroll, .round.next { animation: none; }
+  .unroll { animation: none; }
   .sheet { transition: none; }
 }

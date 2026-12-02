@@ -33,8 +33,9 @@
     constructor(canvas) {
       this.c = canvas;
       this.ctx = canvas.getContext('2d');
-      this.cam = { x: 0, y: 0 };
+      this.cam = { x: 0, y: 0 };          // world point (in cells) shown at the focus point
       this.focus = { x: 0.5, y: 0.5 };
+      this.zoom = 1;
       this.iconsReady = false;
       if (document.fonts) document.fonts.load('900 24px "Font Awesome 6 Free"').then(() => (this.iconsReady = true)).catch(() => {});
       this.resize();
@@ -47,25 +48,40 @@
       this.c.width = Math.round(this.W * dpr); this.c.height = Math.round(this.H * dpr);
       this.c.style.width = this.W + 'px'; this.c.style.height = this.H + 'px';
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const oldS = this.S || 0;
-      this.S = Math.round(Math.max(40, Math.min(62, Math.min(this.W, this.H) / 10.5)));
-      if (oldS && oldS !== this.S) { this.cam.x *= this.S / oldS; this.cam.y *= this.S / oldS; }
+      this.base = Math.round(Math.max(40, Math.min(62, Math.min(this.W, this.H) / 10.5)));
+      this.S = this.base * this.zoom;
     }
+
+    setZoom(z) { this.zoom = Math.max(Board.MIN_ZOOM, Math.min(Board.MAX_ZOOM, z)); this.S = this.base * this.zoom; }
 
     /* screen point on which the head should sit */
     setFocus(fx, fy) { this.focus.x = fx; this.focus.y = fy; }
 
-    cellAt(sx, sy) {
-      return { x: Math.floor((sx + this.cam.x) / this.S), y: Math.floor((sy + this.cam.y) / this.S) };
-    }
-    centre(cx, cy) { return { x: (cx + 0.5) * this.S, y: (cy + 0.5) * this.S }; }
+    worldAt(sx, sy) { return { x: (sx - this.focus.x) / this.S + this.cam.x, y: (sy - this.focus.y) / this.S + this.cam.y }; }
+    cellAt(sx, sy) { const w = this.worldAt(sx, sy); return { x: Math.floor(w.x), y: Math.floor(w.y) }; }
 
-    snapTo(wx, wy) { this.cam.x = wx - this.focus.x; this.cam.y = wy - this.focus.y; }
-    follow(wx, wy, dt) {
+    /* camera positions are in cell units */
+    snapTo(cx, cy) { this.cam.x = cx; this.cam.y = cy; }
+    follow(cx, cy, dt) {
       const k = 1 - Math.exp(-dt * 6.5);
-      this.cam.x += (wx - this.focus.x - this.cam.x) * k;
-      this.cam.y += (wy - this.focus.y - this.cam.y) * k;
+      this.cam.x += (cx - this.cam.x) * k;
+      this.cam.y += (cy - this.cam.y) * k;
     }
+    panBy(dx, dy) { this.cam.x -= dx / this.S; this.cam.y -= dy / this.S; }
+    /* zoom about a screen point, keeping the world point under it fixed */
+    zoomAt(factor, sx, sy) {
+      const w = this.worldAt(sx, sy);
+      this.setZoom(this.zoom * factor);
+      this.cam.x = w.x - (sx - this.focus.x) / this.S;
+      this.cam.y = w.y - (sy - this.focus.y) / this.S;
+    }
+    /* zoom at which a box of cells fits the given screen area */
+    fitZoom(wCells, hCells, availW, availH) {
+      return Math.max(Board.MIN_ZOOM, Math.min(1, availW / (wCells * this.base), availH / (hCells * this.base)));
+    }
+
+    /* animated head position in cell units */
+    headCell(g, now) { const p = this.headPoint(g, now); return { x: p.x / this.S, y: p.y / this.S }; }
 
     /* animated head position in world px */
     headPoint(g, now) {
@@ -82,7 +98,7 @@
     /* ======================================================================= */
     draw(g, now) {
       const ctx = this.ctx, S = this.S, W = this.W, H = this.H;
-      const camX = Math.round(this.cam.x * 2) / 2, camY = Math.round(this.cam.y * 2) / 2;
+      const camX = Math.round((this.cam.x * S - this.focus.x) * 2) / 2, camY = Math.round((this.cam.y * S - this.focus.y) * 2) / 2;
       const x0 = Math.floor(camX / S) - 1, y0 = Math.floor(camY / S) - 1;
       const x1 = Math.ceil((camX + W) / S) + 1, y1 = Math.ceil((camY + H) / S) + 1;
       const land = g.land;
@@ -111,7 +127,7 @@
         ctx.font = `900 ${Math.round(S * 0.42)}px "Font Awesome 6 Free"`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-          if (hash(x, y, 7) > 0.045) continue;
+          if (hash(x, y, 7) > 0.07) continue;
           let near = false;
           for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) if (g.everLand.has(key(x + dx, y + dy))) { near = true; break; }
           if (near) continue;
@@ -325,5 +341,7 @@
     ctx.closePath();
   }
 
+  Board.MIN_ZOOM = 0.3;
+  Board.MAX_ZOOM = 2.2;
   SS.Board = Board;
 })();

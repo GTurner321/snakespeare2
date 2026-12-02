@@ -1,4 +1,4 @@
-# Snakespeare (v4)
+# Snakespeare (v5)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -51,5 +51,9 @@ Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/
 
 ## Controls
 
-Tap a neighbouring square to grow the snake; tap any square of the snake (or Backspace) to step back.
-Arrow keys / WASD also work. P pauses. On a scroll, ↓ unrolls the next part.
+Each phrase opens on the whole island for 2 s, then glides in to the snake over 5 s; the clock starts when it arrives.
+Tap a neighbouring square to grow the snake (the view recentres smoothly, keeping your zoom); tap any square of the snake
+(or Backspace) to step back. Drag anywhere else to look around; pinch (or ctrl + scroll / trackpad pinch, or + and −) to zoom.
+Arrow keys / WASD also move. P pauses. On a scroll, ↓ unrolls the next part.
+
+`tools/snakespeare-voices.gs` is an Apps Script that makes all the voice clips in one go with ElevenLabs.

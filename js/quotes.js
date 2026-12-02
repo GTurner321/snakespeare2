@@ -527,7 +527,7 @@ window.SS_PHRASES = [
   "play": "The Tempest",
   "scene": "Act 1, Scene 2",
   "speaker": "Ariel",
-  "retort": "A sea-shanty fit for an old salt like myself.",
+  "retort": "A dirge most damp. I hum it in the bath.",
   "explanation": "Ariel's song leads Ferdinand on, telling him his father lies drowned deep in the sea. In fact King Alonso is alive, washed up elsewhere on the island."
  },
  {
