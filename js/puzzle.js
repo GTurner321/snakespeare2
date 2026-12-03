@@ -39,18 +39,19 @@
         for (let d = 0; d < 4; d++) {
           const nx = cur.x + DIRS[d][0], ny = cur.y + DIRS[d][1];
           if (used.has(key(nx, ny))) continue;
-          // must not touch any earlier path square other than the current one
-          let touches = false;
+          // touching an earlier stretch of path (a tight turn) is allowed, just less likely
+          let touches = 0;
           for (const [dx, dy] of DIRS) {
             const k2 = key(nx + dx, ny + dy);
-            if (k2 !== key(cur.x, cur.y) && used.has(k2)) { touches = true; break; }
+            if (k2 !== key(cur.x, cur.y) && used.has(k2)) touches++;
           }
-          if (touches) continue;
-          // weight: keep some momentum, avoid dead ends, drift away from centre early
-          let w = 1 + (d === lastDir ? 0.8 : 0);
+          // weight: keep some momentum, avoid boxing itself in
+          let w = 1 + (d === lastDir ? 0.6 : 0);
           let free = 0;
           for (const [dx, dy] of DIRS) if (!used.has(key(nx + dx, ny + dy))) free++;
+          if (free === 0 && i < n - 1) continue;          // a dead end
           w += free * 0.25;
+          w *= Math.pow(0.5, touches);
           opts.push({ x: nx, y: ny, d, w });
         }
         if (!opts.length) { ok = false; break; }
@@ -70,43 +71,21 @@
     const land = new Map();
     path.forEach((p, i) => land.set(key(p.x, p.y), { key: key(p.x, p.y), x: p.x, y: p.y, letter: letters[i], isPath: true, pathIdx: i }));
 
-    // distance (8-neighbourhood) from the path, up to 3 rings
-    const dist = new Map();
-    let frontier = path.map(p => key(p.x, p.y));
-    frontier.forEach(k => dist.set(k, 0));
-    for (let ring = 1; ring <= 3; ring++) {
-      const next = [];
-      for (const k of frontier) {
-        const [x, y] = k.split(',').map(Number);
-        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
-          const k2 = key(x + dx, y + dy);
-          if (!dist.has(k2)) { dist.set(k2, ring); next.push(k2); }
-        }
-      }
-      frontier = next;
-    }
-    const keep = new Set();
-    for (const [k, d] of dist) {
-      if (d === 1) keep.add(k);
-      else if (d === 2 && Math.random() < 0.82) keep.add(k);
-    }
-    for (const [k, d] of dist) {
-      if (d !== 3 || Math.random() > 0.32) continue;
-      const [x, y] = k.split(',').map(Number);
-      if (DIRS.some(([dx, dy]) => keep.has(key(x + dx, y + dy)) && dist.get(key(x + dx, y + dy)) === 2)) keep.add(k);
-    }
-    // smooth away spiky singletons
+    // Simple coastline: most squares beside the path are land (60%), the rest sea (so the route sometimes runs along
+    // the shore), then a thinner second ring, then small inlets filled in.
+    const add = k => { const [x, y] = k.split(',').map(Number); land.set(k, { key: k, x, y, letter: randLetter(), isPath: false, pathIdx: -1 }); };
+    const around = (x, y) => DIRS.map(([dx, dy]) => key(x + dx, y + dy));
+    const ring1 = [];
+    path.forEach(p => around(p.x, p.y).forEach(k => { if (!land.has(k) && Math.random() < 0.6) { add(k); ring1.push(k); } }));
+    ring1.forEach(k => { const [x, y] = k.split(',').map(Number); around(x, y).forEach(k2 => { if (!land.has(k2) && Math.random() < 0.35) add(k2); }); });
     for (let pass = 0; pass < 2; pass++) {
-      for (const k of [...keep]) {
+      const fill = [];
+      for (const c of land.values()) for (const k of around(c.x, c.y)) {
+        if (land.has(k)) continue;
         const [x, y] = k.split(',').map(Number);
-        const n = DIRS.filter(([dx, dy]) => keep.has(key(x + dx, y + dy)) || land.has(key(x + dx, y + dy))).length;
-        if (n <= 1) keep.delete(k);
+        if (around(x, y).filter(k2 => land.has(k2)).length >= 3) fill.push(k);
       }
-    }
-    for (const k of keep) {
-      if (land.has(k)) continue;
-      const [x, y] = k.split(',').map(Number);
-      land.set(k, { key: k, x, y, letter: randLetter(), isPath: false, pathIdx: -1 });
+      fill.forEach(k => { if (!land.has(k)) add(k); });
     }
 
     // decoys: a neighbour of path square i that shows the NEXT letter (a tempting wrong turn)
@@ -159,6 +138,7 @@
         for (let fix = 0; fix < 400; fix++) {
           const bad = findBadRoute(land, info);
           if (!bad) { clean = true; break; }
+          if (bad.isPath) break;          // a shortcut between two stretches of path: build a new one
           // re-letter the square where the wrong route branched off
           const ex = new Set([bad.letter]);
           for (const [dx, dy] of DIRS) {

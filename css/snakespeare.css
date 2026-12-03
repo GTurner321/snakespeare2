@@ -190,7 +190,7 @@ button { font: inherit; color: inherit; }
 }
 .roller::before { left: -12px; } .roller::after { right: -12px; }
 .sheet {
-  position: relative; margin: -6px 8px; height: 0; overflow: hidden; transition: height .75s cubic-bezier(.3, .8, .3, 1);
+  position: relative; margin: -6px 8px; height: 0; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; transition: height .75s cubic-bezier(.3, .8, .3, 1);
   background:
     linear-gradient(90deg, rgba(120, 80, 30, .25), transparent 6%, transparent 94%, rgba(120, 80, 30, .25)),
     radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .55), transparent 55%),
@@ -316,3 +316,45 @@ button { font: inherit; color: inherit; }
   .unroll { animation: none; }
   .sheet { transition: none; }
 }
+
+/* ---------------- sound panel ---------------- */
+#soundPop {
+  position: fixed; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px); left: 50%;
+  width: min(360px, calc(100vw - 24px)); transform: translate(-50%, 12px) scale(.97); opacity: 0; pointer-events: none;
+  background: var(--parchment); border: 1px solid rgba(141, 106, 22, 0.5); border-radius: 16px; box-shadow: var(--shadow);
+  padding: 10px 10px 8px; z-index: 30; transition: opacity .18s, transform .18s;
+}
+#soundPop.open { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; }
+.pop-title { font-family: var(--cinzel); font-weight: 900; letter-spacing: .16em; text-align: center; color: var(--green-dark); padding-bottom: 6px; }
+.sound-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.snd {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 2px 7px; min-width: 0; cursor: pointer;
+  border: 1px solid rgba(141, 106, 22, .45); border-radius: 12px; background: linear-gradient(#fffaf0, #efe0b8); font-size: 12px;
+}
+.snd i { font-size: 19px; color: var(--green-dark); }
+.snd.off i { color: #9aa3a8; }
+.snd.off span { text-decoration: line-through; color: var(--ink-soft); }
+.snd[data-snd="tune"] i { color: var(--gilt-dark); }
+.snd[data-snd="mute"] i { color: var(--crimson); }
+.snd[data-snd="mute"].on { background: rgba(176, 23, 45, .12); }
+.snd[data-snd="mute"].on i { color: var(--green-dark); }
+.snd:focus-visible { outline: 3px solid var(--gilt); outline-offset: 2px; }
+.now-playing { text-align: center; font-size: 14px; font-style: italic; color: var(--ink-soft); margin: 8px 0 0; }
+#soundBtn i { color: var(--gilt-dark); }
+
+/* practice: no glass, no ducats */
+body.practice .hourglass, body.practice #coins, body.practice .scores { display: none; }
+.practice-time { text-align: center; color: var(--ink-soft); margin: 0 0 4px; font-size: 16px; }
+.btn.small { font-size: 13px; padding: 7px 14px; }
+a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items: center; gap: 6px; }
+
+/* the passage from the play */
+.passage { background: rgba(255, 255, 255, .45); border: 1px dashed rgba(141, 106, 22, .45); border-radius: 12px; padding: 10px 14px; margin: 4px 0 0; }
+.speech { margin: 0 0 8px; }
+.speech:last-child { margin-bottom: 0; }
+.spk { display: block; font-family: var(--cinzel); font-weight: 700; font-size: 13px; letter-spacing: .06em; color: var(--gilt-dark); }
+.pl { display: block; font-size: 16.5px; line-height: 1.4; padding-left: 1em; text-indent: -1em; }
+.pl.hi { background: rgba(240, 194, 75, .38); border-radius: 4px; font-weight: bold; }
+.pl.cut { color: var(--ink-soft); }
+
+.sheet::-webkit-scrollbar { display: none; }

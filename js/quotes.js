@@ -8,7 +8,8 @@ window.SS_PHRASES = [
   "scene": "Act 5, Scene 1",
   "speaker": "Lady Macbeth",
   "retort": "Mine own war is with a coffee stain upon my doublet.",
-  "explanation": "Sleepwalking, Lady Macbeth rubs at blood only she can see while a Doctor and her Gentlewoman watch. Guilt has broken the woman who once said a little water would clear them."
+  "explanation": "Sleepwalking, Lady Macbeth rubs at blood only she can see while a Doctor and her Gentlewoman watch. Guilt has broken the woman who once said a little water would clear them.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.5.1.html"
  },
  {
   "Id": "19",
@@ -18,7 +19,19 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 2",
   "speaker": "Juliet",
   "retort": "Ask any soul who hath tried to choose a username.",
-  "explanation": "Juliet argues a name is just a label: Romeo would be as dear without the name Montague, as a rose would smell as sweet by any other name."
+  "explanation": "Juliet argues a name is just a label: Romeo would be as dear without the name Montague, as a rose would smell as sweet by any other name.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.2.2.html"
+ },
+ {
+  "Id": "22",
+  "level": "1",
+  "phrase": "Did my heart love till now?",
+  "play": "Romeo and Juliet",
+  "scene": "Act 1, Scene 5",
+  "speaker": "Romeo",
+  "retort": "He said the same of Rosaline but a day ago. Fickle youth!",
+  "explanation": "Seeing Juliet for the first time at the Capulet feast, Romeo forgets Rosaline in an instant and declares he has never truly loved before.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.1.5.html"
  },
  {
   "Id": "26",
@@ -27,8 +40,9 @@ window.SS_PHRASES = [
   "play": "Romeo and Juliet",
   "scene": "Act 5, Scene 3",
   "speaker": "Romeo",
-  "retort": "Love's last word, and the saddest I ever writ. No jest from me.",
-  "explanation": "Romeo's final words in the Capulet tomb. Believing Juliet dead, he drinks poison and kisses her, not knowing she is only drugged and about to wake."
+  "retort": "Had he but waited one minute more, I'd have had a comedy.",
+  "explanation": "Romeo's final words in the Capulet tomb. Believing Juliet dead, he drinks poison and kisses her, not knowing she is only drugged and about to wake.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.5.3.html"
  },
  {
   "Id": "35",
@@ -38,7 +52,8 @@ window.SS_PHRASES = [
   "scene": "Act 5, Scene 2",
   "speaker": "Hamlet",
   "retort": "The four sweetest words a teacher knoweth.",
-  "explanation": "Hamlet's dying words to Horatio, after he has at last killed Claudius. His long struggle and endless thinking end in quiet."
+  "explanation": "Hamlet's dying words to Horatio, after he has at last killed Claudius. His long struggle and endless thinking end in quiet.",
+  "link": "https://shakespeare.mit.edu/hamlet/hamlet.5.2.html"
  },
  {
   "Id": "40",
@@ -48,7 +63,8 @@ window.SS_PHRASES = [
   "scene": "Act 3, Scene 1",
   "speaker": "Julius Caesar",
   "retort": "The cruellest cut cometh from a friend. Or a friend's spoiler.",
-  "explanation": "Caesar's last words as he sees Brutus, his trusted friend, among the conspirators stabbing him. The murder sits at the centre of the play; the rest is its aftermath."
+  "explanation": "Caesar's last words as he sees Brutus, his trusted friend, among the conspirators stabbing him. The murder sits at the centre of the play; the rest is its aftermath.",
+  "link": "https://shakespeare.mit.edu/julius_caesar/julius_caesar.3.1.html"
  },
  {
   "Id": "55",
@@ -58,7 +74,8 @@ window.SS_PHRASES = [
   "scene": "Act 3, Scene 3",
   "speaker": "Shylock",
   "retort": "Spoken like any who hath been promised a refund.",
-  "explanation": "Shylock refuses Antonio's pleas for mercy and insists on the pound of flesh the bond allows. His fury follows his daughter Jessica's flight with his money."
+  "explanation": "Shylock refuses Antonio's pleas for mercy and insists on the pound of flesh the bond allows. His fury follows his daughter Jessica's flight with his money.",
+  "link": "https://shakespeare.mit.edu/merchant/merchant.3.3.html"
  },
  {
   "Id": "62",
@@ -68,7 +85,8 @@ window.SS_PHRASES = [
   "scene": "Act 4, Scene 1",
   "speaker": "Beatrice",
   "retort": "Two words. Brevity is indeed the soul of wit.",
-  "explanation": "When Benedick swears he will do anything for her, Beatrice demands he kill Claudio, who has publicly shamed her cousin Hero. It tests whether his love is real."
+  "explanation": "When Benedick swears he will do anything for her, Beatrice demands he kill Claudio, who has publicly shamed her cousin Hero. It tests whether his love is real.",
+  "link": "https://shakespeare.mit.edu/much_ado/much_ado.4.1.html"
  },
  {
   "Id": "75",
@@ -78,7 +96,52 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 1",
   "speaker": "Iago",
   "retort": "Nor am I, before my morning coffee.",
-  "explanation": "Iago admits to Roderigo that his loyal face hides his true, scheming self. It is the key to his villainy throughout the play."
+  "explanation": "Iago admits to Roderigo that his loyal face hides his true, scheming self. It is the key to his villainy throughout the play.",
+  "link": "https://shakespeare.mit.edu/othello/othello.1.1.html"
+ },
+ {
+  "Id": "83",
+  "level": "1",
+  "phrase": "Off with his head!",
+  "play": "Richard III",
+  "scene": "Act 3, Scene 4",
+  "speaker": "Richard, Duke of Gloucester",
+  "retort": "Richard's answer to every staff meeting.",
+  "explanation": "At a council in the Tower, Richard suddenly accuses Lord Hastings of treason for doubting his claim to the throne, and orders him executed before dinner. It shows how ruthless his rise to power has become.",
+  "link": "https://shakespeare.mit.edu/richardiii/richardiii.3.4.html"
+ },
+ {
+  "Id": "103",
+  "level": "1",
+  "phrase": "Get thee to a nunnery",
+  "play": "Hamlet",
+  "scene": "Act 3, Scene 1",
+  "speaker": "Hamlet",
+  "retort": "Not the career advice one expects from a boyfriend.",
+  "explanation": "Hamlet savagely rejects Ophelia, telling her to avoid marriage and children. He may suspect that her father Polonius and King Claudius are secretly watching, which they are.",
+  "link": "https://shakespeare.mit.edu/hamlet/hamlet.3.1.html"
+ },
+ {
+  "Id": "106",
+  "level": "1",
+  "phrase": "Murder most foul",
+  "play": "Hamlet",
+  "scene": "Act 1, Scene 5",
+  "speaker": "The Ghost",
+  "retort": "Mine own phrase for a ruined crossword.",
+  "explanation": "The Ghost of Hamlet's father reveals that he did not die of a snake bite: his brother Claudius poured poison in his ear to take his crown and his queen. Hamlet must avenge him.",
+  "link": "https://shakespeare.mit.edu/hamlet/hamlet.1.5.html"
+ },
+ {
+  "Id": "113",
+  "level": "1",
+  "phrase": "It was Greek to me",
+  "play": "Julius Caesar",
+  "scene": "Act 1, Scene 2",
+  "speaker": "Casca",
+  "retort": "As is most of my tax return.",
+  "explanation": "Casca tells Cassius and Brutus that Cicero commented on Caesar refusing the crown, but spoke in Greek, so he understood none of it. The phrase is still used for anything baffling.",
+  "link": "https://shakespeare.mit.edu/julius_caesar/julius_caesar.1.2.html"
  },
  {
   "Id": "1",
@@ -88,7 +151,8 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 1",
   "speaker": "The Three Witches",
   "retort": "Much like my Mondays: sweet at breakfast, rotten by the second meeting.",
-  "explanation": "Things are not what they seem: good may be evil and evil good. The witches chant it as they part on the heath, planning to meet Macbeth. It sets the play's theme of deceptive appearances."
+  "explanation": "Things are not what they seem: good may be evil and evil good. The witches chant it as they part on the heath, planning to meet Macbeth. It sets the play's theme of deceptive appearances.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.1.1.html"
  },
  {
   "Id": "12",
@@ -98,7 +162,8 @@ window.SS_PHRASES = [
   "scene": "Act 5, Scene 1",
   "speaker": "Lady Macbeth",
   "retort": "So I tell myself after every haircut.",
-  "explanation": "Sleepwalking and broken by guilt, Lady Macbeth admits the murders can never be reversed. It bitterly echoes her earlier 'what's done is done', said to calm Macbeth."
+  "explanation": "Sleepwalking and broken by guilt, Lady Macbeth admits the murders can never be reversed. It bitterly echoes her earlier 'what's done is done', said to calm Macbeth.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.5.1.html"
  },
  {
   "Id": "20",
@@ -108,27 +173,30 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 2",
   "speaker": "Juliet",
   "retort": "Said no one leaving a staff meeting, ever.",
-  "explanation": "Saying goodnight at the end of the balcony scene, Juliet finds parting painful because she must leave Romeo, yet sweet because it reminds her of their love."
+  "explanation": "Saying goodnight at the end of the balcony scene, Juliet finds parting painful because she must leave Romeo, yet sweet because it reminds her of their love.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.2.2.html"
  },
  {
-  "Id": "22",
+  "Id": "36",
   "level": "2",
-  "phrase": "Did my heart love till now?",
-  "play": "Romeo and Juliet",
-  "scene": "Act 1, Scene 5",
-  "speaker": "Romeo",
-  "retort": "He said the same of Rosaline but a day ago. Fickle youth!",
-  "explanation": "Seeing Juliet for the first time at the Capulet feast, Romeo forgets Rosaline in an instant and declares he has never truly loved before."
+  "phrase": "Beware the ides of March",
+  "play": "Julius Caesar",
+  "scene": "Act 1, Scene 2",
+  "speaker": "The Soothsayer",
+  "retort": "I beware every Monday morning, for similar reasons.",
+  "explanation": "A soothsayer warns Caesar of danger on 15 March. Caesar dismisses him as a dreamer, and is murdered on that very day.",
+  "link": "https://shakespeare.mit.edu/julius_caesar/julius_caesar.1.2.html"
  },
  {
   "Id": "50",
   "level": "2",
   "phrase": "If we shadows have offended",
   "play": "A Midsummer Night's Dream",
-  "scene": "Epilogue",
+  "scene": "Act 5, Scene 1",
   "speaker": "Puck",
   "retort": "If we have offended, prithee leave no bad reviews.",
-  "explanation": "Puck's closing speech to the audience: if you did not like the play, just pretend it was a dream. Then he asks for applause."
+  "explanation": "Puck's closing speech to the audience: if you did not like the play, just pretend it was a dream. Then he asks for applause.",
+  "link": "https://shakespeare.mit.edu/midsummer/midsummer.5.1.html"
  },
  {
   "Id": "54",
@@ -137,8 +205,9 @@ window.SS_PHRASES = [
   "play": "The Merchant of Venice",
   "scene": "Act 3, Scene 1",
   "speaker": "Shylock",
-  "retort": "A fair point, fairly made. I have no jest for it.",
-  "explanation": "Shylock asks Salarino and Solanio why Christians treat Jews as less than human when they share the same body and feelings. He uses it to justify his revenge on Antonio."
+  "retort": "Four hundred years on, and some still need it explained.",
+  "explanation": "Shylock asks Salarino and Solanio why Christians treat Jews as less than human when they share the same body and feelings. He uses it to justify his revenge on Antonio.",
+  "link": "https://shakespeare.mit.edu/merchant/merchant.3.1.html"
  },
  {
   "Id": "59",
@@ -148,7 +217,8 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 3",
   "speaker": "Balthasar",
   "retort": "Men were deceivers ever, and forgetters of birthdays.",
-  "explanation": "Balthasar's song, sung while Benedick hides nearby. It tells women not to grieve over faithless men, and sets up the trick that makes Benedick believe Beatrice loves him."
+  "explanation": "Balthasar's song, sung while Benedick hides nearby. It tells women not to grieve over faithless men, and sets up the trick that makes Benedick believe Beatrice loves him.",
+  "link": "https://shakespeare.mit.edu/much_ado/much_ado.2.3.html"
  },
  {
   "Id": "78",
@@ -158,7 +228,52 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 1",
   "speaker": "King Lear",
   "retort": "So I tell myself of each unwritten essay.",
-  "explanation": "Lear warns his daughter Cordelia that if she says nothing to flatter him, she will inherit nothing. Her honest refusal begins his downfall."
+  "explanation": "Lear warns his daughter Cordelia that if she says nothing to flatter him, she will inherit nothing. Her honest refusal begins his downfall.",
+  "link": "https://shakespeare.mit.edu/lear/lear.1.1.html"
+ },
+ {
+  "Id": "95",
+  "level": "2",
+  "phrase": "A sad tale's best for winter",
+  "play": "The Winter's Tale",
+  "scene": "Act 2, Scene 1",
+  "speaker": "Mamillius",
+  "retort": "Hence every Christmas special on the telly.",
+  "explanation": "Young Prince Mamillius begins telling his mother Hermione a ghost story, moments before his father Leontes bursts in and accuses her of adultery. The child's sad tale comes horribly true.",
+  "link": "https://shakespeare.mit.edu/winters_tale/winters_tale.2.1.html"
+ },
+ {
+  "Id": "109",
+  "level": "2",
+  "phrase": "Macbeth does murder sleep",
+  "play": "Macbeth",
+  "scene": "Act 2, Scene 2",
+  "speaker": "Macbeth",
+  "retort": "As doth the neighbour's dog, nightly.",
+  "explanation": "Just after killing Duncan, Macbeth tells his wife he heard a voice cry that he has murdered sleep. Indeed, neither of them will ever rest easy again.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.2.2.html"
+ },
+ {
+  "Id": "119",
+  "level": "2",
+  "phrase": "Speak low, if you speak love",
+  "play": "Much Ado About Nothing",
+  "scene": "Act 2, Scene 1",
+  "speaker": "Don Pedro",
+  "retort": "Wise counsel in a library, also.",
+  "explanation": "Masked at the ball, Don Pedro flirts with Hero while wooing her on behalf of his friend Claudio.",
+  "link": "https://shakespeare.mit.edu/much_ado/much_ado.2.1.html"
+ },
+ {
+  "Id": "122",
+  "level": "2",
+  "phrase": "Journeys end in lovers meeting",
+  "play": "Twelfth Night",
+  "scene": "Act 2, Scene 3",
+  "speaker": "Feste",
+  "retort": "Mine end in a queue at the motorway services.",
+  "explanation": "Feste's love song, sung late at night for Sir Toby and Sir Andrew. Their noisy party brings Malvolio in to scold them, and they plot their revenge on him.",
+  "link": "https://shakespeare.mit.edu/twelfth_night/twelfth_night.2.3.html"
  },
  {
   "Id": "2",
@@ -167,8 +282,42 @@ window.SS_PHRASES = [
   "play": "Macbeth",
   "scene": "Act 1, Scene 3",
   "speaker": "Macbeth",
-  "retort": "Aye, like a sunny bank holiday with a forecast of hail.",
-  "explanation": "Macbeth's first words, to Banquo, about a day of foul weather but fair victory. Without knowing it he echoes the witches' chant, hinting he is already tied to them."
+  "retort": "Sunshine and hailstones: a typical English bank holiday.",
+  "explanation": "Macbeth's first words, to Banquo, about a day of foul weather but fair victory. Without knowing it he echoes the witches' chant, hinting he is already tied to them.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.1.3.html"
+ },
+ {
+  "Id": "7",
+  "level": "3",
+  "phrase": "Is this a dagger which I see before me",
+  "play": "Macbeth",
+  "scene": "Act 2, Scene 1",
+  "speaker": "Macbeth",
+  "retort": "Nay, 'tis but a butter knife, and the hour is late.",
+  "explanation": "Macbeth sees a floating, bloody dagger leading him towards Duncan's chamber. Alone, moments before the murder, he cannot tell whether it is a vision or his own guilty mind.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.2.1.html"
+ },
+ {
+  "Id": "8",
+  "level": "3",
+  "phrase": "A little water clears us of this deed",
+  "play": "Macbeth",
+  "scene": "Act 2, Scene 2",
+  "speaker": "Lady Macbeth",
+  "retort": "So said I of the gravy upon my best ruff. 'Twas not so.",
+  "explanation": "Lady Macbeth tells her shaking husband that washing off the blood will wash away their guilt. The line returns to haunt her when she sleepwalks, unable to get her hands clean.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.2.2.html"
+ },
+ {
+  "Id": "21",
+  "level": "3",
+  "phrase": "My only love sprung from my only hate!",
+  "play": "Romeo and Juliet",
+  "scene": "Act 1, Scene 5",
+  "speaker": "Juliet",
+  "retort": "Like falling for the one team thy father cannot abide.",
+  "explanation": "After the Capulet feast Juliet learns the boy she has fallen for is Romeo, a Montague. She is horrified that her only love belongs to the family she was raised to hate.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.1.5.html"
  },
  {
   "Id": "25",
@@ -178,7 +327,19 @@ window.SS_PHRASES = [
   "scene": "Act 3, Scene 1",
   "speaker": "Mercutio",
   "retort": "Mine own curse upon both my broadband providers.",
-  "explanation": "Dying after Tybalt stabs him under Romeo's arm, Mercutio curses both Montagues and Capulets for their feud. Here the play turns from comedy to tragedy."
+  "explanation": "Dying after Tybalt stabs him under Romeo's arm, Mercutio curses both Montagues and Capulets for their feud. Here the play turns from comedy to tragedy.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.3.1.html"
+ },
+ {
+  "Id": "27",
+  "level": "3",
+  "phrase": "To be, or not to be, that is the question",
+  "play": "Hamlet",
+  "scene": "Act 3, Scene 1",
+  "speaker": "Hamlet",
+  "retort": "Four hundred years on, and still nobody hath answered it.",
+  "explanation": "Hamlet weighs enduring life's suffering against ending it, and wonders why fear of what follows death keeps us going. Claudius and Polonius secretly watch. It shows the overthinking that delays his revenge.",
+  "link": "https://shakespeare.mit.edu/hamlet/hamlet.3.1.html"
  },
  {
   "Id": "30",
@@ -188,7 +349,8 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 3",
   "speaker": "Polonius",
   "retort": "Wise words. I lent a man my good quill in 1598 and see it not since.",
-  "explanation": "Polonius gives his son Laertes advice before he leaves for France: do not borrow or lend, for a loan often loses both the money and the friend."
+  "explanation": "Polonius gives his son Laertes advice before he leaves for France: do not borrow or lend, for a loan often loses both the money and the friend.",
+  "link": "https://shakespeare.mit.edu/hamlet/hamlet.1.3.html"
  },
  {
   "Id": "34",
@@ -198,17 +360,8 @@ window.SS_PHRASES = [
   "scene": "Act 5, Scene 1",
   "speaker": "Hamlet",
   "retort": "A jester of infinite jest, who hath now quite lost his punchline.",
-  "explanation": "In the graveyard Hamlet holds the skull of Yorick, the jester who played with him as a child, and reflects to Horatio that death comes to everyone, great or small."
- },
- {
-  "Id": "36",
-  "level": "3",
-  "phrase": "Beware the ides of March",
-  "play": "Julius Caesar",
-  "scene": "Act 1, Scene 2",
-  "speaker": "The Soothsayer",
-  "retort": "I beware every Monday morning, for similar reasons.",
-  "explanation": "A soothsayer warns Caesar of danger on 15 March. Caesar dismisses him as a dreamer, and is murdered on that very day."
+  "explanation": "In the graveyard Hamlet holds the skull of Yorick, the jester who played with him as a child, and reflects to Horatio that death comes to everyone, great or small.",
+  "link": "https://shakespeare.mit.edu/hamlet/hamlet.5.1.html"
  },
  {
   "Id": "48",
@@ -217,8 +370,9 @@ window.SS_PHRASES = [
   "play": "A Midsummer Night's Dream",
   "scene": "Act 3, Scene 2",
   "speaker": "Puck",
-  "retort": "On this, Puck and I agree entirely.",
-  "explanation": "Puck says it to Oberon as they watch the four young lovers quarrel in the wood. His own blunder with the love-juice caused the chaos, and he relishes it."
+  "retort": "Thus I mutter each time I read the comments section.",
+  "explanation": "Puck says it to Oberon as they watch the four young lovers quarrel in the wood. His own blunder with the love-juice caused the chaos, and he relishes it.",
+  "link": "https://shakespeare.mit.edu/midsummer/midsummer.3.2.html"
  },
  {
   "Id": "60",
@@ -228,7 +382,8 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 3",
   "speaker": "Benedick",
   "retort": "The bold words of a man who hath met no toddlers.",
-  "explanation": "Having overheard a staged conversation saying Beatrice loves him, Benedick suddenly changes his mind about marriage, and justifies it by saying the world needs people."
+  "explanation": "Having overheard a staged conversation saying Beatrice loves him, Benedick suddenly changes his mind about marriage, and justifies it by saying the world needs people.",
+  "link": "https://shakespeare.mit.edu/much_ado/much_ado.2.3.html"
  },
  {
   "Id": "69",
@@ -238,27 +393,30 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 1",
   "speaker": "Orsino",
   "retort": "Then let the band play on, for I am famished.",
-  "explanation": "The play's first line. Duke Orsino, lovesick for Olivia, asks for more music, hoping to overdose on it and cure his love."
+  "explanation": "The play's first line. Duke Orsino, lovesick for Olivia, asks for more music, hoping to overdose on it and cure his love.",
+  "link": "https://shakespeare.mit.edu/twelfth_night/twelfth_night.1.1.html"
  },
  {
-  "Id": "7",
-  "level": "4",
-  "phrase": "Is this a dagger which I see before me",
-  "play": "Macbeth",
-  "scene": "Act 2, Scene 1",
-  "speaker": "Macbeth",
-  "retort": "Nay, 'tis but a butter knife, and the hour is late.",
-  "explanation": "Macbeth sees a floating, bloody dagger leading him towards Duncan's chamber. Alone, moments before the murder, he cannot tell whether it is a vision or his own guilty mind."
+  "Id": "101",
+  "level": "3",
+  "phrase": "Who steals my purse steals trash",
+  "play": "Othello",
+  "scene": "Act 3, Scene 3",
+  "speaker": "Iago",
+  "retort": "Who steals my purse steals mostly receipts.",
+  "explanation": "Iago tells Othello that losing one's good name is far worse than losing money. The irony: Iago is busily destroying Desdemona's good name as he says it.",
+  "link": "https://shakespeare.mit.edu/othello/othello.3.3.html"
  },
  {
-  "Id": "8",
-  "level": "4",
-  "phrase": "A little water clears us of this deed",
-  "play": "Macbeth",
-  "scene": "Act 2, Scene 2",
-  "speaker": "Lady Macbeth",
-  "retort": "So said I of the gravy upon my best ruff. 'Twas not so.",
-  "explanation": "Lady Macbeth tells her shaking husband that washing off the blood will wash away their guilt. The line returns to haunt her when she sleepwalks, unable to get her hands clean."
+  "Id": "120",
+  "level": "3",
+  "phrase": "Our revels now are ended",
+  "play": "The Tempest",
+  "scene": "Act 4, Scene 1",
+  "speaker": "Prospero",
+  "retort": "Thus I close every Christmas party, at nine sharp.",
+  "explanation": "Prospero suddenly stops the spirits' wedding masque, remembering that Caliban is plotting to kill him. He goes on to reflect that all life is as fleeting as the show.",
+  "link": "https://shakespeare.mit.edu/tempest/tempest.4.1.html"
  },
  {
   "Id": "9",
@@ -268,27 +426,8 @@ window.SS_PHRASES = [
   "scene": "Act 3, Scene 2",
   "speaker": "Macbeth",
   "retort": "Mine is full of open tabs, which is scarce better.",
-  "explanation": "Now king, Macbeth tells Lady Macbeth his mind is tormented by fear, above all of Banquo and his sons. He has already hired murderers, and no longer shares his plans with her."
- },
- {
-  "Id": "21",
-  "level": "4",
-  "phrase": "My only love sprung from my only hate!",
-  "play": "Romeo and Juliet",
-  "scene": "Act 1, Scene 5",
-  "speaker": "Juliet",
-  "retort": "As with cheese, which I love, and what it doeth to my sleep.",
-  "explanation": "After the Capulet feast Juliet learns the boy she has fallen for is Romeo, a Montague. She is horrified that her only love belongs to the family she was raised to hate."
- },
- {
-  "Id": "27",
-  "level": "4",
-  "phrase": "To be, or not to be, that is the question",
-  "play": "Hamlet",
-  "scene": "Act 3, Scene 1",
-  "speaker": "Hamlet",
-  "retort": "A heavy question, best pondered over tea and with a friend.",
-  "explanation": "Hamlet weighs enduring life's suffering against ending it, and wonders why fear of what follows death keeps us going. Claudius and Polonius secretly watch. It shows the overthinking that delays his revenge."
+  "explanation": "Now king, Macbeth tells Lady Macbeth his mind is tormented by fear, above all of Banquo and his sons. He has already hired murderers, and no longer shares his plans with her.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.3.2.html"
  },
  {
   "Id": "49",
@@ -298,7 +437,8 @@ window.SS_PHRASES = [
   "scene": "Act 3, Scene 2",
   "speaker": "Helena",
   "retort": "Thus also my neighbour's chihuahua.",
-  "explanation": "Helena says it of her friend Hermia, who is short and furious, during the lovers' quarrel in the wood. Today it is often said in praise of small, spirited people."
+  "explanation": "Helena says it of her friend Hermia, who is short and furious, during the lovers' quarrel in the wood. Today it is often said in praise of small, spirited people.",
+  "link": "https://shakespeare.mit.edu/midsummer/midsummer.3.2.html"
  },
  {
   "Id": "53",
@@ -308,7 +448,8 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 7",
   "speaker": "The Prince of Morocco",
   "retort": "So I learnt of the shiny 'artisan' sandwich.",
-  "explanation": "The Prince of Morocco picks the gold casket hoping to win Portia, and finds a skull holding a scroll that begins with this line: shiny things may be worthless inside."
+  "explanation": "The Prince of Morocco picks the gold casket hoping to win Portia, and finds a skull holding a scroll that begins with this line: shiny things may be worthless inside.",
+  "link": "https://shakespeare.mit.edu/merchant/merchant.2.7.html"
  },
  {
   "Id": "66",
@@ -318,7 +459,96 @@ window.SS_PHRASES = [
   "scene": "Act 4, Scene 1",
   "speaker": "Prospero",
   "retort": "And I, it seemeth, am mostly made of tea.",
-  "explanation": "Prospero ends the magical masque for Ferdinand and Miranda by saying that, like the vanished spirits, life itself is a dream that will fade."
+  "explanation": "Prospero ends the magical masque for Ferdinand and Miranda by saying that, like the vanished spirits, life itself is a dream that will fade.",
+  "link": "https://shakespeare.mit.edu/tempest/tempest.4.1.html"
+ },
+ {
+  "Id": "74",
+  "level": "4",
+  "phrase": "I'll be revenged on the whole pack of you!",
+  "play": "Twelfth Night",
+  "scene": "Act 5, Scene 1",
+  "speaker": "Malvolio",
+  "retort": "Said every teacher on the last day of term.",
+  "explanation": "Released from the dark room where the pranksters locked him, Malvolio storms off with this threat. It casts a shadow over the comedy's happy ending.",
+  "link": "https://shakespeare.mit.edu/twelfth_night/twelfth_night.5.1.html"
+ },
+ {
+  "Id": "82",
+  "level": "4",
+  "phrase": "A horse! a horse! my kingdom for a horse!",
+  "play": "Richard III",
+  "scene": "Act 5, Scene 4",
+  "speaker": "King Richard III",
+  "retort": "So cry I each morning when the school bus is late.",
+  "explanation": "Unhorsed at the Battle of Bosworth, Richard would trade his whole kingdom for a horse to fight on. Moments later he is killed by Richmond, the future Henry VII, ending the Wars of the Roses.",
+  "link": "https://shakespeare.mit.edu/richardiii/richardiii.5.4.html"
+ },
+ {
+  "Id": "84",
+  "level": "4",
+  "phrase": "We few, we happy few, we band of brothers",
+  "play": "Henry V",
+  "scene": "Act 4, Scene 3",
+  "speaker": "King Henry V",
+  "retort": "Thus the maths department, every Friday at four.",
+  "explanation": "From the St Crispin's Day speech before Agincourt. Heavily outnumbered by the French, Henry tells his tired army that every man who fights beside him will be his brother and remembered for ever.",
+  "link": "https://shakespeare.mit.edu/henryv/henryv.4.3.html"
+ },
+ {
+  "Id": "87",
+  "level": "4",
+  "phrase": "Uneasy lies the head that wears a crown",
+  "play": "Henry IV, Part 2",
+  "scene": "Act 3, Scene 1",
+  "speaker": "King Henry IV",
+  "retort": "Uneasier still the head that wears a paper one at Christmas.",
+  "explanation": "Sleepless at night, King Henry IV envies his poorest subjects, who can sleep soundly. He is troubled by rebellion and by guilt at having taken the crown from Richard II.",
+  "link": "https://shakespeare.mit.edu/2henryiv/2henryiv.3.1.html"
+ },
+ {
+  "Id": "102",
+  "level": "4",
+  "phrase": "One that loved not wisely but too well",
+  "play": "Othello",
+  "scene": "Act 5, Scene 2",
+  "speaker": "Othello",
+  "retort": "Love wisely, and check the facts with Emilia first.",
+  "explanation": "Othello's final speech, having killed Desdemona and learned she was innocent. He asks to be remembered as a man who loved too much, and was tricked into jealousy by Iago.",
+  "link": "https://shakespeare.mit.edu/othello/othello.5.2.html"
+ },
+ {
+  "Id": "107",
+  "level": "4",
+  "phrase": "Tomorrow, and tomorrow, and tomorrow",
+  "play": "Macbeth",
+  "scene": "Act 5, Scene 5",
+  "speaker": "Macbeth",
+  "retort": "My answer each time I'm asked when the marking will be done.",
+  "explanation": "Hearing that Lady Macbeth is dead, Macbeth reflects that the days crawl on meaninglessly until death. Everything he killed for has turned to nothing.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.5.5.html"
+ },
+ {
+  "Id": "110",
+  "level": "4",
+  "phrase": "I am in blood Stepp'd in so far",
+  "play": "Macbeth",
+  "scene": "Act 3, Scene 4",
+  "speaker": "Macbeth",
+  "retort": "Thus I feel halfway through any flat-pack wardrobe.",
+  "explanation": "After Banquo's ghost appears at the feast, Macbeth tells Lady Macbeth he has waded so far into blood that turning back would be as hard as going on. He resolves to kill again.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.3.4.html"
+ },
+ {
+  "Id": "114",
+  "level": "4",
+  "phrase": "The evil that men do lives after them",
+  "play": "Julius Caesar",
+  "scene": "Act 3, Scene 2",
+  "speaker": "Mark Antony",
+  "retort": "Much like an embarrassing school photograph.",
+  "explanation": "Early in his funeral speech, Antony pretends to accept that Caesar's good deeds will be forgotten. In fact he goes on to remind the crowd of every one of them.",
+  "link": "https://shakespeare.mit.edu/julius_caesar/julius_caesar.3.2.html"
  },
  {
   "Id": "14",
@@ -328,7 +558,8 @@ window.SS_PHRASES = [
   "scene": "Act 5, Scene 5",
   "speaker": "Macbeth",
   "retort": "Aye, and some days the shadow cannot be bothered to walk.",
-  "explanation": "On hearing that Lady Macbeth is dead, Macbeth says life is brief and meaningless, like an actor strutting the stage for an hour. It shows how hollow his ambition has left him."
+  "explanation": "On hearing that Lady Macbeth is dead, Macbeth says life is brief and meaningless, like an actor strutting the stage for an hour. It shows how hollow his ambition has left him.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.5.5.html"
  },
  {
   "Id": "23",
@@ -337,8 +568,9 @@ window.SS_PHRASES = [
   "play": "Romeo and Juliet",
   "scene": "Act 2, Scene 3",
   "speaker": "Friar Laurence",
-  "retort": "I take this wisely to heart, and walk slow to every meeting.",
-  "explanation": "Friar Laurence warns Romeo to slow down when Romeo begs to marry Juliet that very day. Romeo ignores him, and haste ruins everything."
+  "retort": "Advice I give to every pupil running in the corridor.",
+  "explanation": "Friar Laurence warns Romeo to slow down when Romeo begs to marry Juliet that very day. Romeo ignores him, and haste ruins everything.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.2.3.html"
  },
  {
   "Id": "24",
@@ -348,7 +580,8 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 6",
   "speaker": "Friar Laurence",
   "retort": "As doth every third slice of cake.",
-  "explanation": "Just before the secret wedding, the Friar warns Romeo that passion this fierce burns out fast and destructively. It foreshadows the deaths to come."
+  "explanation": "Just before the secret wedding, the Friar warns Romeo that passion this fierce burns out fast and destructively. It foreshadows the deaths to come.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.2.6.html"
  },
  {
   "Id": "29",
@@ -357,8 +590,20 @@ window.SS_PHRASES = [
   "play": "Hamlet",
   "scene": "Act 1, Scene 2",
   "speaker": "Hamlet",
-  "retort": "Harsh words. His mother would have words with him, and rightly.",
-  "explanation": "Alone and disgusted, Hamlet attacks his mother Gertrude for marrying Claudius barely a month after his father's death. It shows his bitterness even before he learns of the murder."
+  "retort": "Said the prince who cannot make up his own mind for five acts.",
+  "explanation": "Alone and disgusted, Hamlet attacks his mother Gertrude for marrying Claudius barely a month after his father's death. It shows his bitterness even before he learns of the murder.",
+  "link": "https://shakespeare.mit.edu/hamlet/hamlet.1.2.html"
+ },
+ {
+  "Id": "31",
+  "level": "5",
+  "phrase": "Brevity is the soul of wit",
+  "play": "Hamlet",
+  "scene": "Act 2, Scene 2",
+  "speaker": "Polonius",
+  "retort": "Saith the man who speaketh ten minutes to say three words.",
+  "explanation": "Polonius claims that being brief is the heart of cleverness, in a long-winded speech to the King and Queen about Hamlet's madness. The joke is he never gets to the point.",
+  "link": "https://shakespeare.mit.edu/hamlet/hamlet.2.2.html"
  },
  {
   "Id": "43",
@@ -368,7 +613,8 @@ window.SS_PHRASES = [
   "scene": "Act 3, Scene 2",
   "speaker": "Mark Antony",
   "retort": "Say it thrice and it meaneth the opposite. Try it at parents' evening.",
-  "explanation": "Antony repeats this through his funeral speech, more sarcastically each time, until 'honourable' sounds like an insult. A masterclass in persuasion."
+  "explanation": "Antony repeats this through his funeral speech, more sarcastically each time, until 'honourable' sounds like an insult. A masterclass in persuasion.",
+  "link": "https://shakespeare.mit.edu/julius_caesar/julius_caesar.3.2.html"
  },
  {
   "Id": "51",
@@ -378,7 +624,19 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 1",
   "speaker": "Antonio",
   "retort": "'Tis the season, friend. The days grow short and the inbox long.",
-  "explanation": "The play's first line. Antonio the merchant is gloomy and cannot say why. His sadness hints at his deep attachment to Bassanio, whom he is about to help."
+  "explanation": "The play's first line. Antonio the merchant is gloomy and cannot say why. His sadness hints at his deep attachment to Bassanio, whom he is about to help.",
+  "link": "https://shakespeare.mit.edu/merchant/merchant.1.1.html"
+ },
+ {
+  "Id": "61",
+  "level": "5",
+  "phrase": "I do love nothing in the world so well as you",
+  "play": "Much Ado About Nothing",
+  "scene": "Act 4, Scene 1",
+  "speaker": "Benedick",
+  "retort": "Save perhaps a warm bath. But a close second, truly.",
+  "explanation": "Benedick finally confesses his love to Beatrice in the church, just after Hero has been shamed and abandoned at her wedding. A tender moment in a dark scene.",
+  "link": "https://shakespeare.mit.edu/much_ado/much_ado.4.1.html"
  },
  {
   "Id": "64",
@@ -388,17 +646,52 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 2",
   "speaker": "Ariel (quoting Ferdinand)",
   "retort": "Thus said I upon entering the January sales.",
-  "explanation": "Ariel tells Prospero how Ferdinand cried this as he leapt from the burning ship in the storm Prospero had ordered."
+  "explanation": "Ariel tells Prospero how Ferdinand cried this as he leapt from the burning ship in the storm Prospero had ordered.",
+  "link": "https://shakespeare.mit.edu/tempest/tempest.1.2.html"
  },
  {
-  "Id": "74",
+  "Id": "91",
   "level": "5",
-  "phrase": "I'll be revenged on the whole pack of you!",
-  "play": "Twelfth Night",
-  "scene": "Act 5, Scene 1",
-  "speaker": "Malvolio",
-  "retort": "Said every teacher on the last day of term.",
-  "explanation": "Released from the dark room where the pranksters locked him, Malvolio storms off with this threat. It casts a shadow over the comedy's happy ending."
+  "phrase": "My salad days, When I was green in judgment",
+  "play": "Antony and Cleopatra",
+  "scene": "Act 1, Scene 5",
+  "speaker": "Cleopatra",
+  "retort": "Mine salad days ended when I discovered chips.",
+  "explanation": "Cleopatra dismisses her earlier love for Julius Caesar as the inexperience of youth, compared with her passion for Antony. 'Salad days' has meant carefree youth ever since.",
+  "link": "https://shakespeare.mit.edu/cleopatra/cleopatra.1.5.html"
+ },
+ {
+  "Id": "94",
+  "level": "5",
+  "phrase": "Kiss me, Kate, we will be married o' Sunday",
+  "play": "The Taming of the Shrew",
+  "scene": "Act 2, Scene 1",
+  "speaker": "Petruchio",
+  "retort": "A line so good they made a whole musical of it.",
+  "explanation": "After their stormy first meeting, Petruchio announces to Katherina's father that they will marry on Sunday, ignoring her protests. His 'taming' of her begins.",
+  "link": "https://shakespeare.mit.edu/taming_shrew/taming_shrew.2.1.html"
+ },
+ {
+  "Id": "96",
+  "level": "5",
+  "phrase": "Some rise by sin, and some by virtue fall",
+  "play": "Measure for Measure",
+  "scene": "Act 2, Scene 1",
+  "speaker": "Escalus",
+  "retort": "Some rise by sin, and some by alarm clock; neither gladly.",
+  "explanation": "Escalus, a wise lord, reflects on how unfair justice can be, as the strict deputy Angelo condemns young Claudio to death for getting his fiancée pregnant.",
+  "link": "https://shakespeare.mit.edu/measure/measure.2.1.html"
+ },
+ {
+  "Id": "124",
+  "level": "5",
+  "phrase": "Sweet are the uses of adversity",
+  "play": "As You Like It",
+  "scene": "Act 2, Scene 1",
+  "speaker": "Duke Senior",
+  "retort": "Sweet indeed, if adversity bringeth biscuits.",
+  "explanation": "The banished Duke tells his followers that their hard life in the Forest of Arden is better than the false flattery of the court, and teaches them more.",
+  "link": "https://shakespeare.mit.edu/asyoulikeit/asyoulikeit.2.1.html"
  },
  {
   "Id": "28",
@@ -408,17 +701,8 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 4",
   "speaker": "Marcellus",
   "retort": "Something is rotten in the staff-room fridge, likewise.",
-  "explanation": "Marcellus, a guard, says it to Horatio as Hamlet follows his father's Ghost. The rot is real: King Claudius murdered his own brother to take the crown and the queen."
- },
- {
-  "Id": "31",
-  "level": "6",
-  "phrase": "Brevity is the soul of wit",
-  "play": "Hamlet",
-  "scene": "Act 2, Scene 2",
-  "speaker": "Polonius",
-  "retort": "Saith the man who speaketh ten minutes to say three words.",
-  "explanation": "Polonius claims that being brief is the heart of cleverness, in a long-winded speech to the King and Queen about Hamlet's madness. The joke is he never gets to the point."
+  "explanation": "Marcellus, a guard, says it to Horatio as Hamlet follows his father's Ghost. The rot is real: King Claudius murdered his own brother to take the crown and the queen.",
+  "link": "https://shakespeare.mit.edu/hamlet/hamlet.1.4.html"
  },
  {
   "Id": "39",
@@ -428,7 +712,8 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 2",
   "speaker": "Julius Caesar",
   "retort": "I die many times before every dentist appointment.",
-  "explanation": "Caesar tells his wife Calpurnia, who has dreamed of his murder, that cowards suffer death over and over in their fears. He goes to the Senate anyway, and is killed."
+  "explanation": "Caesar tells his wife Calpurnia, who has dreamed of his murder, that cowards suffer death over and over in their fears. He goes to the Senate anyway, and is killed.",
+  "link": "https://shakespeare.mit.edu/julius_caesar/julius_caesar.2.2.html"
  },
  {
   "Id": "42",
@@ -438,7 +723,8 @@ window.SS_PHRASES = [
   "scene": "Act 3, Scene 2",
   "speaker": "Mark Antony",
   "retort": "Lend, mind thee. Ears are to be returned.",
-  "explanation": "Antony opens his funeral speech for Caesar. Allowed to speak if he does not blame the conspirators, he turns the crowd against them anyway, and civil war follows."
+  "explanation": "Antony opens his funeral speech for Caesar. Allowed to speak if he does not blame the conspirators, he turns the crowd against them anyway, and civil war follows.",
+  "link": "https://shakespeare.mit.edu/julius_caesar/julius_caesar.3.2.html"
  },
  {
   "Id": "45",
@@ -448,7 +734,8 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 1",
   "speaker": "Lysander",
   "retort": "Nor did the course of any train I ever boarded.",
-  "explanation": "Lysander comforts Hermia after her father demands she marry Demetrius or face death or a nunnery. Their plan to elope into the wood sets the play in motion."
+  "explanation": "Lysander comforts Hermia after her father demands she marry Demetrius or face death or a nunnery. Their plan to elope into the wood sets the play in motion.",
+  "link": "https://shakespeare.mit.edu/midsummer/midsummer.1.1.html"
  },
  {
   "Id": "46",
@@ -458,17 +745,19 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 1",
   "speaker": "Helena",
   "retort": "Which explaineth my choice of doublet.",
-  "explanation": "Helena, rejected by Demetrius, reflects that love is driven by imagination rather than sight, which is why Cupid is painted blind."
+  "explanation": "Helena, rejected by Demetrius, reflects that love is driven by imagination rather than sight, which is why Cupid is painted blind.",
+  "link": "https://shakespeare.mit.edu/midsummer/midsummer.1.1.html"
  },
  {
-  "Id": "61",
+  "Id": "56",
   "level": "6",
-  "phrase": "I do love nothing in the world so well as you",
-  "play": "Much Ado About Nothing",
+  "phrase": "The quality of mercy is not strained",
+  "play": "The Merchant of Venice",
   "scene": "Act 4, Scene 1",
-  "speaker": "Benedick",
-  "retort": "Save perhaps a warm bath. But a close second, truly.",
-  "explanation": "Benedick finally confesses his love to Beatrice in the church, just after Hero has been shamed and abandoned at her wedding. A tender moment in a dark scene."
+  "speaker": "Portia",
+  "retort": "Mercy droppeth as gentle rain. Would that my landlord knew it.",
+  "explanation": "Disguised as a lawyer, Portia urges Shylock in court to show mercy freely and spare Antonio. When he refuses, she turns the law against him.",
+  "link": "https://shakespeare.mit.edu/merchant/merchant.4.1.html"
  },
  {
   "Id": "77",
@@ -477,8 +766,64 @@ window.SS_PHRASES = [
   "play": "Othello",
   "scene": "Act 5, Scene 2",
   "speaker": "Othello",
-  "retort": "The darkest line I ever writ. No jest from me.",
-  "explanation": "Othello stands over the sleeping Desdemona with a candle, about to kill her, believing Iago's lies. A candle can be relit; her life cannot."
+  "retort": "Never hath a bedside candle looked so ominous.",
+  "explanation": "Othello stands over the sleeping Desdemona with a candle, about to kill her, believing Iago's lies. A candle can be relit; her life cannot.",
+  "link": "https://shakespeare.mit.edu/othello/othello.5.2.html"
+ },
+ {
+  "Id": "81",
+  "level": "6",
+  "phrase": "Now is the winter of our discontent",
+  "play": "Richard III",
+  "scene": "Act 1, Scene 1",
+  "speaker": "Richard, Duke of Gloucester",
+  "retort": "Mine own discontent arriveth with the January gas bill.",
+  "explanation": "The play's opening line. Richard, alone on stage, says the long 'winter' of civil war has become a glorious summer under his brother King Edward IV. But Richard hates peace and plots to seize the crown for himself.",
+  "link": "https://shakespeare.mit.edu/richardiii/richardiii.1.1.html"
+ },
+ {
+  "Id": "85",
+  "level": "6",
+  "phrase": "Cry 'God for Harry, England, and Saint George!'",
+  "play": "Henry V",
+  "scene": "Act 3, Scene 1",
+  "speaker": "King Henry V",
+  "retort": "Saint George, I'm told, is also very big on tea towels.",
+  "explanation": "The rousing last line of Henry's 'Once more unto the breach' speech, urging his soldiers to charge the walls of Harfleur.",
+  "link": "https://shakespeare.mit.edu/henryv/henryv.3.1.html"
+ },
+ {
+  "Id": "93",
+  "level": "6",
+  "phrase": "If I be waspish, best beware my sting",
+  "play": "The Taming of the Shrew",
+  "scene": "Act 2, Scene 1",
+  "speaker": "Katherina",
+  "retort": "Wise counsel for any who approach a teacher before coffee.",
+  "explanation": "In their first meeting, Katherina trades sharp insults and puns with Petruchio, who has come to woo her for her father's money. Neither will give an inch.",
+  "link": "https://shakespeare.mit.edu/taming_shrew/taming_shrew.2.1.html"
+ },
+ {
+  "Id": "98",
+  "level": "6",
+  "phrase": "Blow, winds, and crack your cheeks! rage! blow!",
+  "play": "King Lear",
+  "scene": "Act 3, Scene 2",
+  "speaker": "King Lear",
+  "retort": "Thus I greet the British summer.",
+  "explanation": "Shut out by his daughters, Lear rages at the storm on the heath with only his Fool for company. The storm in the sky mirrors the storm in his breaking mind.",
+  "link": "https://shakespeare.mit.edu/lear/lear.3.2.html"
+ },
+ {
+  "Id": "116",
+  "level": "6",
+  "phrase": "I will roar you as gently as any sucking dove",
+  "play": "A Midsummer Night's Dream",
+  "scene": "Act 1, Scene 2",
+  "speaker": "Bottom",
+  "retort": "Every amateur actor ever, angling for a bigger part.",
+  "explanation": "Bottom, already cast as Pyramus, wants to play the lion as well, and promises to roar so gently he won't frighten the ladies. Bottom wants every part going.",
+  "link": "https://shakespeare.mit.edu/midsummer/midsummer.1.2.html"
  },
  {
   "Id": "15",
@@ -488,7 +833,8 @@ window.SS_PHRASES = [
   "scene": "Prologue",
   "speaker": "The Chorus",
   "retort": "Two households, both alike in arguing over the remote.",
-  "explanation": "The opening line: two noble families of equal rank in Verona. The Chorus goes on to reveal their feud and the lovers' deaths, so we watch knowing the ending."
+  "explanation": "The opening line: two noble families of equal rank in Verona. The Chorus goes on to reveal their feud and the lovers' deaths, so we watch knowing the ending.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.1.0.html"
  },
  {
   "Id": "44",
@@ -498,17 +844,8 @@ window.SS_PHRASES = [
   "scene": "Act 5, Scene 5",
   "speaker": "Mark Antony",
   "retort": "High praise. Mine epitaph shall read: 'He replied to his emails.'",
-  "explanation": "Antony's tribute over the body of Brutus, his enemy. He admits Brutus alone joined the plot for Rome's sake, not out of envy of Caesar."
- },
- {
-  "Id": "56",
-  "level": "7",
-  "phrase": "The quality of mercy is not strained",
-  "play": "The Merchant of Venice",
-  "scene": "Act 4, Scene 1",
-  "speaker": "Portia",
-  "retort": "Mercy droppeth as gentle rain. Would that my landlord knew it.",
-  "explanation": "Disguised as a lawyer, Portia urges Shylock in court to show mercy freely and spare Antonio. When he refuses, she turns the law against him."
+  "explanation": "Antony's tribute over the body of Brutus, his enemy. He admits Brutus alone joined the plot for Rome's sake, not out of envy of Caesar.",
+  "link": "https://shakespeare.mit.edu/julius_caesar/julius_caesar.5.5.html"
  },
  {
   "Id": "58",
@@ -518,7 +855,8 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 1",
   "speaker": "Beatrice",
   "retort": "Under mine, a star yawned and turned over.",
-  "explanation": "Beatrice tells Don Pedro her merry nature comes from being born under a dancing star. It shows her wit and charm at the masked ball."
+  "explanation": "Beatrice tells Don Pedro her merry nature comes from being born under a dancing star. It shows her wit and charm at the masked ball.",
+  "link": "https://shakespeare.mit.edu/much_ado/much_ado.2.1.html"
  },
  {
   "Id": "63",
@@ -527,8 +865,9 @@ window.SS_PHRASES = [
   "play": "The Tempest",
   "scene": "Act 1, Scene 2",
   "speaker": "Ariel",
-  "retort": "A dirge most damp. I hum it in the bath.",
-  "explanation": "Ariel's song leads Ferdinand on, telling him his father lies drowned deep in the sea. In fact King Alonso is alive, washed up elsewhere on the island."
+  "retort": "The finest song ever writ about a man who is not, in fact, dead.",
+  "explanation": "Ariel's song leads Ferdinand on, telling him his father lies drowned deep in the sea. In fact King Alonso is alive, washed up elsewhere on the island.",
+  "link": "https://shakespeare.mit.edu/tempest/tempest.1.2.html"
  },
  {
   "Id": "67",
@@ -538,7 +877,8 @@ window.SS_PHRASES = [
   "scene": "Act 5, Scene 1",
   "speaker": "Miranda",
   "retort": "Wait till she meeteth the internet.",
-  "explanation": "Miranda, who has seen almost no other humans, marvels at the nobles from Naples. The irony: several of them are scheming traitors."
+  "explanation": "Miranda, who has seen almost no other humans, marvels at the nobles from Naples. The irony: several of them are scheming traitors.",
+  "link": "https://shakespeare.mit.edu/tempest/tempest.5.1.html"
  },
  {
   "Id": "68",
@@ -548,7 +888,8 @@ window.SS_PHRASES = [
   "scene": "Act 5, Scene 1",
   "speaker": "Prospero",
   "retort": "Thus also I speak of my sock drawer.",
-  "explanation": "Prospero takes responsibility for Caliban, the island's native whom he has enslaved. Some read it as Prospero admitting his own dark side too."
+  "explanation": "Prospero takes responsibility for Caliban, the island's native whom he has enslaved. Some read it as Prospero admitting his own dark side too.",
+  "link": "https://shakespeare.mit.edu/tempest/tempest.5.1.html"
  },
  {
   "Id": "70",
@@ -558,7 +899,74 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 5",
   "speaker": "Feste",
   "retort": "The motto of all good jesters and most staff rooms.",
-  "explanation": "Feste the jester, about to prove Olivia the real fool for mourning her brother so long. Better to be called a fool but be clever than the reverse."
+  "explanation": "Feste the jester, about to prove Olivia the real fool for mourning her brother so long. Better to be called a fool but be clever than the reverse.",
+  "link": "https://shakespeare.mit.edu/twelfth_night/twelfth_night.1.5.html"
+ },
+ {
+  "Id": "100",
+  "level": "7",
+  "phrase": "As flies to wanton boys, are we to the gods",
+  "play": "King Lear",
+  "scene": "Act 4, Scene 1",
+  "speaker": "Earl of Gloucester",
+  "retort": "A cheering thought for a Monday morning.",
+  "explanation": "Newly blinded by Cornwall, Gloucester tells an Old Man that the gods kill people for sport, as cruel boys kill flies. One of the bleakest lines in all of Shakespeare.",
+  "link": "https://shakespeare.mit.edu/lear/lear.4.1.html"
+ },
+ {
+  "Id": "104",
+  "level": "7",
+  "phrase": "There are more things in heaven and earth, Horatio",
+  "play": "Hamlet",
+  "scene": "Act 1, Scene 5",
+  "speaker": "Hamlet",
+  "retort": "Than are dreamt of in thy homework, too.",
+  "explanation": "After meeting his father's Ghost, Hamlet tells the sceptical scholar Horatio that the world holds mysteries his studies cannot explain, then swears him to secrecy.",
+  "link": "https://shakespeare.mit.edu/hamlet/hamlet.1.5.html"
+ },
+ {
+  "Id": "108",
+  "level": "7",
+  "phrase": "Screw your courage to the sticking-place",
+  "play": "Macbeth",
+  "scene": "Act 1, Scene 7",
+  "speaker": "Lady Macbeth",
+  "retort": "Thus I approach a full inbox.",
+  "explanation": "When Macbeth wavers about killing King Duncan, Lady Macbeth tells him that if he only holds his nerve, they cannot fail. She then lays out the murder plan.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.1.7.html"
+ },
+ {
+  "Id": "117",
+  "level": "7",
+  "phrase": "Tarry a little; there is something else",
+  "play": "The Merchant of Venice",
+  "scene": "Act 4, Scene 1",
+  "speaker": "Portia",
+  "retort": "The four most thrilling words in courtroom drama.",
+  "explanation": "As Shylock prepares to cut his pound of flesh from Antonio, Portia stops him: the bond allows flesh but not one drop of blood. The trial turns in an instant.",
+  "link": "https://shakespeare.mit.edu/merchant/merchant.4.1.html"
+ },
+ {
+  "Id": "118",
+  "level": "7",
+  "phrase": "Everyone can master a grief but he that has it",
+  "play": "Much Ado About Nothing",
+  "scene": "Act 3, Scene 2",
+  "speaker": "Benedick",
+  "retort": "True of toothache and of football results alike.",
+  "explanation": "Benedick, suddenly in love with Beatrice, claims toothache to explain his changed mood. His friends tease him mercilessly, knowing exactly what is really wrong.",
+  "link": "https://shakespeare.mit.edu/much_ado/much_ado.3.2.html"
+ },
+ {
+  "Id": "121",
+  "level": "7",
+  "phrase": "Be not afeard; the isle is full of noises",
+  "play": "The Tempest",
+  "scene": "Act 3, Scene 2",
+  "speaker": "Caliban",
+  "retort": "Full of noises? Try a Year 8 classroom.",
+  "explanation": "Caliban reassures Stephano and Trinculo, frightened by Ariel's invisible music, and describes the island's sweet sounds and dreams. The 'monster' speaks some of the play's loveliest poetry.",
+  "link": "https://shakespeare.mit.edu/tempest/tempest.3.2.html"
  },
  {
   "Id": "16",
@@ -568,7 +976,8 @@ window.SS_PHRASES = [
   "scene": "Prologue",
   "speaker": "The Chorus",
   "retort": "Spoilers in the very first speech! Fie upon me.",
-  "explanation": "The Chorus tells us Romeo and Juliet are doomed by fate ('star-crossed') and will die by their own hands. Revealing the ending at the start makes the tragedy feel unstoppable."
+  "explanation": "The Chorus tells us Romeo and Juliet are doomed by fate ('star-crossed') and will die by their own hands. Revealing the ending at the start makes the tragedy feel unstoppable.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.1.0.html"
  },
  {
   "Id": "18",
@@ -578,7 +987,8 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 2",
   "speaker": "Juliet",
   "retort": "'Wherefore' meaneth 'why', good friend. Nobody listeneth.",
-  "explanation": "Juliet asks why Romeo must be a Montague, her family's enemy. She thinks she is alone on her balcony, but Romeo is listening below, and they pledge their love."
+  "explanation": "Juliet asks why Romeo must be a Montague, her family's enemy. She thinks she is alone on her balcony, but Romeo is listening below, and they pledge their love.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.2.2.html"
  },
  {
   "Id": "37",
@@ -588,7 +998,8 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 2",
   "speaker": "Julius Caesar",
   "retort": "Lean and hungry: myself, an hour before lunch.",
-  "explanation": "Caesar tells Antony that the thin, brooding Cassius is dangerous. He is right: Cassius is already persuading Brutus to join a plot."
+  "explanation": "Caesar tells Antony that the thin, brooding Cassius is dangerous. He is right: Cassius is already persuading Brutus to join a plot.",
+  "link": "https://shakespeare.mit.edu/julius_caesar/julius_caesar.1.2.html"
  },
  {
   "Id": "38",
@@ -598,7 +1009,8 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 2",
   "speaker": "Cassius",
   "retort": "'Twas not Mercury in retrograde that made me late. 'Twas me.",
-  "explanation": "Cassius tells Brutus that they, not fate, are to blame for living under Caesar. It begins his campaign to recruit Brutus to the conspiracy."
+  "explanation": "Cassius tells Brutus that they, not fate, are to blame for living under Caesar. It begins his campaign to recruit Brutus to the conspiracy.",
+  "link": "https://shakespeare.mit.edu/julius_caesar/julius_caesar.1.2.html"
  },
  {
   "Id": "41",
@@ -608,7 +1020,8 @@ window.SS_PHRASES = [
   "scene": "Act 3, Scene 1",
   "speaker": "Mark Antony",
   "retort": "Thus my household at the arrival of the postman.",
-  "explanation": "Alone with Caesar's body, Antony prophesies a bloody civil war to avenge him. 'Havoc' was the order for an army to pillage without mercy."
+  "explanation": "Alone with Caesar's body, Antony prophesies a bloody civil war to avenge him. 'Havoc' was the order for an army to pillage without mercy.",
+  "link": "https://shakespeare.mit.edu/julius_caesar/julius_caesar.3.1.html"
  },
  {
   "Id": "71",
@@ -618,7 +1031,8 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 2",
   "speaker": "Viola",
   "retort": "My headphone cables say likewise.",
-  "explanation": "Viola, disguised as the young man Cesario, realises Olivia has fallen for her while she herself loves Orsino. The tangle is too much, so she leaves it to time."
+  "explanation": "Viola, disguised as the young man Cesario, realises Olivia has fallen for her while she herself loves Orsino. The tangle is too much, so she leaves it to time.",
+  "link": "https://shakespeare.mit.edu/twelfth_night/twelfth_night.2.2.html"
  },
  {
   "Id": "76",
@@ -628,7 +1042,8 @@ window.SS_PHRASES = [
   "scene": "Act 3, Scene 3",
   "speaker": "Iago",
   "retort": "Green-eyed and hungry, much like my cat.",
-  "explanation": "Iago warns Othello against jealousy while carefully planting the suspicion that Desdemona is unfaithful. It is the turning point of the play."
+  "explanation": "Iago warns Othello against jealousy while carefully planting the suspicion that Desdemona is unfaithful. It is the turning point of the play.",
+  "link": "https://shakespeare.mit.edu/othello/othello.3.3.html"
  },
  {
   "Id": "80",
@@ -638,7 +1053,52 @@ window.SS_PHRASES = [
   "scene": "Act 3, Scene 1",
   "speaker": "King Henry",
   "retort": "Mine own battle cry before the weekly food shop.",
-  "explanation": "King Henry rallies his troops to charge again at a gap ('breach') in the walls of Harfleur during his invasion of France."
+  "explanation": "King Henry rallies his troops to charge again at a gap ('breach') in the walls of Harfleur during his invasion of France.",
+  "link": "https://shakespeare.mit.edu/henryv/henryv.3.1.html"
+ },
+ {
+  "Id": "88",
+  "level": "8",
+  "phrase": "This royal throne of kings, this scepter'd isle",
+  "play": "Richard II",
+  "scene": "Act 2, Scene 1",
+  "speaker": "John of Gaunt",
+  "retort": "Scepter'd isle, damp isle; both are true.",
+  "explanation": "Dying, John of Gaunt praises England as 'this precious stone set in the silver sea', then laments that King Richard II has wasted and mortgaged it. One of the most famous patriotic speeches in English.",
+  "link": "https://shakespeare.mit.edu/richardii/richardii.2.1.html"
+ },
+ {
+  "Id": "99",
+  "level": "8",
+  "phrase": "I am a man More sinned against than sinning",
+  "play": "King Lear",
+  "scene": "Act 3, Scene 2",
+  "speaker": "King Lear",
+  "retort": "So says every pupil ever sent out of a lesson.",
+  "explanation": "In the storm, Lear insists that the wrongs done to him by his daughters outweigh anything he has done. The audience may not be so sure: his own pride started it all.",
+  "link": "https://shakespeare.mit.edu/lear/lear.3.2.html"
+ },
+ {
+  "Id": "105",
+  "level": "8",
+  "phrase": "Though this be madness, yet there is method in't",
+  "play": "Hamlet",
+  "scene": "Act 2, Scene 2",
+  "speaker": "Polonius",
+  "retort": "The motto of every school timetable I ever saw.",
+  "explanation": "Talking with Hamlet, Polonius notices that his 'mad' replies are oddly sharp and insulting. He half-realises Hamlet's madness may be an act.",
+  "link": "https://shakespeare.mit.edu/hamlet/hamlet.2.2.html"
+ },
+ {
+  "Id": "111",
+  "level": "8",
+  "phrase": "O, she doth teach the torches to burn bright!",
+  "play": "Romeo and Juliet",
+  "scene": "Act 1, Scene 5",
+  "speaker": "Romeo",
+  "retort": "A fine chat-up line. Results may vary.",
+  "explanation": "Romeo's first sight of Juliet at the Capulet feast. Only minutes earlier he was pining for Rosaline; now he forgets her completely.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.1.5.html"
  },
  {
   "Id": "3",
@@ -648,7 +1108,19 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 4",
   "speaker": "Macbeth",
   "retort": "I too dim the lamps when I raid the biscuit tin at midnight.",
-  "explanation": "Macbeth asks the darkness to hide his secret wish to kill Duncan. He says it aside, moments after Duncan names his son Malcolm as heir, blocking Macbeth's path to the crown."
+  "explanation": "Macbeth asks the darkness to hide his secret wish to kill Duncan. He says it aside, moments after Duncan names his son Malcolm as heir, blocking Macbeth's path to the crown.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.1.4.html"
+ },
+ {
+  "Id": "4",
+  "level": "9",
+  "phrase": "Look like th' innocent flower, But be the serpent under't",
+  "play": "Macbeth",
+  "scene": "Act 1, Scene 5",
+  "speaker": "Lady Macbeth",
+  "retort": "The very strategy of every cat that ever sat upon a keyboard.",
+  "explanation": "Seem harmless while hiding deadly intent. Lady Macbeth coaches her husband to greet King Duncan warmly while they plot to murder him that night.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.1.5.html"
  },
  {
   "Id": "6",
@@ -658,7 +1130,8 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 7",
   "speaker": "Macbeth",
   "retort": "Like leaping for the last train and landing upon thy face.",
-  "explanation": "Macbeth admits ambition is his only reason to kill Duncan, and that it may overreach and bring him down. Alone, he almost abandons the plan, until Lady Macbeth shames him into it."
+  "explanation": "Macbeth admits ambition is his only reason to kill Duncan, and that it may overreach and bring him down. Alone, he almost abandons the plan, until Lady Macbeth shames him into it.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.1.7.html"
  },
  {
   "Id": "17",
@@ -668,7 +1141,8 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 2",
   "speaker": "Romeo",
   "retort": "'Tis but the neighbour's security lamp again.",
-  "explanation": "Romeo, hiding in the Capulet orchard, sees Juliet appear at her window and compares her to the rising sun. It opens the balcony scene."
+  "explanation": "Romeo, hiding in the Capulet orchard, sees Juliet appear at her window and compares her to the rising sun. It opens the balcony scene.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.2.2.html"
  },
  {
   "Id": "32",
@@ -678,7 +1152,19 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 2",
   "speaker": "Hamlet",
   "retort": "So I tell myself of Mondays. It worketh not.",
-  "explanation": "Hamlet tells his old school friends Rosencrantz and Guildenstern that Denmark is a prison to him, because our thinking decides whether things are good or bad."
+  "explanation": "Hamlet tells his old school friends Rosencrantz and Guildenstern that Denmark is a prison to him, because our thinking decides whether things are good or bad.",
+  "link": "https://shakespeare.mit.edu/hamlet/hamlet.2.2.html"
+ },
+ {
+  "Id": "33",
+  "level": "9",
+  "phrase": "The lady doth protest too much, methinks",
+  "play": "Hamlet",
+  "scene": "Act 3, Scene 2",
+  "speaker": "Gertrude",
+  "retort": "As doth any who sweareth they ate not the last biscuit.",
+  "explanation": "Watching the play Hamlet has staged, Gertrude says the Player Queen's vows never to remarry are overdone. The irony: the play is aimed at her own hasty remarriage.",
+  "link": "https://shakespeare.mit.edu/hamlet/hamlet.3.2.html"
  },
  {
   "Id": "47",
@@ -688,7 +1174,8 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 1",
   "speaker": "Puck",
   "retort": "Forty minutes? My parcel hath taken three weeks.",
-  "explanation": "Puck boasts to Oberon that he can circle the whole world in forty minutes to fetch the magic flower whose juice makes people fall in love."
+  "explanation": "Puck boasts to Oberon that he can circle the whole world in forty minutes to fetch the magic flower whose juice makes people fall in love.",
+  "link": "https://shakespeare.mit.edu/midsummer/midsummer.2.1.html"
  },
  {
   "Id": "52",
@@ -698,7 +1185,8 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 3",
   "speaker": "Antonio",
   "retort": "As can any soul who wanteth the last slice of pie.",
-  "explanation": "Antonio tells Bassanio that Shylock quoting the Bible proves nothing, since evil can twist holy words. It shows the contempt between the two men as the bond is agreed."
+  "explanation": "Antonio tells Bassanio that Shylock quoting the Bible proves nothing, since evil can twist holy words. It shows the contempt between the two men as the bond is agreed.",
+  "link": "https://shakespeare.mit.edu/merchant/merchant.1.3.html"
  },
  {
   "Id": "57",
@@ -708,7 +1196,8 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 1",
   "speaker": "Beatrice",
   "retort": "A woman after mine own heart, though she'd scorn the compliment.",
-  "explanation": "Beatrice mocks love in one of her sparring matches with Benedick, making plain she has no wish to marry. Of course, the two end up together."
+  "explanation": "Beatrice mocks love in one of her sparring matches with Benedick, making plain she has no wish to marry. Of course, the two end up together.",
+  "link": "https://shakespeare.mit.edu/much_ado/much_ado.1.1.html"
  },
  {
   "Id": "79",
@@ -718,17 +1207,41 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 7",
   "speaker": "Jaques",
   "retort": "Mine was cast as 'Third Man Waiting for a Bus'.",
-  "explanation": "Jaques compares life to a play in which everyone passes through seven ages, from infant to old age. One of the most quoted speeches in English."
+  "explanation": "Jaques compares life to a play in which everyone passes through seven ages, from infant to old age. One of the most quoted speeches in English.",
+  "link": "https://shakespeare.mit.edu/asyoulikeit/asyoulikeit.2.7.html"
  },
  {
-  "Id": "4",
-  "level": "10",
-  "phrase": "Look like th' innocent flower, But be the serpent under't",
-  "play": "Macbeth",
-  "scene": "Act 1, Scene 5",
-  "speaker": "Lady Macbeth",
-  "retort": "The very strategy of every cat that ever sat upon a keyboard.",
-  "explanation": "Seem harmless while hiding deadly intent. Lady Macbeth coaches her husband to greet King Duncan warmly while they plot to murder him that night."
+  "Id": "86",
+  "level": "9",
+  "phrase": "The better part of valour is discretion",
+  "play": "Henry IV, Part 1",
+  "scene": "Act 5, Scene 4",
+  "speaker": "Sir John Falstaff",
+  "retort": "Thus I hide from the photocopier whenever it jams.",
+  "explanation": "Falstaff has just played dead on the battlefield at Shrewsbury to avoid being killed. Getting up, he argues that caution is the smartest kind of bravery. Pure Falstaff: a coward with a brilliant excuse.",
+  "link": "https://shakespeare.mit.edu/1henryiv/1henryiv.5.4.html"
+ },
+ {
+  "Id": "97",
+  "level": "9",
+  "phrase": "How sharper than a serpent's tooth it is To have a thankless child!",
+  "play": "King Lear",
+  "scene": "Act 1, Scene 4",
+  "speaker": "King Lear",
+  "retort": "Every parent who ever cooked a dinner, nodding.",
+  "explanation": "Lear curses his daughter Goneril after she asks him to cut down his rowdy band of knights. It is the first sign of the daughters he gave his kingdom to turning against him.",
+  "link": "https://shakespeare.mit.edu/lear/lear.1.4.html"
+ },
+ {
+  "Id": "112",
+  "level": "9",
+  "phrase": "For never was a story of more woe Than this of Juliet and her Romeo",
+  "play": "Romeo and Juliet",
+  "scene": "Act 5, Scene 3",
+  "speaker": "Prince Escalus",
+  "retort": "And I have written a few, believe me.",
+  "explanation": "The play's closing lines, spoken by the Prince over the bodies of the lovers, as the grieving Montagues and Capulets at last make peace.",
+  "link": "https://shakespeare.mit.edu/romeo_juliet/romeo_juliet.5.3.html"
  },
  {
   "Id": "5",
@@ -738,7 +1251,8 @@ window.SS_PHRASES = [
   "scene": "Act 1, Scene 5",
   "speaker": "Lady Macbeth",
   "retort": "She summoneth spirits. I can scarce summon the will to rise before nine.",
-  "explanation": "Lady Macbeth calls on evil spirits to strip away her gentleness and fill her with cruelty, so she can drive the murder of Duncan. She says it alone, just after reading Macbeth's letter about the witches."
+  "explanation": "Lady Macbeth calls on evil spirits to strip away her gentleness and fill her with cruelty, so she can drive the murder of Duncan. She says it alone, just after reading Macbeth's letter about the witches.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.1.5.html"
  },
  {
   "Id": "10",
@@ -748,7 +1262,8 @@ window.SS_PHRASES = [
   "scene": "Act 4, Scene 1",
   "speaker": "The Three Witches",
   "retort": "Thus soundeth my kitchen whenever I attempt a risotto.",
-  "explanation": "The witches' chant as they brew a hellish potion. Macbeth is on his way to demand more prophecies, and they will feed his false confidence."
+  "explanation": "The witches' chant as they brew a hellish potion. Macbeth is on his way to demand more prophecies, and they will feed his false confidence.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.4.1.html"
  },
  {
   "Id": "11",
@@ -758,17 +1273,8 @@ window.SS_PHRASES = [
   "scene": "Act 4, Scene 1",
   "speaker": "The Second Witch",
   "retort": "My thumbs prick likewise whenever my in-laws approach.",
-  "explanation": "The witch senses evil drawing near through a tingling in her thumbs. The wicked visitor is Macbeth himself, which shows how far he has fallen."
- },
- {
-  "Id": "33",
-  "level": "10",
-  "phrase": "The lady doth protest too much, methinks",
-  "play": "Hamlet",
-  "scene": "Act 3, Scene 2",
-  "speaker": "Gertrude",
-  "retort": "As doth any who sweareth they ate not the last biscuit.",
-  "explanation": "Watching the play Hamlet has staged, Gertrude says the Player Queen's vows never to remarry are overdone. The irony: the play is aimed at her own hasty remarriage."
+  "explanation": "The witch senses evil drawing near through a tingling in her thumbs. The wicked visitor is Macbeth himself, which shows how far he has fallen.",
+  "link": "https://shakespeare.mit.edu/macbeth/macbeth.4.1.html"
  },
  {
   "Id": "65",
@@ -778,7 +1284,8 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 2",
   "speaker": "Trinculo",
   "retort": "As any who hath flown a budget airline knoweth.",
-  "explanation": "Trinculo the jester hides from a storm under Caliban's cloak, deciding a strange creature is better company than the rain."
+  "explanation": "Trinculo the jester hides from a storm under Caliban's cloak, deciding a strange creature is better company than the rain.",
+  "link": "https://shakespeare.mit.edu/tempest/tempest.2.2.html"
  },
  {
   "Id": "72",
@@ -787,8 +1294,9 @@ window.SS_PHRASES = [
   "play": "Twelfth Night",
   "scene": "Act 2, Scene 4",
   "speaker": "Viola",
-  "retort": "A riddle worthy of a quiz night.",
-  "explanation": "Still disguised as Cesario, Viola hints her secret to Orsino: she is a woman, and believes her twin brother drowned."
+  "retort": "My family trees need a whiteboard and a strong cup of tea.",
+  "explanation": "Still disguised as Cesario, Viola hints her secret to Orsino: she is a woman, and believes her twin brother drowned.",
+  "link": "https://shakespeare.mit.edu/twelfth_night/twelfth_night.2.4.html"
  },
  {
   "Id": "73",
@@ -798,6 +1306,73 @@ window.SS_PHRASES = [
   "scene": "Act 2, Scene 5",
   "speaker": "Malvolio",
   "retort": "And some have greatness thrust upon them by a group project.",
-  "explanation": "Malvolio reads a letter he believes Olivia wrote to him. It is Maria's forgery, a trick to make him fool himself in yellow stockings."
+  "explanation": "Malvolio reads a letter he believes Olivia wrote to him. It is Maria's forgery, a trick to make him fool himself in yellow stockings.",
+  "link": "https://shakespeare.mit.edu/twelfth_night/twelfth_night.2.5.html"
+ },
+ {
+  "Id": "89",
+  "level": "10",
+  "phrase": "For God's sake, let us sit upon the ground And tell sad stories of the death of kings",
+  "play": "Richard II",
+  "scene": "Act 3, Scene 2",
+  "speaker": "King Richard II",
+  "retort": "Sit upon the ground? At my age I'd never rise again.",
+  "explanation": "Back from Ireland, Richard learns his support has collapsed and Bolingbroke is winning. In despair he sits with his followers and reflects that every king, however mighty, comes to a sad end.",
+  "link": "https://shakespeare.mit.edu/richardii/richardii.3.2.html"
+ },
+ {
+  "Id": "90",
+  "level": "10",
+  "phrase": "Age cannot wither her, nor custom stale Her infinite variety",
+  "play": "Antony and Cleopatra",
+  "scene": "Act 2, Scene 2",
+  "speaker": "Enobarbus",
+  "retort": "Would that the same were true of my knees.",
+  "explanation": "Enobarbus, Antony's friend, tells the Roman officers that Antony will never leave Cleopatra, even after his political marriage to Octavia, because she never grows dull.",
+  "link": "https://shakespeare.mit.edu/cleopatra/cleopatra.2.2.html"
+ },
+ {
+  "Id": "92",
+  "level": "10",
+  "phrase": "The barge she sat in, like a burnish'd throne, Burn'd on the water",
+  "play": "Antony and Cleopatra",
+  "scene": "Act 2, Scene 2",
+  "speaker": "Enobarbus",
+  "retort": "My own boat is a pedalo with ideas above its station.",
+  "explanation": "Enobarbus describes Cleopatra's dazzling arrival on the river Cydnus when she first met Antony: a golden barge, purple sails and silver oars. It explains why Antony was lost to her.",
+  "link": "https://shakespeare.mit.edu/cleopatra/cleopatra.2.2.html"
+ },
+ {
+  "Id": "115",
+  "level": "10",
+  "phrase": "The lunatic, the lover and the poet Are of imagination all compact",
+  "play": "A Midsummer Night's Dream",
+  "scene": "Act 5, Scene 1",
+  "speaker": "Theseus",
+  "retort": "Three of my best friends, and sometimes all at once.",
+  "explanation": "Duke Theseus dismisses the young lovers' story of their night in the wood as fantasy, saying madmen, lovers and poets all let imagination run away with them.",
+  "link": "https://shakespeare.mit.edu/midsummer/midsummer.5.1.html"
+ },
+ {
+  "Id": "123",
+  "level": "10",
+  "phrase": "If this were played upon a stage now, I could condemn it as an improbable fiction",
+  "play": "Twelfth Night",
+  "scene": "Act 3, Scene 4",
+  "speaker": "Fabian",
+  "retort": "Says a character in mine own play. The cheek of it.",
+  "explanation": "Watching Malvolio's bizarre, cross-gartered behaviour, Fabian jokes that the trick is too absurd to believe if it were in a play, which, of course, it is.",
+  "link": "https://shakespeare.mit.edu/twelfth_night/twelfth_night.3.4.html"
+ },
+ {
+  "Id": "125",
+  "level": "10",
+  "phrase": "The fool doth think he is wise, but the wise man knows himself to be a fool",
+  "play": "As You Like It",
+  "scene": "Act 5, Scene 1",
+  "speaker": "Touchstone",
+  "retort": "By this reckoning I am exceedingly wise.",
+  "explanation": "Touchstone the jester teases William, a simple country lad who is also courting Audrey, the woman Touchstone means to marry.",
+  "link": "https://shakespeare.mit.edu/asyoulikeit/asyoulikeit.5.1.html"
  }
 ];

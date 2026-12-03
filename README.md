@@ -1,4 +1,4 @@
-# Snakespeare (v6)
+# Snakespeare (v7)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -14,16 +14,17 @@ js/board.js              canvas renderer: endless sea grid, island, snake, camer
 js/bard.js               Shakespeare's framed portrait + voice (recorded clips only)
 js/audio.js              music (6 tunes on viol or recorder, generated live; random per phrase) + sound effects
 js/game.js               game state, input, tide, scoring, menu, the unwinding scroll
-assets/quotes.csv        the quote bank (edit this)
+assets/quotes.csv        the quote bank (125 quotes from 21 plays; edit this)
+assets/passages.json     the lines around each quote, from the play (also js/passages.js)
 assets/shakespeare.jpg   the portrait
-assets/voice/lines.csv   the 103 clips Shakespeare can speak (80 retorts + 23 short prompts), with file names
+assets/voice/lines.csv   the clips Shakespeare can speak (retorts + short prompts), with file names (voice is on hold)
 assets/sfx/               optional recorded sound effects (see the README inside)
 ```
 
 Plain `<script>` tags, so it runs from GitHub Pages or by double-clicking `index.html`.
 Hosted, it reads `assets/quotes.csv`; from disk it uses `js/quotes.js` (regenerate it if you edit the CSV).
 
-## Quote bank format (`assets/quotes.csv`, 80 quotes)
+## Quote bank format (`assets/quotes.csv`, 125 quotes)
 
 | column      | what it is |
 |-------------|------------|
@@ -33,6 +34,9 @@ Hosted, it reads `assets/quotes.csv`; from disk it uses `js/quotes.js` (regenera
 | play, scene, speaker | where it comes from |
 | retort      | Shakespeare's one-line quip on completion: old language, modern weariness |
 | explanation | meaning, who says it to whom and why, and why it matters |
+| link        | the scene on shakespeare.mit.edu (public domain text) |
+
+Every quote's act, scene and speaker was checked against the MIT Complete Works. Passages for "Read the scene" come from the same text.
 
 Levels are ranks: Scullion, Groundling, Apprentice, Journeyman, Player, Merchant, Squire, Knight, Courtier, Master of the Revels.
 Master every quote in your top level (Bard's Challenge) to be promoted. Any unlocked level can be replayed from the start menu.
@@ -49,17 +53,20 @@ Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/
   Won ducats fly one by one into the purse.
 - **Hourglass**: flashes gold in the last 20 s, red in the last 5 s. When it runs out, the player can carry on untimed for 1 ducat
   from the purse (no prize for that phrase, but the play bonus still counts), or see the line.
-- **Tide**: every 5 s, 2.8 % (first wave) then 4.8 % of shore squares sink, plus one wrong square beside the head when it has two or
+- **Tide**: every 5 s, 2.4 % (first wave) then 4 % of shore squares sink, plus one wrong square beside the head when it has two or
   more free neighbours. It stops if the player carries on untimed.
 - **Reset** (menu) empties the purse and returns the player to level 1 (Scullion).
-- **Bard's Challenge**: retort, then unroll to choose between two plays, then the explanation.
-- **Quote Practice**: choose a play; retort, then unroll for the explanation.
+- **Bard's Challenge**: retort, then unroll to choose between two plays (+1 ducat), then the explanation and "Read the scene".
+- **Quote Practice**: any play, all levels, no glass and no ducats. Retort, then "Who spake these words?" (two choices, just for fun), then the explanation and "Read the scene".
+- **Wrong turns**: 5 s after first stepping off the true path, the snake slides back to the last good square. Double-tap the head to step back one square.
+- **Hints**: shelved for now (`HINTS_ENABLED` in `js/game.js`).
 - **Music**: a different tune on viol or recorder for each phrase: Greensleeves, Scarborough Fair, Drunken Sailor, London Bridge,
   and two originals in period style (The Bard's Pavane, The Sea-Dog's Jig).
 - **Sounds**: stone grinding as scrolls unroll, a seagull when zooming out, a pig's snort when zooming in, coins clinking.
 
 ## Controls
 
+The bar's music button opens the sound panel: music on/off, new tune, effects on/off, voice on/off, all sound off (also under Sound in the menu).
 Each phrase opens on the whole island for 1 s, then zooms in to the snake over 3 s (fast, then slowing); the clock starts when it arrives.
 Tap a neighbouring square to grow the snake (the view recentres smoothly, keeping your zoom); tap any square of the snake
 (or Backspace) to step back. Drag anywhere else to look around; pinch (or ctrl + scroll / trackpad pinch, or + and −) to zoom.

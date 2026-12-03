@@ -80,7 +80,7 @@
   const INSTRUMENTS = { viol: 'viol', recorder: 'recorder' };
 
   let ctx = null, master = null, musicBus = null, sfxBus = null, reverb = null;
-  let enabled = true, playing = false, timer = null;
+  let enabled = true, playing = false, timer = null, sfxOn = true, muted = false;
   let tuneKey = 'greensleeves', inst = 'viol';
   let events = [], loopLen = 0, idx = 0, loopStart = 0;
   const MUSIC_LEVEL = 0.16;
@@ -90,7 +90,7 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
-    master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.9; master.connect(ctx.destination);
     reverb = ctx.createConvolver();
     const len = ctx.sampleRate * 1.8, buf = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
@@ -102,7 +102,7 @@
     reverb.connect(wet).connect(master);
     musicBus = ctx.createGain(); musicBus.gain.value = MUSIC_LEVEL;
     musicBus.connect(master); musicBus.connect(reverb);
-    sfxBus = ctx.createGain(); sfxBus.gain.value = 0.35;
+    sfxBus = ctx.createGain(); sfxBus.gain.value = sfxOn ? 0.35 : 0;
     sfxBus.connect(master); sfxBus.connect(reverb);
     loadSamples();
     return ctx;
@@ -122,6 +122,7 @@
   }
   function playSample(n, gain = 1) {
     if (!samples[n]) return false;
+    if (!sfxOn) return true;
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = samples[n]; g.gain.value = gain;
     src.connect(g).connect(master); src.start();
@@ -257,6 +258,8 @@
     setTune(k) { if (TUNES[k]) { tuneKey = k; if (playing) { this.stopMusic(); this.startMusic(); } } },
     setInstrument(k) { if (INSTRUMENTS[k]) inst = k; },
     get musicOn() { return enabled; },
+    setSfx(on) { sfxOn = on; if (ctx) sfxBus.gain.setTargetAtTime(on ? 0.35 : 0, ctx.currentTime, 0.02); },
+    setMute(on) { muted = on; if (ctx) master.gain.setTargetAtTime(on ? 0 : 0.9, ctx.currentTime, 0.03); },
     /* a different tune on a random instrument (called for each new phrase) */
     randomise() {
       const keys = Object.keys(TUNES).filter(k => k !== tuneKey);

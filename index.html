@@ -39,10 +39,22 @@
     <div id="coins" class="coins" aria-label="Ducats on offer"><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i><i class="coin"></i></div>
     <div class="scores" title="Thy purse of ducats"><label>Ducats</label><span id="total">0</span></div>
     <button id="hintBtn" class="round" aria-label="Hint" title="Hint (−100 ducats)"><i class="fa-solid fa-lightbulb"></i></button>
+    <button id="soundBtn" class="round" aria-label="Sound" title="Sound"><i class="fa-solid fa-music"></i></button>
     <button id="followBtn" class="round" aria-label="Keep the view on the snake" title="Keep the view on the snake (on/off)"><i class="fa-solid fa-crosshairs"></i></button>
     <button id="fsBtn" class="round" aria-label="Full screen" title="Full screen"><i class="fa-solid fa-expand"></i></button>
   </div>
   <nav id="menu"></nav>
+  <div id="soundPop" role="dialog" aria-label="Sound">
+    <div class="pop-title">Sound</div>
+    <div class="sound-grid">
+      <button class="snd" data-snd="music"><i class="fa-solid fa-music"></i><span>Music</span></button>
+      <button class="snd" data-snd="tune"><i class="fa-solid fa-shuffle"></i><span>New tune</span></button>
+      <button class="snd" data-snd="sfx"><i class="fa-solid fa-bell"></i><span>Effects</span></button>
+      <button class="snd" data-snd="voice"><i class="fa-solid fa-comment-dots"></i><span>Voice</span></button>
+      <button class="snd" data-snd="mute"><i class="fa-solid fa-volume-xmark"></i><span>All off</span></button>
+    </div>
+    <p class="now-playing"></p>
+  </div>
 
   <div id="toast" role="status"></div>
 
@@ -68,6 +80,7 @@
 
   <!-- scripts (plain scripts so the game also runs when opened straight from disk) -->
   <script src="js/quotes.js"></script>
+  <script src="js/passages.js"></script>
   <script src="js/data.js"></script>
   <script src="js/puzzle.js"></script>
   <script src="js/audio.js"></script>

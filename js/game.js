@@ -12,10 +12,13 @@
   const FULL_MARKS_TIME = 15;      // all ten ducats if finished within this
   const MAX_COINS = 10;            // ducats on offer per phrase
   const TIDE_INTERVAL = 5;         // a sinking wave every 5 seconds
-  const FIRST_WAVE_SHARE = 0.028;  // share of shore squares taken by the first wave
-  const WAVE_SHARE = 0.048;        // ...and by each later wave
+  const FIRST_WAVE_SHARE = 0.024;  // share of shore squares taken by the first wave
+  const WAVE_SHARE = 0.04;         // ...and by each later wave
   const FLASH_TIME = 1.8;          // seconds a square flashes before it sinks
+  const HINTS_ENABLED = false;     // hints are shelved for now (code kept; set true to bring them back)
   const HINT_COST = 1;             // ducats per hint (the first hint of each phrase is free)
+  const WRONG_PATH_TIME = 5;       // seconds on a wrong path before the snake slides back
+  const DOUBLE_TAP_MS = 450;       // two taps on the head within this = step back
   const OVERTIME_COST = 1;         // ducats to carry on after the glass runs out
   const INTRO_HOLD = 1;            // seconds showing the whole island
   const INTRO_ZOOM = 3;            // seconds zooming in: fast at first, slowing at the end
@@ -41,6 +44,7 @@
   const LINES = {
     welcome: ['Come, let us begin!'],
     question: ['Which play, good friend?', 'Name the play, if thou canst!', 'Whence came these words?'],
+    who: ['Who spake these words?', 'Whose tongue gave breath to this?', 'And who, pray, said it?'],
     right: ['Aye, thou hast it!', 'Well judged, by my troth!', 'Bravely answered!', 'Thou art a scholar, sirrah!',
       'Even so! Thy wit is sharp.', 'Right, as sure as Thames is wet!'],
     wrong: ['Alack, not that one!', 'Nay, thou art wide of the mark!', 'Fie! A false scent.', 'O, thou art deceived!',
@@ -63,11 +67,13 @@
     async init() {
       this.board = new SS.Board($('#board'));
       this.bard = new SS.Bard($('.bard-slot'), 'assets/shakespeare.jpg');
-      this.settings = Object.assign({ mode: 'challenge', play: 'all', music: true, voice: true, level: 1, follow: true }, store.get('settings', {}));
+      this.settings = Object.assign({ mode: 'challenge', play: 'all', music: true, voice: true, sfx: true, mute: false, level: 1, follow: true }, store.get('settings', {}));
       this.progress = Object.assign({ max: 1, done: [] }, store.get('progress', {}));
       this.total = store.get('total', 0);
       if (store.get('scale', 1) < 2) { this.total = Math.round(this.total / 100); store.set('total', this.total); store.set('scale', 2); }  // old 1000-point scores
-      SS.setVoice(this.settings.voice);
+      SS.setVoice(this.settings.voice && !this.settings.mute);
+      SS.Audio.setSfx(this.settings.sfx);
+      SS.Audio.setMute(this.settings.mute);
       SS.Audio.setMusic(false);   // music begins on the first click (browser rule)
 
       this.phrases = (await SS.loadPhrases()).map(p => Object.assign(p, { level: Math.min(10, Math.max(1, parseInt(p.level, 10) || 1)) }));
@@ -142,6 +148,9 @@
       this.headAnim = null; this.spinning = true; this.lastAngle = 0;
       this.won = false; this.revealPath = false; this.startFlash = null;
       this.points = 0; this.overtime = false; this.coinsShown = MAX_COINS;
+      this.practice = this.settings.mode === 'practice';   // practice: no glass, no ducats
+      document.body.classList.toggle('practice', this.practice);
+      this.wrongT = 0; this.retracting = false; this.retractT = 0; this.lastHeadTap = 0;
       $('#pauseVeil').classList.remove('open');
       this.caption();
       this.renderPhrase();
@@ -197,8 +206,9 @@
         this.elapsed += dt;
         if (!this.overtime) {
           this.tide();
-          if (this.elapsed >= TIME_LIMIT) this.timeUp();
+          if (this.elapsed >= TIME_LIMIT && !this.practice) this.timeUp();
         }
+        this.checkWrongPath(dt);
         this.updateHUD();
       }
       const early = this.status === 'playing' || this.status === 'ready' || this.status === 'intro';
@@ -276,13 +286,44 @@
       if (this.status !== 'playing') return;
       const k = key(x, y);
       const idx = this.route.indexOf(k);
-      if (idx >= 0) { if (idx < this.route.length - 1) this.truncate(idx); return; }
+      if (idx >= 0) {
+        if (idx < this.route.length - 1) this.truncate(idx);
+        else if (idx > 0) {                         // the head: a double tap steps back one square
+          const now = performance.now();
+          if (now - this.lastHeadTap < DOUBLE_TAP_MS) { this.lastHeadTap = 0; this.undo(); }
+          else this.lastHeadTap = now;
+        }
+        return;
+      }
       this.extend(k);
+    },
+
+    /* index of the first square that leaves the true path (-1 if the route is all good) */
+    firstWrong() {
+      for (let i = 1; i < this.route.length; i++) if (this.route[i] !== this.pathKeys[i]) return i;
+      return -1;
+    },
+
+    /* five seconds after first stepping off the true path, the snake slides back to the last good square */
+    checkWrongPath(dt) {
+      const fw = this.firstWrong();
+      if (fw < 0) { this.wrongT = 0; this.retracting = false; return; }
+      if (!this.retracting) {
+        this.wrongT += dt;
+        if (this.wrongT >= WRONG_PATH_TIME) { this.retracting = true; this.retractT = 0; this.toast('Back to the last true square'); }
+        return;
+      }
+      this.retractT -= dt;
+      if (this.retractT > 0) return;
+      this.retractT = 0.14;                          // one square at a time, smoothly
+      this.truncate(this.route.length - 2);
+      SS.Audio.step();
+      if (this.firstWrong() < 0) { this.retracting = false; this.wrongT = 0; }
     },
 
     extend(k) {
       const c = this.land.get(k);
-      if (!c || this.routeIndex.has(k)) return;
+      if (!c || this.routeIndex.has(k) || this.retracting) return;
       const h = this.cellXY(this.route[this.route.length - 1]);
       if (Math.abs(c.x - h.x) + Math.abs(c.y - h.y) !== 1) return;
       if (this.blockedWord >= 0) { SS.Audio.bad(); this.shakePanel(); return; }
@@ -351,6 +392,13 @@
     /* ---------- end of game ---------- */
     win() {
       this.status = 'won'; this.won = true;
+      if (this.practice) {
+        this.points = 0; this.promoted = 0;
+        this.land.forEach(c => (c.doomAt = null));
+        SS.Audio.fanfare(); this.panelState('won'); this.updateHUD(true);
+        setTimeout(() => { if (this.status === 'won') this.showResult(true); }, 1300);
+        return;
+      }
       this.points = this.coinsNow();
       this.counting = true;                       // the purse display counts up as coins arrive
       this.total += this.points;
@@ -555,7 +603,7 @@
         $('#total').textContent = this.total.toLocaleString();
       }
       $('#coins').title = `${coins} ducat${coins === 1 ? '' : 's'} on offer`;
-      $('#hintBtn').hidden = ended;
+      $('#hintBtn').hidden = ended || !HINTS_ENABLED;
       $('#hintBtn').disabled = this.status !== 'playing';
       $('#followBtn').classList.toggle('on', !!this.settings.follow);
     },
@@ -664,7 +712,7 @@
     },
 
     useHint() {
-      if (this.status !== 'playing') return;
+      if (!HINTS_ENABLED || this.status !== 'playing') return;
       let p = 0;
       while (p < this.route.length && this.route[p] === this.pathKeys[p]) p++;
       const target = p === this.route.length ? this.pathKeys[p] : this.pathKeys[p - 1];
@@ -702,23 +750,25 @@
         <div class="menu-sep">Play mode</div>
         <button class="menu-item radio" data-mode="challenge"><i class="fa-regular fa-circle"></i>Bard's Challenge<small>Climb ten ranks; name the play after each quote</small></button>
         <button class="menu-item sub" data-act="level"><i class="fa-solid fa-crown"></i><span class="levelname"></span><b>Change</b></button>
-        <button class="menu-item radio" data-mode="practice"><i class="fa-regular fa-circle"></i>Quote Practice<small>Pick a play; no question afterwards</small></button>
+        <button class="menu-item radio" data-mode="practice"><i class="fa-regular fa-circle"></i>Quote Practice<small>Any play, no clock, no ducats; just for learning</small></button>
         <button class="menu-item sub" data-act="choose"><i class="fa-solid fa-book"></i><span class="playname"></span><b>Change</b></button>
-        <div class="menu-sep">Sound</div>
-        <button class="menu-item toggle" data-act="music"><i class="fa-solid fa-music"></i>Music<b></b></button>
-        <button class="menu-item sub" data-act="retune"><i class="fa-solid fa-shuffle"></i><span class="nowplaying"></span></button>
-        <button class="menu-item toggle" data-act="voice"><i class="fa-solid fa-comment-dots"></i>Shakespeare's voice<b></b></button>
+        <div class="menu-sep"></div>
+        <button class="menu-item" data-act="sound"><i class="fa-solid fa-music"></i>Sound<b class="soundstate"></b></button>
         <div class="menu-sep"></div>
         <button class="menu-item" data-act="home"><i class="fa-solid fa-house"></i>Start menu</button>
         <button class="menu-item" data-act="reset"><i class="fa-solid fa-rotate-left"></i>Reset ducats and rank</button>`;
-      $('#menuBtn').addEventListener('click', e => { e.stopPropagation(); m.classList.toggle('open'); $('#menuBtn').classList.toggle('open'); this.refreshMenu(); });
-      document.addEventListener('pointerdown', e => { if (!m.contains(e.target) && !$('#menuBtn').contains(e.target)) this.closeMenu(); });
+      $('#menuBtn').addEventListener('click', e => { e.stopPropagation(); this.closeSound(); m.classList.toggle('open'); $('#menuBtn').classList.toggle('open'); this.refreshMenu(); });
+      document.addEventListener('pointerdown', e => {
+        if (!m.contains(e.target) && !$('#menuBtn').contains(e.target)) this.closeMenu();
+        if (!$('#soundPop').contains(e.target) && !$('#soundBtn').contains(e.target)) this.closeSound();
+      });
+      this.bindSound();
       m.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
         SS.Audio.unlock();
         if (b.dataset.mode) { this.settings.mode = b.dataset.mode; this.saveSettings(); this.refreshMenu(); this.toast('Takes effect from the next phrase'); return; }
         const a = b.dataset.act;
-        if (a === 'retune') { this.nowPlaying = SS.Audio.randomise(); if (!this.settings.music) { this.settings.music = true; SS.Audio.setMusic(true); } this.saveSettings(); this.refreshMenu(); return; }
+        if (a === 'sound') { this.closeMenu(); this.openSound(); return; }
         if (a === 'level') { this.closeMenu(); this.goHome(); return; }
         if (a === 'new') { this.closeMenu(); this.nextPhrase(); }
         else if (a === 'pause') this.togglePause();
@@ -726,8 +776,6 @@
         else if (a === 'fullscreen') { this.closeMenu(); this.toggleFullscreen(); }
         else if (a === 'choose') { this.closeMenu(); this.goHome(true); }
         else if (a === 'home') { this.closeMenu(); this.goHome(); }
-        else if (a === 'music') { this.settings.music = !this.settings.music; SS.Audio.setMusic(this.settings.music); this.saveSettings(); this.refreshMenu(); }
-        else if (a === 'voice') { this.settings.voice = !this.settings.voice; SS.setVoice(this.settings.voice); if (!this.settings.voice) this.bard.stop(); this.saveSettings(); this.refreshMenu(); }
         else if (a === 'reset') {
           const label = b.lastChild;
           if (!b.classList.contains('confirm')) {
@@ -758,16 +806,48 @@
       m.querySelector('[data-act="level"]').hidden = this.settings.mode !== 'challenge';
       m.querySelector('.playname').textContent = this.settings.play === 'all' ? 'All plays' : this.settings.play;
       m.querySelector('.levelname').textContent = `Level ${this.settings.level} · ${RANKS[this.settings.level - 1]}`;
-      m.querySelector('.nowplaying').textContent = this.nowPlaying ? `${this.nowPlaying} · shuffle` : 'Shuffle the tune';
-      m.querySelector('[data-act="music"] b').textContent = this.settings.music ? 'On' : 'Off';
-      m.querySelector('[data-act="voice"] b').textContent = this.settings.voice ? 'On' : 'Off';
+      m.querySelector('.soundstate').textContent = this.settings.mute ? 'All off' : (this.settings.music ? 'Music on' : 'Music off');
+      this.refreshSound();
       const pb = m.querySelector('[data-act="pause"]');
       pb.querySelector('span').textContent = this.status === 'paused' ? 'Resume' : 'Pause';
       pb.querySelector('i').className = this.status === 'paused' ? 'fa-solid fa-play' : 'fa-solid fa-pause';
       pb.disabled = !(this.status === 'playing' || this.status === 'paused');
       m.querySelector('[data-act="hint"]').disabled = this.status !== 'playing';
+      m.querySelector('[data-act="hint"]').hidden = !HINTS_ENABLED;
       m.querySelector('[data-act="fullscreen"]').hidden = !this.fsOK;
     },
+    /* ======================= sound panel (bar button, or Sound in the menu) ======================= */
+    bindSound() {
+      $('#soundBtn').addEventListener('click', e => { e.stopPropagation(); SS.Audio.unlock(); $('#soundPop').classList.contains('open') ? this.closeSound() : this.openSound(); });
+      $('#soundPop').addEventListener('click', e => {
+        const b = e.target.closest('[data-snd]'); if (!b) return;
+        SS.Audio.unlock();
+        const S = this.settings, k = b.dataset.snd;
+        if (k === 'mute') { S.mute = !S.mute; SS.Audio.setMute(S.mute); if (S.mute) this.bard.stop(); }
+        else {
+          if (S.mute) { S.mute = false; SS.Audio.setMute(false); }       // any other button turns sound back on
+          if (k === 'music') { S.music = !S.music; SS.Audio.setMusic(S.music); }
+          if (k === 'tune') { this.nowPlaying = SS.Audio.randomise(); if (!S.music) { S.music = true; SS.Audio.setMusic(true); } }
+          if (k === 'sfx') { S.sfx = !S.sfx; SS.Audio.setSfx(S.sfx); if (S.sfx) SS.Audio.coin(); }
+          if (k === 'voice') { S.voice = !S.voice; if (!S.voice) this.bard.stop(); }
+        }
+        SS.setVoice(S.voice && !S.mute);
+        this.saveSettings(); this.refreshMenu();
+      });
+    },
+    openSound() { this.closeMenu(); this.refreshSound(); $('#soundPop').classList.add('open'); $('#soundBtn').classList.add('open'); },
+    closeSound() { $('#soundPop').classList.remove('open'); $('#soundBtn').classList.remove('open'); },
+    refreshSound() {
+      const S = this.settings, pop = $('#soundPop');
+      const set = (k, on) => pop.querySelector(`[data-snd="${k}"]`).classList.toggle('off', !on);
+      set('music', S.music && !S.mute); set('sfx', S.sfx && !S.mute); set('voice', S.voice && !S.mute);
+      pop.querySelector('[data-snd="mute"]').classList.toggle('on', S.mute);
+      pop.querySelector('[data-snd="mute"] span').textContent = S.mute ? 'Sound on' : 'All off';
+      pop.querySelector('[data-snd="mute"] i').className = S.mute ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+      pop.querySelector('.now-playing').textContent = S.mute ? 'All sound is off' : S.music ? (this.nowPlaying ? 'Now playing: ' + this.nowPlaying : 'Music on') : 'Music off';
+      $('#soundBtn i').className = S.mute ? 'fa-solid fa-volume-xmark' : S.music ? 'fa-solid fa-music' : 'fa-solid fa-volume-low';
+    },
+
     closeMenu() { $('#menu').classList.remove('open'); $('#menuBtn').classList.remove('open'); },
     saveSettings() { store.set('settings', this.settings); },
 
@@ -818,6 +898,9 @@
         let i = 0;
         while (inner.scrollHeight > max && i < parts.length - 1) parts[i++].classList.add('rolled');
         $('.sheet').style.height = Math.min(inner.scrollHeight, max) + 'px';
+        // anything still too tall can be swiped up and down (no scrollbar); show the newest part from its top
+        const last = parts[parts.length - 1];
+        if (last && inner.scrollHeight > max) $('.sheet').scrollTo({ top: last.offsetTop - 8, behavior: 'smooth' });
       });
     },
 
@@ -854,8 +937,8 @@
       this.scrollAdd(`
         <div class="title-tiles">${tiles}</div>
         <ul class="rules">
-          <li>Start at the <b>emerald square</b> and trace a line of Shakespeare, tile to neighbouring tile. Tap thy snake to step back.</li>
-          <li>A false word turneth <span class="crimson">crimson</span>. The sea swalloweth the shore; three minutes on the glass. Be swift for more <b>ducats</b>.</li>
+          <li>Start at the <b>emerald square</b> and trace a line of Shakespeare, tile to neighbouring tile. Tap thy snake's head twice to step back.</li>
+          <li>A false word turneth <span class="crimson">crimson</span>; stray from the line and thy snake slideth back. The sea swalloweth the shore, so be swift for more <b>ducats</b>.</li>
         </ul>
         <p class="rank">Thy rank: <b class="rank-name">${esc(RANKS[lv - 1])}</b> · level ${lv} · ${n} of ${all.length} mastered</p>
         <div class="levels">${levels}</div>
@@ -864,8 +947,11 @@
           <button class="btn ${resumable ? '' : 'primary'}" data-go="challenge"><i class="fa-solid fa-feather-pointed"></i> Bard's Challenge</button>
           <button class="btn" data-go="practice"><i class="fa-solid fa-book-open"></i> Quote Practice</button>
         </div>
-        ${resumable ? '<p class="small-note">Choosing a mode starts a new phrase.</p>' : ''}`);
+        ${resumable ? '<p class="small-note">Choosing a mode starts a new phrase.</p>' : ''}
+        ${this.fsOK ? '<div class="actions"><button class="btn small" data-fs><i class="fa-solid fa-expand"></i> Full screen</button></div>' : ''}`);
       const inner = $('.sheet-inner');
+      const fsb = inner.querySelector('[data-fs]');
+      if (fsb) fsb.addEventListener('click', () => this.toggleFullscreen());
       const rb = inner.querySelector('[data-resume]');
       if (rb) rb.addEventListener('click', () => this.resume(), { once: true });
       inner.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => {
@@ -887,7 +973,7 @@
       const btn = (name, count, cls = '') => `<button class="btn ${cls}" data-play="${esc(name)}">${esc(name === 'all' ? 'All plays' : name)}<small>${count} quote${count > 1 ? 's' : ''}</small></button>`;
       const plays = [...this.plays].sort((a, b) => b.count - a.count);
       this.scrollAdd(`
-        <p class="lead"><b>Quote Practice</b>: which play wilt thou study?</p>
+        <p class="lead"><b>Quote Practice</b>: no glass, no ducats. Which play wilt thou study?</p>
         <div class="plays">${btn('all', this.phrases.length, 'all primary')}${plays.map(p => btn(p.name, p.count)).join('')}</div>`);
       $('.sheet-inner').querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => this.begin('practice', b.dataset.play), { once: true }));
     },
@@ -897,6 +983,7 @@
       if (mode === 'practice') this.settings.play = play || 'all';
       this.saveSettings(); this.refreshMenu();
       if (this.settings.music) SS.Audio.setMusic(true);
+      this.refreshSound();
       $('.sheet-inner').querySelectorAll('button').forEach(b => (b.disabled = true));
       const w = line('welcome', 0);
       this.scrollAdd(`<p class="retort">${esc(w.text)}</p>`);
@@ -917,13 +1004,38 @@
         <p class="where">${esc(p.play)}${where ? ' · ' + where : ''}</p>
         <p class="context">${esc(p.explanation || '')}</p>
         <div class="actions">
+          ${this.passageFor(p) ? '<button class="btn" data-read><i class="fa-solid fa-book-open"></i> Read the scene</button>' : ''}
           <button class="btn" data-home><i class="fa-solid fa-house"></i> Home</button>
           <button class="btn primary" data-next><i class="fa-solid fa-scroll"></i> Next Phrase</button>
         </div>`;
       const wireNext = part => {
         part.querySelector('[data-next]').addEventListener('click', () => this.nextPhrase(), { once: true });
         part.querySelector('[data-home]').addEventListener('click', () => this.goHome(), { once: true });
+        const rd = part.querySelector('[data-read]');
+        if (rd) rd.addEventListener('click', () => {
+          rd.disabled = true;
+          const pp = this.scrollAdd(this.passageHTML(p));
+          pp.querySelector('[data-next]').addEventListener('click', () => this.nextPhrase(), { once: true });
+          SS.Audio.unroll();
+        }, { once: true });
       };
+      /* a two-way question; on answering, the explanation unrolls */
+      const ask = (q, options, answer, onRight) => this.scrollAdd(`
+        <p class="ask">${esc(q.text)}</p>
+        <div class="choices">${options.map(o => `<button class="btn" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div>`,
+      { auto: false, onReveal: part => {
+        this.bard.say(q.key);
+        part.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => {
+          const right = b.dataset.opt === answer;
+          part.querySelectorAll('[data-opt]').forEach(x => { x.disabled = true; if (x.dataset.opt === answer) x.classList.add('right'); });
+          if (!right) b.classList.add('wrong');
+          if (right && onRight) onRight(b);
+          const v = line(right ? 'right' : 'wrong');
+          const bonus = right && onRight ? ` +${QUIZ_BONUS} ducat` : '';
+          wireNext(this.scrollAdd(explainHTML(`<p class="verdict ${right ? 'ok' : 'no'}">${esc(v.text)}${bonus}</p>`)));
+          this.bard.say(v.key);
+        }, { once: true }));
+      } });
 
       if (!won) {
         const t = line('reveal');
@@ -937,41 +1049,51 @@
       }
 
       const promo = this.promoted ? `<p class="promo"><i class="fa-solid fa-crown"></i> Promoted to <b>${esc(RANKS[this.promoted - 1])}</b>!</p>` : '';
+      const score = this.practice
+        ? `<p class="practice-time">Traced in ${Math.round(this.elapsed)} seconds</p>`
+        : `<div class="score-line"><span class="plus">+${this.points}</span> ducat${this.points === 1 ? '' : 's'}
+            <small>${this.overtime ? 'untimed' : this.elapsed.toFixed(1) + ' s'}${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''} · purse ${this.total.toLocaleString()}</small></div>`;
       this.scrollAdd(`
         ${promo}
         <p class="praise">${esc(this.praise())}</p>
-        <div class="score-line"><span class="plus">+${this.points}</span> ducat${this.points === 1 ? '' : 's'}
-          <small>${this.overtime ? 'untimed' : this.elapsed.toFixed(1) + ' s'}${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''} · purse ${this.total.toLocaleString()}</small></div>
+        ${score}
         <p class="quote">“${esc(p.phrase)}”</p>
         <p class="retort">${esc(p.retort || '')}</p>`);
       const retortDone = this.bard.say('retort-' + p.Id);
       if (this.promoted) retortDone.then(() => this.bard.say(line('promoted', 0).key));
 
-      if (this.settings.mode === 'practice') {
-        this.scrollAdd(explainHTML(), { auto: false, onReveal: wireNext });
+      if (this.practice) {
+        // just for fun: who said it?
+        const same = [...new Set(this.phrases.filter(x => x.play === p.play && x.speaker !== p.speaker).map(x => x.speaker))];
+        const pool = same.length ? same : [...new Set(this.phrases.map(x => x.speaker).filter(x => x !== p.speaker))];
+        ask(line('who'), SS.shuffle([p.speaker, pool[pickI(pool)]]), p.speaker, null);
         return;
       }
-
-      // Bard's Challenge: which of two plays?
+      // Bard's Challenge: which of two plays? (+1 ducat)
       const others = [...new Set([...PLAY_POOL, ...this.plays.map(x => x.name)])].filter(n => n !== p.play);
-      const options = SS.shuffle([p.play, others[pickI(others)]]);
-      const q = line('question');
-      this.scrollAdd(`
-        <p class="ask">${esc(q.text)}</p>
-        <div class="choices">${options.map(o => `<button class="btn" data-play="${esc(o)}">${esc(o)}</button>`).join('')}</div>`,
-      { auto: false, onReveal: part => {
-        this.bard.say(q.key);
-        part.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => {
-          const right = b.dataset.play === p.play;
-          part.querySelectorAll('[data-play]').forEach(x => { x.disabled = true; if (x.dataset.play === p.play) x.classList.add('right'); });
-          if (!right) b.classList.add('wrong');
-          if (right) this.bonusCoin(b);
-          const v = line(right ? 'right' : 'wrong');
-          const verdict = `<p class="verdict ${right ? 'ok' : 'no'}">${esc(v.text)}${right ? ` +${QUIZ_BONUS} ducat` : ''}</p>`;
-          wireNext(this.scrollAdd(explainHTML(verdict)));
-          this.bard.say(v.key);
-        }, { once: true }));
-      } });
+      ask(line('question'), SS.shuffle([p.play, others[pickI(others)]]), p.play, b => this.bonusCoin(b));
+    },
+
+    /* the lines around the quote, from the play itself */
+    passageFor(p) { return (window.SS_PASSAGES || {})[String(p.Id)]; },
+    passageHTML(p) {
+      const blocks = this.passageFor(p) || [];
+      const name = s => s.toLowerCase().replace(/(^|[\s(-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+      const body = blocks.map(b => {
+        const lines = b.lines.map((l, i) => {
+          const hi = b.hi && i >= b.hi[0] && i <= b.hi[1];
+          return `<span class="pl${hi ? ' hi' : ''}">${esc(l)}</span>`;
+        }).join('');
+        return `<div class="speech"><span class="spk">${esc(name(b.speaker || ''))}</span>${b.cutTop ? '<span class="pl cut">…</span>' : ''}${lines}${b.cutBottom ? '<span class="pl cut">…</span>' : ''}</div>`;
+      }).join('');
+      return `
+        <p class="where">${esc(p.play)} · ${esc(p.scene || '')}</p>
+        <div class="passage">${body}</div>
+        <div class="actions">
+          ${p.link ? `<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">The whole scene <i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
+          <button class="btn primary" data-next><i class="fa-solid fa-scroll"></i> Next Phrase</button>
+        </div>
+        <p class="small-note">Text: The Complete Works, MIT (public domain). Spellings may differ slightly from your edition.</p>`;
     },
 
     praise() {
