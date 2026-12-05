@@ -1,4 +1,4 @@
-# Snakespeare (v9)
+# Snakespeare (v10)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -60,11 +60,16 @@ Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/
 - **Bard's Challenge**: retort, then unroll to choose between two plays (+1 ducat), then the explanation and "Read the scene".
   If the quote or retort names someone or somewhere from its play (`GIVEAWAYS` in `js/game.js`), the question is "who said it?" instead.
 - **Quote Practice**: any play, all levels, no glass and no ducats. Retort, then "Who spake these words?" (two choices, just for fun), then the explanation and "Read the scene".
-- **Wrong turns**: 4 s after first stepping off the true path, the snake slides back, one square at a time, to the last good square. Double-tap the head to step back one square.
-- **Letter reveals**: for each word of 5+ letters (after the first word), one letter of the word before it is a trigger;
-  landing on it on the true route makes a letter of the long word (never its first two) flash and then glow bright emerald, with a gold ring. A phrase
+- **Wrong turns**: 3 s after first stepping off the true path, the snake slides back, one square at a time, to the last good square. Double-tap the head to step back one square.
+- **Letter reveals**: for each word of 5+ letters, the last letter of the word before it is the trigger;
+  landing on it on the true route makes a letter of the long word (never its first two) flash and then glow as a bright jewel, with a gold ring.
+  If the first word has 5+ letters, its second letter (the first square chosen) reveals one of its last two letters. A phrase
   with no 5-letter word gets one reveal on a 4-letter word, or failing that a 3-letter word.
-- **Islands**: each square has its own earthy green. About one island in three has a decoy mass of land on one side,
+- **Levels and missed quotes**: a quote that runs out of time, is skipped with New phrase, or is left unfinished stays unmastered.
+  Bard's Challenge offers the quotes you haven't tried yet first, then brings the missed ones round again; promotion needs every
+  quote in your top level mastered. Quote Practice never counts towards rank.
+- **Islands**: each square has its own earthy green; the start square is a faceted emerald. The sea varies very slightly
+  square to square and darkens a little further from the island. About one island in three has a decoy mass of land on one side,
   grown the same way as the island, which the route never uses. Tight turns are possible but uncommon.
 - **Read the scene**: passages always begin and end on whole sentences.
 - **Hints**: shelved for now (`HINTS_ENABLED` in `js/game.js`).
@@ -74,9 +79,10 @@ Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/
 
 ## Controls
 
-The bar: home, hourglass, ducat stack, purse, sound panel (music on/off, new tune, effects, voice, all sound off), auto-centring on/off, full screen.
-Each phrase opens on the whole island for 1 s, then zooms in to the snake over 3 s (fast, then slowing); the clock starts when it arrives.
-Tap a neighbouring square to grow the snake (the view recentres smoothly, keeping your zoom); tap any square of the snake
+The bar: home, hourglass, ducat stack, purse, sound panel (music on/off, new tune, effects, voice, all sound off), auto-centring on/off (off by default), full screen.
+Each phrase opens on the whole island for 1 s, then zooms in to the snake over 3 s (fast, then slowing; always closer than the island view,
+otherwise at your last zoom); the clock starts when it arrives.
+Tap a neighbouring square to grow the snake (with auto-centring on, the view recentres smoothly, keeping your zoom); tap any square of the snake
 (or Backspace) to step back. Drag anywhere else to look around; pinch (or ctrl + scroll / trackpad pinch, or + and −) to zoom.
 The crosshairs button on the bar turns auto-centring on or off. Arrow keys / WASD also move. On a scroll, ↓ unrolls the next part.
 

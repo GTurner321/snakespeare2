@@ -17,7 +17,7 @@
   const FLASH_TIME = 1.8;          // seconds a square flashes before it sinks
   const HINTS_ENABLED = false;     // hints are shelved for now (code kept; set true to bring them back)
   const HINT_COST = 1;             // ducats per hint (the first hint of each phrase is free)
-  const WRONG_PATH_TIME = 4;       // seconds on a wrong path before the snake slides back
+  const WRONG_PATH_TIME = 3;       // seconds on a wrong path before the snake slides back
   const DOUBLE_TAP_MS = 450;       // two taps on the head within this = step back
   const OVERTIME_COST = 1;         // ducats to carry on after the glass runs out
   const INTRO_HOLD = 1;            // seconds showing the whole island
@@ -96,8 +96,9 @@
     async init() {
       this.board = new SS.Board($('#board'));
       this.bard = new SS.Bard($('.bard-slot'), 'assets/shakespeare.jpg');
-      this.settings = Object.assign({ mode: 'challenge', play: 'all', music: true, voice: true, sfx: true, mute: false, level: 1, follow: true }, store.get('settings', {}));
+      this.settings = Object.assign({ mode: 'challenge', play: 'all', music: true, voice: true, sfx: true, mute: false, level: 1, follow: false }, store.get('settings', {}));
       this.progress = Object.assign({ max: 1, done: [] }, store.get('progress', {}));
+      if (!store.get('followV2', false)) { this.settings.follow = false; store.set('followV2', true); store.set('settings', this.settings); }
       this.total = store.get('total', 0);
       if (store.get('scale', 1) < 2) { this.total = Math.round(this.total / 100); store.set('total', this.total); store.set('scale', 2); }  // old 1000-point scores
       SS.setVoice(this.settings.voice && !this.settings.mute);
@@ -139,8 +140,10 @@
         return this.bag.next();
       }
       const all = this.levelQuotes(this.settings.level);
+      this.tried = this.tried || new Set();
       const fresh = all.filter(p => !this.isDone(p));
-      let pool = fresh.length ? fresh : all;
+      const untried = fresh.filter(p => !this.tried.has(String(p.Id)));
+      let pool = untried.length ? untried : fresh.length ? fresh : all;   // missed or skipped quotes come round again
       if (pool.length > 1 && this.phrase) pool = pool.filter(p => p !== this.phrase);
       return pool[pickI(pool)];
     },
@@ -161,10 +164,12 @@
     /* ---------- new puzzle ---------- */
     newPuzzle() {
       this.phrase = this.pickPhrase();
+      (this.tried = this.tried || new Set()).add(String(this.phrase.Id));
       this.info = SS.analysePhrase(this.phrase.phrase);
       const pz = SS.buildPuzzle(this.info);
       this.land = pz.land;
       this.everLand = new Set(pz.land.keys());
+      this.seaDist = SS.Board.seaDistances(this.everLand);
       this.pathKeys = pz.pathKeys;
       this.startKey = pz.startKey;
       this.route = [this.startKey];
@@ -218,7 +223,9 @@
       if ($('#modal').classList.contains('open')) return;   // hold while a scroll is showing
       this.introT += dt;
       const from = this.introView, s = this.cellXY(this.startKey);
-      const toZoom = this.settings.zoom || 1, tx = s.x + 0.5, ty = s.y + 0.5;
+      const tx = s.x + 0.5, ty = s.y + 0.5;
+      // land at the player's chosen zoom, but always clearly closer in than the whole-island view
+      const toZoom = Math.min(SS.Board.MAX_ZOOM, Math.max(this.settings.zoom || 1, from.zoom * 1.6, 0.85));
       const t = Math.max(0, Math.min(1, (this.introT - INTRO_HOLD) / INTRO_ZOOM));
       const e = 1 - Math.pow(1 - t, 3.5);   // fast at first, settling gently at the end
       this.board.setZoom(from.zoom * Math.pow(toZoom / from.zoom, e));
@@ -333,17 +340,23 @@
     planAids() {
       const W = this.info.words, aids = [];
       const len = w => w.end - w.start + 1;
+      const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; };
+      // the trigger is the last letter of the word before; the reveal is a letter of the long word (not its first two)
       const make = wi => {
-        const prev = W[wi - 1], w = W[wi];
-        const trig = []; for (let i = prev.start; i <= prev.end; i++) if (i > 0) trig.push(i);
-        if (!trig.length) trig.push(prev.start);
-        const rev = []; for (let i = w.start + 2; i <= w.end; i++) rev.push(i);
-        return { trigger: trig[pickI(trig)], reveal: rev[pickI(rev)], fired: false };
+        const prev = W[wi - 1], w = W[wi], rev = range(w.start + 2, w.end);
+        return { trigger: prev.end, reveal: rev[pickI(rev)], fired: false };
       };
+      // a long first word has no word before it: its second letter (the first square chosen) reveals one of its last two
+      const makeFirst = () => {
+        const w = W[0], rev = range(Math.max(w.start + 2, w.end - 1), w.end);
+        return { trigger: w.start + 1, reveal: rev[pickI(rev)], fired: false };
+      };
+      if (W.length && len(W[0]) >= 5) aids.push(makeFirst());
       for (let wi = 1; wi < W.length; wi++) if (len(W[wi]) >= 5) aids.push(make(wi));
       if (!aids.length) for (const min of [4, 3]) {
         const cands = []; for (let wi = 1; wi < W.length; wi++) if (len(W[wi]) >= min) cands.push(wi);
         if (cands.length) { aids.push(make(cands[pickI(cands)])); break; }
+        if (W.length && len(W[0]) >= min) { aids.push(makeFirst()); break; }
       }
       return aids;
     },
@@ -368,7 +381,7 @@
       return -1;
     },
 
-    /* four seconds after first stepping off the true path, the snake slides back to the last good square */
+    /* three seconds after first stepping off the true path, the snake slides back to the last good square */
     checkWrongPath(dt) {
       const fw = this.firstWrong();
       if (fw < 0) { this.wrongT = 0; this.retracting = false; return; }
@@ -909,7 +922,9 @@
     showHome({ resumable = false, chooser = false } = {}) {
       this.scrollOpen();
       if (chooser) return this.showPlayChooser();
-      const tiles = 'SNAKESPEARE'.split('').map((ch, i) => `<span class="tile" style="--i:${i}">${i === 0 ? '<i class="fa-solid fa-staff-snake" aria-label="S"></i>' : ch}</span>`).join('');
+      const tiles = 'SNAKESPEARE'.split('').map((ch, i) => i === 0
+        ? `<span class="tile jewel" style="--i:0"><i class="fa-solid fa-staff-snake" aria-label="S"></i></span>`
+        : `<span class="tile" style="--i:${i};background:${SS.Board.landShade(i * 3 + 7, 41)}">${ch}</span>`).join('');
       const lv = this.settings.level, all = this.levelQuotes(lv), n = all.filter(p => this.isDone(p)).length;
       const levels = RANKS.map((r, i) => {
         const L = i + 1, locked = L > this.progress.max;

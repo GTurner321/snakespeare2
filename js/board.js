@@ -9,7 +9,7 @@
   const key = (x, y) => x + ',' + y;
 
   const C = {
-    sea: [86, 165, 214], seaHi: [120, 196, 236], seaLine: 'rgba(40, 110, 160, 0.35)',
+    sea: [90, 170, 218], seaHi: [120, 196, 236], seaDeep: [66, 142, 196], seaLine: 'rgba(40, 110, 160, 0.35)',
     sand: '#F3E39A', sandEdge: '#d9c470',
     land: '#61E7A7', landLine: 'rgba(40, 150, 100, 0.35)', start: '#19C773',
     picked: '#bff3d8', wrong: '#f4b6bd', flash: '#eafff4',
@@ -27,6 +27,32 @@
     return (h >>> 0) / 4294967296;
   }
   const lerp = (a, b, t) => a + (b - a) * t;
+  const SEA_FAR = 9;   // squares from the island at which the sea reaches its deepest shade
+  /* cut-gem emerald: deep body, bright face, a glint in the corner */
+  const JEWELS = {
+    emerald: ['#4ff5ae', '#14b86a', '#067a45', '#03542f'],
+    bright: ['#b5ffd9', '#46f0a0', '#17bf72', '#0b8a50']
+  };
+  function jewelFill(ctx, x, y, w, h, kind) {
+    const j = JEWELS[kind], gr = ctx.createLinearGradient(x, y, x + w, y + h);
+    gr.addColorStop(0, j[0]); gr.addColorStop(0.38, j[1]); gr.addColorStop(0.75, j[2]); gr.addColorStop(1, j[3]);
+    return gr;
+  }
+  function drawFacets(ctx, x, y, w, h, S) {
+    const i = S * 0.16;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1;          // the table of the cut stone
+    ctx.strokeRect(x + i, y + i, w - 2 * i, h - 2 * i);
+    ctx.beginPath();
+    ctx.moveTo(x + 2, y + 2); ctx.lineTo(x + i, y + i); ctx.moveTo(x + w - 2, y + 2); ctx.lineTo(x + w - i, y + i);
+    ctx.moveTo(x + 2, y + h - 2); ctx.lineTo(x + i, y + h - i); ctx.moveTo(x + w - 2, y + h - 2); ctx.lineTo(x + w - i, y + h - i);
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.stroke();
+    const gl = ctx.createRadialGradient(x + w * 0.28, y + h * 0.24, 0, x + w * 0.28, y + h * 0.24, w * 0.32);
+    gl.addColorStop(0, 'rgba(255,255,255,0.75)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gl; ctx.fillRect(x, y, w, h);                              // glint
+    ctx.restore();
+  }
+
   /* each island square gets its own earthy green, fixed by its position */
   const shades = new Map();
   function landShade(x, y) {
@@ -122,8 +148,12 @@
       for (let y = y0; y <= y1; y++) {
         for (let x = x0; x <= x1; x++) {
           if (land.has(key(x, y))) continue;
+          // a touch deeper further from the island (up to a limit), a little random variation, gentle waves
+          const d = g.seaDist ? (g.seaDist.get(key(x, y)) ?? SEA_FAR) : 0, deep = Math.min(d, SEA_FAR) / SEA_FAR;
+          const jit = (hash(x, y, 31) - 0.5) * 8;
+          const br = lerp(C.sea[0], C.seaDeep[0], deep) + jit, bg = lerp(C.sea[1], C.seaDeep[1], deep) + jit, bb = lerp(C.sea[2], C.seaDeep[2], deep) + jit * 0.6;
           const w = (Math.sin(now * 0.9 + x * 0.55 + y * 0.37) + Math.sin(now * 0.6 - x * 0.31 + y * 0.6)) * 0.25 + 0.5;
-          const r = lerp(C.sea[0], C.seaHi[0], w * 0.45), gg = lerp(C.sea[1], C.seaHi[1], w * 0.45), b = lerp(C.sea[2], C.seaHi[2], w * 0.45);
+          const r = lerp(br, C.seaHi[0], w * 0.4), gg = lerp(bg, C.seaHi[1], w * 0.4), b = lerp(bb, C.seaHi[2], w * 0.4);
           ctx.fillStyle = `rgb(${r | 0},${gg | 0},${b | 0})`;
           ctx.fillRect(x * S, y * S, S + 0.5, S + 0.5);
         }
@@ -164,25 +194,26 @@
       const bd = Math.max(3, S * 0.09);
       for (const c of visible) {
         const n = !land.has(key(c.x, c.y - 1)), e = !land.has(key(c.x + 1, c.y)), s = !land.has(key(c.x, c.y + 1)), w = !land.has(key(c.x - 1, c.y));
-        let fill = landShade(c.x, c.y);
+        let fill = landShade(c.x, c.y), jewel = null;
         const ri = routeIdx.get(c.key);
-        if (c.pathIdx === 0) fill = C.start;
-        if (c.revealed && ri === undefined) {        // a revealed letter: bright emerald, flashing at first
-          const t = now - (c.revealedAt || 0);
-          fill = t < 1.8 && Math.floor(t * 6) % 2 === 0 ? '#eafff3' : '#3df29a';
-        }
+        if (c.pathIdx === 0) jewel = 'emerald';                       // the start square, always
         else if (ri !== undefined) fill = (wrong && ri >= wrong[0] && ri <= wrong[1]) ? C.wrong : C.picked;
-        if (g.won && ri !== undefined) fill = '#fbe7a1';
-        if (g.revealPath && c.isPath && ri === undefined) fill = '#fbe7a1';
-        // start-of-game: head's neighbours flash to the darker green
-        if (g.startFlash && g.startFlash.has(c.key) && Math.floor(now * 3.2) % 2 === 0) fill = C.start;
+        else if (c.revealed) {                                         // a revealed letter: flashes, then a bright jewel
+          const t = now - (c.revealedAt || 0);
+          if (t < 1.8 && Math.floor(t * 6) % 2 === 0) fill = '#eafff3'; else jewel = 'bright';
+        }
+        if (g.won && ri !== undefined) { fill = '#fbe7a1'; jewel = null; }
+        if (g.revealPath && c.isPath && ri === undefined) { fill = '#fbe7a1'; jewel = null; }
+        // start-of-game: head's neighbours flash to emerald
+        if (g.startFlash && g.startFlash.has(c.key) && Math.floor(now * 3.2) % 2 === 0) jewel = 'emerald';
         // doomed squares flash pale before sinking
-        if (c.doomAt != null && Math.floor(now * 7) % 2 === 0) fill = C.flash;
-        ctx.fillStyle = fill;
+        if (c.doomAt != null && Math.floor(now * 7) % 2 === 0) { fill = C.flash; jewel = null; }
         const lx = c.x * S + (w ? bd : 0), ly = c.y * S + (n ? bd : 0);
         const lw = S - (w ? bd : 0) - (e ? bd : 0), lh = S - (n ? bd : 0) - (s ? bd : 0);
+        ctx.fillStyle = jewel ? jewelFill(ctx, lx, ly, lw, lh, jewel) : fill;
         roundRectPartial(ctx, lx, ly, lw, lh, S * 0.22, n && w, n && e, s && e, s && w);
         ctx.fill();
+        if (jewel) drawFacets(ctx, lx, ly, lw, lh, S);
       }
       // faint tile lines inside the island
       ctx.strokeStyle = C.landLine; ctx.lineWidth = 1;
@@ -370,6 +401,24 @@
     ctx.closePath();
   }
 
+  /* distance (in squares) from the island for every sea square nearby, used for the sea's shading */
+  Board.seaDistances = function (landKeys) {
+    const dist = new Map(); let frontier = [];
+    for (const k of landKeys) { dist.set(k, 0); frontier.push(k); }
+    for (let d = 1; d <= SEA_FAR; d++) {
+      const next = [];
+      for (const k of frontier) {
+        const [x, y] = k.split(',').map(Number);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const k2 = key(x + dx, y + dy);
+          if (!dist.has(k2)) { dist.set(k2, d); next.push(k2); }
+        }
+      }
+      frontier = next;
+    }
+    return dist;
+  };
+  Board.landShade = landShade;
   Board.MIN_ZOOM = 0.3;
   Board.MAX_ZOOM = 2.2;
   SS.Board = Board;
