@@ -14,9 +14,9 @@
   const TIDE_INTERVAL = 5;         // a sinking wave every 5 seconds
   const FIRST_WAVE_SHARE = 0.02;   // share of shore squares taken by the first wave
   const WAVE_SHARE = 0.034;        // ...and by each later wave
-  const START_STEP = 0.3;          // the start square's neighbours light in turn: right, down, left, up …
+  const START_STEP = 0.4;          // the start square's land neighbours light in turn: right, down, left, up …
   const START_ORDER = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-  const START_SEQ = START_STEP * 4 * 2;   // … twice round; the tide's first wait begins after that
+  const START_ROUNDS = 4;          // … four times round (sea squares skipped); the tide's first wait begins after that
   const FLASH_TIME = 1.8;          // seconds a square flashes before it sinks
   const HINTS_ENABLED = false;     // hints are shelved for now (code kept; set true to bring them back)
   const HINT_COST = 1;             // ducats per hint (the first hint of each phrase is free)
@@ -87,7 +87,7 @@
     reveal: ['Here is the line thou sought.', 'Mark it well for next time.'],
     promoted: ['Promoted! Mind thy manners now.']
   };
-  /* written (not spoken) headlines on completing a line, by how quickly it was done */
+  /* the first reaction on completing a line, by how quickly it was done (shown and spoken: praise-<set>-<n>.mp3) */
   const PRAISE = {
     swift: ['Swift as a shooting star!', 'Fleeter than Puck!', 'Lightning in a bottle!', 'Quick as thought itself!'],
     good: ['Nobly traced!', 'Well done, good friend!', 'A fine piece of work!', 'Neatly woven!'],
@@ -181,7 +181,10 @@
       this.routeIndex = new Map([[this.startKey, 0]]);
       this.blockedWord = -1; this.wrongRange = null;
       this.status = 'ready';
-      this.elapsed = 0; this.nextWave = START_SEQ + TIDE_INTERVAL; this.waves = 0;
+      const s0 = this.cellXY(this.startKey);
+      this.startRing = START_ORDER.map(([dx, dy]) => key(s0.x + dx, s0.y + dy)).filter(k => pz.land.has(k));
+      this.startSeq = START_STEP * this.startRing.length * START_ROUNDS;
+      this.elapsed = 0; this.nextWave = this.startSeq + TIDE_INTERVAL; this.waves = 0;
       this.sinking = []; this.hint = null; this.hintsUsed = 0;
       this.headAnim = null; this.spinning = true; this.lastAngle = 0;
       this.won = false; this.revealPath = false; this.startFlash = null;
@@ -252,9 +255,8 @@
       }
       const early = this.status === 'playing' || this.status === 'ready' || this.status === 'intro';
       this.spinning = this.route.length === 1 && early;
-      if (this.route.length === 1 && this.status === 'playing' && this.elapsed < START_SEQ) {
-        const s = this.cellXY(this.startKey), [dx, dy] = START_ORDER[Math.floor(this.elapsed / START_STEP) % 4];
-        const k = key(s.x + dx, s.y + dy);
+      if (this.route.length === 1 && this.status === 'playing' && this.elapsed < this.startSeq && this.startRing.length) {
+        const k = this.startRing[Math.floor(this.elapsed / START_STEP) % this.startRing.length];
         this.startFlash = new Set(this.land.has(k) ? [k] : []);
       } else this.startFlash = null;
 
@@ -809,11 +811,30 @@
       this.updateHUD(true);
     },
 
-    toast(msg) {
+    /* ---------- the app: installable from the home scroll (needs the hosted site; see README) ---------- */
+    isInstalled() {
+      return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+    },
+    isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+    canInstall() {
+      if (this.isInstalled() || !/^https?:/.test(location.protocol) || window.top !== window) return false;
+      return !!SS.installPrompt || this.isIOS();
+    },
+    install() {
+      if (SS.installPrompt) {
+        const p = SS.installPrompt; SS.installPrompt = null;
+        p.prompt();
+        p.userChoice.then(c => { if (c.outcome === 'accepted') this.toast('Snakespeare is on thy home screen!'); });
+      } else if (this.isIOS()) {
+        this.toast('In Safari, tap Share, then “Add to Home Screen”.', 6000);
+      }
+    },
+
+    toast(msg, ms = 2600) {
       const t = $('#toast');
       t.textContent = msg; t.classList.add('show');
       clearTimeout(this._toastT);
-      this._toastT = setTimeout(() => t.classList.remove('show'), 2600);
+      this._toastT = setTimeout(() => t.classList.remove('show'), ms);
     },
 
     /* (the old hamburger menu and pause are retired: the bar and the home screen do their jobs) */
@@ -970,10 +991,13 @@
         <div class="actions home-tools">
           ${midGame ? '<button class="btn small" data-new><i class="fa-solid fa-scroll"></i> New phrase</button>' : ''}
           <button class="btn small" data-reset><i class="fa-solid fa-rotate-left"></i> <span>Reset ducats &amp; rank</span></button>
+          ${this.canInstall() ? '<button class="btn small" data-install><i class="fa-solid fa-download"></i> Get the app</button>' : ''}
           ${this.fsOK ? '<button class="btn small icon" data-fs aria-label="Full screen" title="Full screen"><i class="fa-solid fa-expand"></i></button>' : ''}
         </div>`);
       const inner = $('.sheet-inner');
       this.sayIntro();
+      const ib = inner.querySelector('[data-install]');
+      if (ib) ib.addEventListener('click', () => this.install());
       const fsb = inner.querySelector('[data-fs]');
       if (fsb) fsb.addEventListener('click', () => this.toggleFullscreen());
       const rb = inner.querySelector('[data-resume]');
@@ -1094,6 +1118,7 @@
         return;
       }
 
+      const pr = this.praise();
       const promo = this.promoted ? `<p class="promo"><i class="fa-solid fa-crown"></i> Promoted to <b>${esc(RANKS[this.promoted - 1])}</b>!</p>` : '';
       const score = this.practice
         ? `<p class="practice-time">Traced in ${Math.round(this.elapsed)} seconds</p>`
@@ -1101,11 +1126,11 @@
             <small>${this.overtime ? 'untimed' : this.elapsed.toFixed(1) + ' s'}${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''} · purse ${this.total.toLocaleString()}</small></div>`;
       this.scrollAdd(`
         ${promo}
-        <p class="praise">${esc(this.praise())}</p>
+        <p class="praise">${esc(pr.text)}</p>
         ${score}
         <p class="quote">“${esc(p.phrase)}”</p>
         <p class="retort">${esc(p.retort || '')}</p>`);
-      this.speech = this.bard.sayAll(['quote-' + p.Id, 'retort-' + p.Id, this.promoted ? line('promoted', 0).key : null]);
+      this.speech = this.bard.sayAll([pr.key, 'quote-' + p.Id, 'retort-' + p.Id, this.promoted ? line('promoted', 0).key : null]);
       // the question unrolls by itself once he has spoken, or straight away when there is no voice (the arrow still works sooner)
       this.speech.then(() => { if (rid === this.resultId && this.pending.length && $('#modal').classList.contains('open')) this.scrollNext(); });
 
@@ -1143,8 +1168,9 @@
     },
 
     praise() {
-      const set = PRAISE[this.overtime ? 'overtime' : this.elapsed < FULL_MARKS_TIME ? 'swift' : this.elapsed < 90 ? 'good' : 'slow'];
-      return set[pickI(set)];
+      const g = this.overtime ? 'overtime' : this.elapsed < FULL_MARKS_TIME ? 'swift' : this.elapsed < 90 ? 'good' : 'slow';
+      const i = pickI(PRAISE[g]);
+      return { text: PRAISE[g][i], key: `praise-${g}-${i + 1}` };
     },
 
     /* the bonus ducat flies from the answer to the purse (the bar lifts above the scroll for a moment) */
@@ -1174,4 +1200,22 @@
   SS.LINES = LINES;
   SS.RANKS = RANKS;
   window.addEventListener('DOMContentLoaded', () => Game.init());
+
+  /* the app: catch the browser's install offer for the home scroll's "Get the app" button, and register the
+     service worker that keeps the game working offline (only on the hosted site, not from disk) */
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); SS.installPrompt = e;
+    const tools = document.querySelector('.home-tools');
+    if (tools && !tools.querySelector('[data-install]')) {
+      const b = document.createElement('button');
+      b.className = 'btn small'; b.dataset.install = '';
+      b.innerHTML = '<i class="fa-solid fa-download"></i> Get the app';
+      b.addEventListener('click', () => SS.Game.install());
+      tools.insertBefore(b, tools.querySelector('[data-fs]'));
+    }
+  });
+  window.addEventListener('appinstalled', () => { SS.installPrompt = null; document.querySelectorAll('[data-install]').forEach(b => b.remove()); });
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && window.top === window) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
 })();

@@ -20,25 +20,27 @@
  *  - When done: right-click the Drive folder → Download (gives a zip). Unzip the MP3s into
  *    the game's assets/voice/ folder.
  *
- * COST: about 12,106 characters in total (277 clips). The free plan gives about 10,000 credits a month
+ * COST: about 12,408 characters in total (292 clips). The free plan gives about 10,000 credits a month
  * (check your plan), so it may take two months: run makeAllClips() again when credits renew and it
  * carries on where it stopped. Easiest-level quotes come first, so the early game is voiced first.
  */
 
+const FOLDER_ID = '12iC_SHOSWm6UVfbCoaIBkR6Rd-qn2XX7';   // your Drive folder of clips (leave '' to use/create one by name)
 const FOLDER_NAME = 'Snakespeare voice';
 const DEFAULT_VOICE_ID = 'JBFqnCBsd6RMkjVDRZzb';   // the voice chosen in ElevenLabs
 const MODEL_ID = 'eleven_multilingual_v2';
 const VOICE_SETTINGS = {
-  stability: 0.45,          // lower = more expressive, higher = steadier
-  similarity_boost: 0.8,
+  stability: 0.5,          // lower = more expressive, higher = steadier
+  similarity_boost: 0.75,
   style: 0.35,              // a little theatrical flair
   use_speaker_boost: true,
   speed: 0.9                // a touch slower than normal (range 0.7 to 1.2)
 };
 
 /* [file name without .mp3, text]. Copied from assets/voice/lines.csv: the opening instructions and prompts,
-   then for each quote (easiest level first) the quote itself and Shakespeare's retort. */
+   the first reactions (praise-…), then for each quote (easiest level first) the quote itself and Shakespeare's retort. */
 const LINES = [
+  // spoken spellings differ from the screen where the voice mispronounces: "Fie" is said "fye"
   ["line-intro-1", "Start at the emerald square and trace the line of Shakespeare. The sea swalloweth the shore, and the glass runneth two minutes, so be swift for more ducats."],
   ["line-welcome-1", "Come, let us begin!"],
   ["line-question-1", "Which play, good friend?"],
@@ -53,7 +55,6 @@ const LINES = [
   ["line-right-4", "Thou art a scholar, sirrah!"],
   ["line-right-5", "Even so! Thy wit is sharp."],
   ["line-right-6", "Right, as sure as Thames is wet!"],
-  // spoken spellings differ from the screen where the voice mispronounces: "Fie" is said "fye"
   ["line-wrong-1", "Alack, not that one!"],
   ["line-wrong-2", "Nay, thou art wide of the mark!"],
   ["line-wrong-3", "Fye! A false scent."],
@@ -67,6 +68,21 @@ const LINES = [
   ["line-reveal-1", "Here is the line thou sought."],
   ["line-reveal-2", "Mark it well for next time."],
   ["line-promoted-1", "Promoted! Mind thy manners now."],
+  ["praise-swift-1", "Swift as a shooting star!"],
+  ["praise-swift-2", "Fleeter than Puck!"],
+  ["praise-swift-3", "Lightning in a bottle!"],
+  ["praise-swift-4", "Quick as thought itself!"],
+  ["praise-good-1", "Nobly traced!"],
+  ["praise-good-2", "Well done, good friend!"],
+  ["praise-good-3", "A fine piece of work!"],
+  ["praise-good-4", "Neatly woven!"],
+  ["praise-slow-1", "Slow, but sure!"],
+  ["praise-slow-2", "Better late than never!"],
+  ["praise-slow-3", "Thou got there, i' faith!"],
+  ["praise-slow-4", "Patience is a virtue!"],
+  ["praise-overtime-1", "Won by sheer persistence!"],
+  ["praise-overtime-2", "Dogged as a bulldog!"],
+  ["praise-overtime-3", "Never say die!"],
   ["quote-13", "Out, damned spot! Out, I say!"],
   ["retort-13", "Mine own war is with a coffee stain upon my doublet."],
   ["quote-19", "What's in a name?"],
@@ -322,6 +338,10 @@ const LINES = [
 /* the instructions, plus the first quote and its retort, to check the voice */
 function makeTestClips() { makeClips_(LINES.filter(([k]) => k === 'line-intro-1').concat(LINES.filter(([k]) => /^(quote|retort)-/.test(k)).slice(0, 2))); }
 function makeAllClips() { makeClips_(LINES); }
+/* just the first reactions and the retorts (about 6,500 characters) */
+function makeReactionsAndRetorts() { makeClips_(LINES.filter(([k]) => /^(praise|retort)-/.test(k))); }
+/* just the quotes themselves, easiest level first (about 5,100 characters) */
+function makeQuotes() { makeClips_(LINES.filter(([k]) => /^quote-/.test(k))); }
 
 function makeClips_(list) {
   const props = PropertiesService.getScriptProperties();
@@ -365,6 +385,7 @@ function makeClips_(list) {
 }
 
 function getFolder_() {
+  if (FOLDER_ID) return DriveApp.getFolderById(FOLDER_ID);
   const it = DriveApp.getFoldersByName(FOLDER_NAME);
   return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
 }

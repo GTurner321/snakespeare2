@@ -1,4 +1,4 @@
-# Snakespeare (v13)
+# Snakespeare (v15)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -19,6 +19,9 @@ assets/passages.json     the lines around each quote, from the play (also js/pas
 assets/shakespeare.jpg   the portrait
 assets/voice/lines.csv   the clips Shakespeare can speak (retorts + short prompts), with file names (voice is on hold)
 assets/sfx/               optional recorded sound effects (see the README inside)
+assets/icons/            app icons
+manifest.json            makes it installable as an app
+sw.js                    service worker: keeps it working offline once installed
 ```
 
 Plain `<script>` tags, so it runs from GitHub Pages or by double-clicking `index.html`.
@@ -45,11 +48,12 @@ Progress, ducats and settings are kept in the browser (localStorage).
 ## Shakespeare's voice
 
 Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/voice/`. Missing clips are simply silent.
-The list (277 clips) is the opening instructions, the short prompts and replies, and for every quote the quote itself
+The list (292 clips) is the opening instructions, the short prompts and replies, the first reactions on completing a line
+(`praise-…`, e.g. "Well done, good friend!"), and for every quote the quote itself
 (`quote-<Id>.mp3`) and its retort (`retort-<Id>.mp3`).
 
 When spoken: the instructions once a session on the home screen (on the first tap if the browser blocked sound);
-"Come, let us begin!" on starting; on completing a line, the quote then the retort, a short pause, then the question
+"Come, let us begin!" on starting; on completing a line, the first reaction, the quote, then the retort, a short pause, then the question
 (the scroll unrolls to it by itself once he has spoken, or at once with the voice off; the options aren't read out), then the short reply ("Alack, not that one!").
 When the tide wins: "Here is the line thou sought", then the quote.
 
@@ -62,7 +66,7 @@ When the tide wins: "Here is the line thou sought", then the quote.
   Won ducats fly one by one into the purse.
 - **Hourglass**: flashes gold in the last 20 s, red in the last 5 s. When it runs out, the player can carry on untimed for 1 ducat
   from the purse (no prize for that phrase, but the play bonus still counts), or see the line.
-- **Tide**: its first 5 s wait begins after the start squares have lit twice round (2.4 s); then every 5 s, 2 % (first wave) then 3.4 % of shore squares sink, plus one wrong square beside the head when it has two or
+- **Tide**: its first 5 s wait begins after the start squares have lit four times round (0.4 s a square); then every 5 s, 2 % (first wave) then 3.4 % of shore squares sink, plus one wrong square beside the head when it has two or
   more free neighbours. It keeps going if the player carries on untimed,
   stopping by itself once only the route is left.
 - **Home screen**: the two modes, the level picker, Resume (mid-game), New phrase, Reset ducats & rank (tap twice), and full screen.
@@ -79,7 +83,7 @@ When the tide wins: "Here is the line thou sought", then the quote.
   Bard's Challenge offers the quotes you haven't tried yet first, then brings the missed ones round again; promotion needs every
   quote in your top level mastered. Quote Practice never counts towards rank.
 - **Islands**: each square has its own earthy green; the start square is a bright, slightly earthy green; the traced route and revealed letters
-  are yellow-green. At the start the squares beside the snake light in turn (right, down, left, up, twice round). The sea varies very slightly
+  are yellow-green. At the start the land squares beside the snake light in turn (right, down, left, up; sea skipped), four times round. The sea varies very slightly
   square to square and darkens a little further from the island. About one island in three has a decoy mass of land on one side,
   grown the same way as the island, which the route never uses. Tight turns are possible but uncommon.
 - **Read the scene**: passages always begin and end on whole sentences.
@@ -87,6 +91,14 @@ When the tide wins: "Here is the line thou sought", then the quote.
 - **Music**: a different tune on viol or recorder for each phrase: Greensleeves, Scarborough Fair, Drunken Sailor, London Bridge,
   and two originals in period style (The Bard's Pavane, The Sea-Dog's Jig).
 - **Sounds**: coins clinking, splashes, right and wrong words (no zoom sounds).
+
+## The app
+
+Hosted on GitHub Pages (https), Snakespeare is an installable app: a "Get the app" button appears on the home scroll.
+On Android and in Chrome or Edge it opens the browser's install box; on iPhone and iPad it says to tap Share, then
+"Add to Home Screen". Installed, it opens full screen with its own icon and works offline (voice clips are saved
+as they are first played). Updates pushed to GitHub reach players the next time they open it online.
+After a big update, change `VERSION` in `sw.js` to clear old saved copies.
 
 ## Controls
 
