@@ -1,4 +1,4 @@
-# Snakespeare (v10)
+# Snakespeare (v11)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -54,7 +54,8 @@ Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/
 - **Hourglass**: flashes gold in the last 20 s, red in the last 5 s. When it runs out, the player can carry on untimed for 1 ducat
   from the purse (no prize for that phrase, but the play bonus still counts), or see the line.
 - **Tide**: every 5 s, 2 % (first wave) then 3.4 % of shore squares sink, plus one wrong square beside the head when it has two or
-  more free neighbours. It stops if the player carries on untimed.
+  more free neighbours. It keeps going if the player carries on untimed,
+  stopping by itself once only the route is left.
 - **Home screen**: the two modes, the level picker, Resume (mid-game), New phrase, Reset ducats & rank (tap twice), and full screen.
   There is no separate menu or pause: the bar and the home screen cover everything.
 - **Bard's Challenge**: retort, then unroll to choose between two plays (+1 ducat), then the explanation and "Read the scene".
@@ -62,20 +63,20 @@ Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/
 - **Quote Practice**: any play, all levels, no glass and no ducats. Retort, then "Who spake these words?" (two choices, just for fun), then the explanation and "Read the scene".
 - **Wrong turns**: 3 s after first stepping off the true path, the snake slides back, one square at a time, to the last good square. Double-tap the head to step back one square.
 - **Letter reveals**: for each word of 5+ letters, the last letter of the word before it is the trigger;
-  landing on it on the true route makes a letter of the long word (never its first two) flash and then glow as a bright jewel, with a gold ring.
+  landing on it on the true route makes a letter of the long word (never its first two) flash once and then turn a bright yellow-green, with a gold ring.
   If the first word has 5+ letters, its second letter (the first square chosen) reveals one of its last two letters. A phrase
   with no 5-letter word gets one reveal on a 4-letter word, or failing that a 3-letter word.
 - **Levels and missed quotes**: a quote that runs out of time, is skipped with New phrase, or is left unfinished stays unmastered.
   Bard's Challenge offers the quotes you haven't tried yet first, then brings the missed ones round again; promotion needs every
   quote in your top level mastered. Quote Practice never counts towards rank.
-- **Islands**: each square has its own earthy green; the start square is a faceted emerald. The sea varies very slightly
+- **Islands**: each square has its own earthy green; the start square is a bright plain green (like the Challenge button). The sea varies very slightly
   square to square and darkens a little further from the island. About one island in three has a decoy mass of land on one side,
   grown the same way as the island, which the route never uses. Tight turns are possible but uncommon.
 - **Read the scene**: passages always begin and end on whole sentences.
 - **Hints**: shelved for now (`HINTS_ENABLED` in `js/game.js`).
 - **Music**: a different tune on viol or recorder for each phrase: Greensleeves, Scarborough Fair, Drunken Sailor, London Bridge,
   and two originals in period style (The Bard's Pavane, The Sea-Dog's Jig).
-- **Sounds**: a seagull when zooming out, a pig's snort when zooming in, coins clinking.
+- **Sounds**: coins clinking, splashes, right and wrong words (no zoom sounds).
 
 ## Controls
 

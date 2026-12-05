@@ -11,7 +11,7 @@
   const C = {
     sea: [90, 170, 218], seaHi: [120, 196, 236], seaDeep: [66, 142, 196], seaLine: 'rgba(40, 110, 160, 0.35)',
     sand: '#F3E39A', sandEdge: '#d9c470',
-    land: '#61E7A7', landLine: 'rgba(40, 150, 100, 0.35)', start: '#19C773',
+    land: '#61E7A7', landLine: 'rgba(40, 150, 100, 0.35)', start: '#2bb56b', revealed: '#a4cc4c',
     picked: '#bff3d8', wrong: '#f4b6bd', flash: '#eafff4',
     letter: '#0b4a3b',
     snake: '#5f8799', snakeEdge: '#23394a', scale: 'rgba(28, 52, 66, 0.42)',
@@ -196,16 +196,13 @@
         const n = !land.has(key(c.x, c.y - 1)), e = !land.has(key(c.x + 1, c.y)), s = !land.has(key(c.x, c.y + 1)), w = !land.has(key(c.x - 1, c.y));
         let fill = landShade(c.x, c.y), jewel = null;
         const ri = routeIdx.get(c.key);
-        if (c.pathIdx === 0) jewel = 'emerald';                       // the start square, always
+        if (c.pathIdx === 0) fill = C.start;                          // the start square, always
         else if (ri !== undefined) fill = (wrong && ri >= wrong[0] && ri <= wrong[1]) ? C.wrong : C.picked;
-        else if (c.revealed) {                                         // a revealed letter: flashes, then a bright jewel
-          const t = now - (c.revealedAt || 0);
-          if (t < 1.8 && Math.floor(t * 6) % 2 === 0) fill = '#eafff3'; else jewel = 'bright';
-        }
+        else if (c.revealed) fill = (now - (c.revealedAt || 0) < 0.45) ? '#f2ffd9' : C.revealed;   // one flash, then yellow-green
         if (g.won && ri !== undefined) { fill = '#fbe7a1'; jewel = null; }
         if (g.revealPath && c.isPath && ri === undefined) { fill = '#fbe7a1'; jewel = null; }
-        // start-of-game: head's neighbours flash to emerald
-        if (g.startFlash && g.startFlash.has(c.key) && Math.floor(now * 3.2) % 2 === 0) jewel = 'emerald';
+        // start-of-game: head's neighbours flash to the start green
+        if (g.startFlash && g.startFlash.has(c.key) && Math.floor(now * 3.2) % 2 === 0) fill = C.start;
         // doomed squares flash pale before sinking
         if (c.doomAt != null && Math.floor(now * 7) % 2 === 0) { fill = C.flash; jewel = null; }
         const lx = c.x * S + (w ? bd : 0), ly = c.y * S + (n ? bd : 0);

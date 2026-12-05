@@ -240,10 +240,8 @@
       const now = t / 1000;
       if (this.status === 'playing') {
         this.elapsed += dt;
-        if (!this.overtime) {
-          this.tide();
-          if (this.elapsed >= TIME_LIMIT && !this.practice) this.timeUp();
-        }
+        this.tide();   // the shore keeps sinking even untimed; it stops by itself once only the route is left
+        if (!this.overtime && this.elapsed >= TIME_LIMIT && !this.practice) this.timeUp();
         this.checkWrongPath(dt);
         this.updateHUD();
       }
@@ -307,6 +305,7 @@
     },
     /* a seagull when zooming out, a pig's snort when zooming in (at most every 1.5 s) */
     zoomSound(factor) {
+      return;   // zoom sounds removed
       const now = performance.now();
       if (now - (this._zLastT || 0) > 600) this._zAcc = 0;
       this._zLastT = now;
@@ -563,7 +562,7 @@
           this.total -= OVERTIME_COST; store.set('total', this.total);
           this.overtime = true; this.status = 'playing';
           this.scrollClose(); this.refreshMenu(); this.updateHUD(true);
-          this.toast('No glass now. Take thy time.');
+          this.toast('No glass now, but the sea still creeps in. Take thy time.');
         }, { once: true });
       }, 700);
     },
