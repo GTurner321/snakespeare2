@@ -366,3 +366,64 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .btn.icon { width: 38px; height: 34px; padding: 0; display: inline-grid; place-items: center; }
 .btn.icon i { margin: 0; }
 .btn.confirm { background: linear-gradient(#f6d2d7, #e9a8b1); color: var(--crimson); border-color: var(--crimson); }
+
+/* ---------------- phones (and the installed app): bigger text and buttons, scroll uses the whole screen ---------------- */
+@media (max-width: 560px) {
+  #phrasePanel { top: max(8px, env(safe-area-inset-top)); width: calc(100vw - 16px); padding: 10px 8px 12px; }
+  #phrase { font-size: clamp(21px, 6.2vw, 28px); gap: .38em; }
+  #phrase .line { column-gap: .5em; }
+  #rankCaption { font-size: 12.5px; letter-spacing: .08em; margin: -2px 0 6px; }
+
+  #hud { gap: 7px; padding: 7px 9px; bottom: max(10px, env(safe-area-inset-bottom)); }
+  .round { width: 50px; height: 50px; font-size: 20px; }
+  .scores label { font-size: 11.5px; }
+  .scores span { font-size: 21px; }
+  #toast { font-size: 17px; padding: 11px 18px; max-width: calc(100vw - 32px); text-align: center; }
+
+  #modal { padding: max(6px, env(safe-area-inset-top)) 4px max(6px, env(safe-area-inset-bottom)); }
+  .stage { gap: 4px; }
+  .portrait-wrap { --s: .42; }
+  .scroll { width: calc(100% - 24px); }
+  .sheet { margin: -6px 6px; }
+  .sheet-inner { padding: 16px 12px 16px; }
+  .unroll { width: 56px; height: 56px; font-size: 23px; }
+
+  #modal.home .bard-slot { display: none; }
+  .title-tiles { gap: 2px; margin-bottom: 12px; }
+  .title-tiles .tile { width: 7vw; height: 8.2vw; max-width: 34px; max-height: 40px; font-size: clamp(15px, 5.2vw, 22px); }
+  .rules { font-size: 19px; line-height: 1.38; padding-left: 20px; }
+  .rank { font-size: 19px; }
+  .levels { gap: 6px; }
+  .lvl { min-height: 58px; font-size: 12.5px; }
+  .lvl b { font-size: 21px; }
+  .btn { font-size: 18px; padding: 14px 22px; min-height: 52px; }
+  .btn.small { font-size: 16px; padding: 11px 16px; min-height: 46px; }
+  .actions { gap: 10px; margin-top: 14px; }
+  .actions .btn { flex: 1 1 auto; }
+
+  .praise { font-size: 21px; }
+  .score-line { font-size: 19px; }
+  .score-line .plus { font-size: 40px; }
+  .score-line small { font-size: 17px; }
+  .quote { font-size: 21px; }
+  .retort, .gloss { font-size: 20.5px; }
+  .ask { font-size: 23px; }
+  .verdict { font-size: 23px; }
+  .where { font-size: 16.5px; }
+  .context, .lead { font-size: 19px; line-height: 1.45; }
+  .small-note, .practice-time { font-size: 17px; }
+  .choices .btn, .plays .btn { font-size: 17px; padding: 14px 10px; min-height: 58px; }
+  .plays .btn small { font-size: 15px; }
+  .passage { font-size: 18px; }
+  .spk { font-size: 14.5px; }
+
+  #soundPop { width: calc(100vw - 24px); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 86px); }
+  .snd { font-size: 14px; min-height: 70px; }
+  .snd i { font-size: 24px; }
+  .now-playing { font-size: 16px; }
+}
+/* very short screens (phones on their side): keep the portrait small beside the scroll */
+@media (max-height: 520px) and (min-width: 561px) {
+  .portrait-wrap { --s: .5; }
+  .sheet-inner { padding: 12px 18px; }
+}

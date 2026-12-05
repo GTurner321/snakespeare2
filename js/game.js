@@ -20,9 +20,11 @@
   const FLASH_TIME = 1.8;          // seconds a square flashes before it sinks
   const HINTS_ENABLED = false;     // hints are shelved for now (code kept; set true to bring them back)
   const HINT_COST = 1;             // ducats per hint (the first hint of each phrase is free)
-  const WRONG_PATH_TIME = 3;       // seconds on a wrong path before the snake slides back
+  const WRONG_PATH_TIME = 2.5;     // seconds on a wrong path before the snake slides back
   const DOUBLE_TAP_MS = 450;       // two taps on the head within this = step back
-  const QUESTION_PAUSE = 700;      // ms between the retort and the spoken question
+  const QUESTION_PAUSE = 350;      // ms between the retort and the spoken question
+  const AID_EXTRA = { 1: 2, 2: 2, 3: 1 };   // extra triggered letter reveals, by the quote's level
+  const AID_AT_START = { 1: 2 };            // letters already showing when play begins, by level
   const OVERTIME_COST = 1;         // ducats to carry on after the glass runs out
   const INTRO_HOLD = 1;            // seconds showing the whole island
   const INTRO_ZOOM = 3;            // seconds zooming in: fast at first, slowing at the end
@@ -238,7 +240,7 @@
       const e = 1 - Math.pow(1 - t, 3.5);   // fast at first, settling gently at the end
       this.board.setZoom(from.zoom * Math.pow(toZoom / from.zoom, e));
       this.board.snapTo(from.x + (tx - from.x) * e, from.y + (ty - from.y) * e);
-      if (t >= 1) { this.status = 'playing'; this.elapsed = 0; this.free = false; this.refreshMenu(); this.updateHUD(true); }
+      if (t >= 1) { this.status = 'playing'; this.elapsed = 0; this.free = false; this.refreshMenu(); this.updateHUD(true); this.checkAids(); }
     },
 
     /* ---------- main loop ---------- */
@@ -365,6 +367,31 @@
         if (cands.length) { aids.push(make(cands[pickI(cands)])); break; }
         if (W.length && len(W[0]) >= min) { aids.push(makeFirst()); break; }
       }
+      // easier levels get more help: extra reveals triggered by the last letter of the word before
+      // (two can fall in one word), and at level 1 a couple of letters showing from the start
+      const lvl = parseInt(this.phrase && this.phrase.level, 10) || 1;
+      const extra = AID_EXTRA[lvl] || 0, atStart = AID_AT_START[lvl] || 0;
+      const n = this.info.letters.length, cap = Math.max(aids.length, Math.floor(n * 0.45));
+      const used = new Set(aids.map(a => a.reveal));
+      const wordOf = i => W.findIndex(w => i >= w.start && i <= w.end);
+      const hasAid = wi => aids.some(a => wordOf(a.reveal) === wi);
+      for (let k = 0; k < extra && aids.length < cap; k++) {
+        let opts = [];
+        for (let wi = 1; wi < W.length; wi++) for (let i = W[wi].start + 2; i <= W[wi].end; i++)
+          if (!used.has(i)) opts.push({ wi, i, fresh: !hasAid(wi) });
+        if (opts.some(o => o.fresh)) opts = opts.filter(o => o.fresh);        // spread them over the words first
+        if (!opts.length) break;
+        const o = opts[pickI(opts)];
+        aids.push({ trigger: W[o.wi - 1].end, reveal: o.i, fired: false }); used.add(o.i);
+      }
+      for (let k = 0; k < atStart && aids.length < cap; k++) {
+        let opts = [];
+        for (let i = 2; i < n; i++) if (!used.has(i)) opts.push({ i, fresh: !hasAid(wordOf(i)) });
+        if (opts.some(o => o.fresh)) opts = opts.filter(o => o.fresh);
+        if (!opts.length) break;
+        const o = opts[pickI(opts)];
+        aids.push({ trigger: 0, reveal: o.i, fired: false }); used.add(o.i);   // trigger 0: shown as play begins
+      }
       return aids;
     },
     checkAids() {
@@ -388,7 +415,7 @@
       return -1;
     },
 
-    /* three seconds after first stepping off the true path, the snake slides back to the last good square */
+    /* two and a half seconds after first stepping off the true path, the snake slides back to the last good square */
     checkWrongPath(dt) {
       const fw = this.firstWrong();
       if (fw < 0) { this.wrongT = 0; this.retracting = false; return; }
@@ -965,6 +992,7 @@
     },
     showHome({ resumable = false, chooser = false } = {}) {
       this.scrollOpen();
+      $('#modal').classList.add('home');   // on phones the home scroll leaves the portrait out, for room
       if (chooser) return this.showPlayChooser();
       const tiles = 'SNAKESPEARE'.split('').map((ch, i) => i === 0
         ? `<span class="tile jewel" style="--i:0"><i class="fa-solid fa-staff-snake" aria-label="S"></i></span>`
@@ -1114,7 +1142,7 @@
           <div class="score-line lost"><span class="plus">0</span> ducats <small>The tide came in · purse ${this.total.toLocaleString()}</small></div>
           <p class="quote">“${esc(p.phrase)}”</p>
           <p class="retort">${esc(t.text)}</p>`);
-        this.speech = this.bard.sayAll([t.key, 'quote-' + p.Id]);
+        this.speech = this.bard.sayAll([t.key]);
         this.scrollAdd(explainHTML(), { auto: false, onReveal: wireNext });
         return;
       }
@@ -1131,7 +1159,7 @@
         ${score}
         <p class="quote">“${esc(p.phrase)}”</p>
         <p class="retort">${esc(p.retort || '')}</p>`);
-      this.speech = this.bard.sayAll([pr.key, 'quote-' + p.Id, 'retort-' + p.Id, this.promoted ? line('promoted', 0).key : null]);
+      this.speech = this.bard.sayAll([pr.key, 'retort-' + p.Id, this.promoted ? line('promoted', 0).key : null]);
       // the question unrolls by itself once he has spoken, or straight away when there is no voice (the arrow still works sooner)
       this.speech.then(() => { if (rid === this.resultId && this.pending.length && $('#modal').classList.contains('open')) this.scrollNext(); });
 

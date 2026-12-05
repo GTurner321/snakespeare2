@@ -73,7 +73,7 @@
     say(key) { return this.sayAll([key]); }
 
     /* sayAll(keys, gap): several clips one after another with a short breath between; anything new interrupts it */
-    async sayAll(keys, gap = 350) {
+    async sayAll(keys, gap = 120) {
       const my = ++this.token;
       this.cancel();
       let spoke = false;
