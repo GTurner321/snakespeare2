@@ -166,7 +166,11 @@
         const n = !land.has(key(c.x, c.y - 1)), e = !land.has(key(c.x + 1, c.y)), s = !land.has(key(c.x, c.y + 1)), w = !land.has(key(c.x - 1, c.y));
         let fill = landShade(c.x, c.y);
         const ri = routeIdx.get(c.key);
-        if (c.pathIdx === 0 || (c.revealed && ri === undefined)) fill = C.start;
+        if (c.pathIdx === 0) fill = C.start;
+        if (c.revealed && ri === undefined) {        // a revealed letter: bright emerald, flashing at first
+          const t = now - (c.revealedAt || 0);
+          fill = t < 1.8 && Math.floor(t * 6) % 2 === 0 ? '#eafff3' : '#3df29a';
+        }
         else if (ri !== undefined) fill = (wrong && ri >= wrong[0] && ri <= wrong[1]) ? C.wrong : C.picked;
         if (g.won && ri !== undefined) fill = '#fbe7a1';
         if (g.revealPath && c.isPath && ri === undefined) fill = '#fbe7a1';

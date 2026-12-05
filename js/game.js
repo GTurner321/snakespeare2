@@ -28,6 +28,35 @@
   const PLAY_POOL = ['Hamlet', 'Macbeth', 'Romeo and Juliet', 'Julius Caesar', "A Midsummer Night's Dream", 'The Merchant of Venice',
     'Othello', 'King Lear', 'The Tempest', 'Twelfth Night', 'Much Ado About Nothing', 'As You Like It'];
 
+  /* names and places that would give away the play, if they appear in the quote or the retort */
+  const GIVEAWAYS = {
+    'Macbeth': ['Macbeth', 'Banquo', 'Duncan', 'Macduff', 'Cawdor', 'Scotland', 'Glamis'],
+    'Romeo and Juliet': ['Romeo', 'Juliet', 'Montague', 'Montagues', 'Capulet', 'Capulets', 'Verona', 'Tybalt', 'Mercutio', 'Rosaline'],
+    'Hamlet': ['Hamlet', 'Horatio', 'Yorick', 'Denmark', 'Ophelia', 'Polonius', 'Elsinore'],
+    'Julius Caesar': ['Caesar', 'Brutus', 'Brute', 'Cassius', 'Romans', 'Roman', 'Rome', 'Antony'],
+    "A Midsummer Night's Dream": ['Puck', 'Oberon', 'Titania', 'Athens', 'Hermia', 'Helena', 'Lysander', 'Demetrius'],
+    'The Merchant of Venice': ['Shylock', 'Portia', 'Antonio', 'Venice', 'Bassanio', 'Jessica'],
+    'Much Ado About Nothing': ['Benedick', 'Beatrice', 'Claudio', 'Messina'],
+    'The Tempest': ['Prospero', 'Miranda', 'Caliban', 'Ariel', 'Ferdinand'],
+    'Twelfth Night': ['Viola', 'Olivia', 'Orsino', 'Malvolio', 'Illyria', 'Feste'],
+    'Othello': ['Othello', 'Iago', 'Desdemona', 'Emilia', 'Moor', 'Cassio'],
+    'King Lear': ['Lear', 'Cordelia', 'Goneril', 'Regan', 'Gloucester'],
+    'As You Like It': ['Rosalind', 'Orlando', 'Arden', 'Jaques', 'Touchstone'],
+    'Henry V': ['Harry', 'Henry', 'Agincourt', 'Crispin', 'Harfleur'],
+    'Richard III': ['Richard', 'Bosworth', 'Gloucester', 'York'],
+    'Richard II': ['Richard', 'Gaunt', 'Bolingbroke'],
+    'Henry IV, Part 1': ['Falstaff', 'Hal', 'Hotspur', 'Henry'],
+    'Henry IV, Part 2': ['Falstaff', 'Hal', 'Henry'],
+    'Antony and Cleopatra': ['Antony', 'Cleopatra', 'Egypt', 'Nile', 'Cydnus'],
+    'The Taming of the Shrew': ['Kate', 'Katherina', 'Petruchio', 'Bianca'],
+    "The Winter's Tale": ['Leontes', 'Hermione', 'Perdita', 'Sicilia'],
+    'Measure for Measure': ['Angelo', 'Isabella', 'Claudio', 'Vienna']
+  };
+  function givesAwayPlay(p) {
+    const words = new Set(((p.phrase || '') + ' ' + (p.retort || '')).toLowerCase().match(/[a-z]+/g) || []);
+    return (GIVEAWAYS[p.play] || []).some(n => words.has(n.toLowerCase()));
+  }
+
   const $ = s => document.querySelector(s);
   const store = {
     get(k, d) { try { const v = localStorage.getItem('snakespeare.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -85,7 +114,6 @@
       this._xy = new Map();
       this.bindInput();
       this.bindScroll();
-      this.buildMenu();
       this.newPuzzle();
       this.measureFocus();
       this.showHome();
@@ -152,7 +180,7 @@
       document.body.classList.toggle('practice', this.practice);
       this.wrongT = 0; this.retracting = false; this.retractT = 0; this.lastHeadTap = 0;
       this.rings = []; this.aids = this.planAids();
-      $('#pauseVeil').classList.remove('open');
+      $('#pauseVeil')?.classList.remove('open');
       this.caption();
       this.renderPhrase();
       this.updateHUD(true);
@@ -323,11 +351,12 @@
       if (!this.aids || this.status !== 'playing') return;
       const fw = this.firstWrong();
       for (const a of this.aids) {
-        if (a.fired || this.route.length <= a.trigger || (fw >= 0 && fw <= a.trigger)) continue;
+        // fires only as the head lands on the trigger letter (in the word just before), on the true route
+        if (a.fired || this.route.length - 1 !== a.trigger || fw >= 0) continue;
         a.fired = true;
         const c = this.land.get(this.pathKeys[a.reveal]);
         if (!c || this.routeIndex.has(c.key)) continue;
-        c.revealed = true;
+        c.revealed = true; c.revealedAt = performance.now() / 1000;
         this.rings.push({ x: c.x, y: c.y, t0: performance.now() / 1000 });
         SS.Audio.good();
       }
@@ -708,17 +737,20 @@
         else if (k === 'ArrowLeft' || k === 'a' || k === 'A') this.arrow(-1, 0);
         else if (k === 'ArrowRight' || k === 'd' || k === 'D') this.arrow(1, 0);
         else if (k === 'Backspace' || k === 'Delete') this.undo();
-        else if (k === 'p' || k === 'P') this.togglePause();
         else if ((k === '+' || k === '=' || k === '-' || k === '_') && this.status !== 'intro') {
           const f = k === '-' || k === '_' ? 1 / 1.2 : 1.2;
           this.board.zoomAt(f, this.board.focus.x, this.board.focus.y); this.zoomSound(f * f);
           this.saveZoom();
         }
-        else if (k === 'Escape') this.closeMenu();
+        else if (k === 'Escape') this.closeSound();
         else return;
         e.preventDefault();
       });
-      $('#homeBtn').addEventListener('click', () => { this.closeMenu(); this.goHome(); });
+      $('#homeBtn').addEventListener('click', () => { this.closeSound(); this.goHome(); });
+      document.addEventListener('pointerdown', e => {
+        if (!$('#soundPop').contains(e.target) && !$('#soundBtn').contains(e.target)) this.closeSound();
+      });
+      this.bindSound();
       // full screen (hidden where the browser doesn't allow it, e.g. iPhone Safari)
       const fsOK = document.fullscreenEnabled || document.webkitFullscreenEnabled;
       const fsBtn = $('#fsBtn');
@@ -742,9 +774,7 @@
       });
       this.toggleFullscreen = () => fsBtn.click();
       this.fsOK = !!fsOK;
-      $('#resumeBtn').addEventListener('click', () => this.togglePause());
       window.addEventListener('resize', () => { this.renderPhrase(); if ($('#modal').classList.contains('open')) this.fit(); });
-      document.addEventListener('visibilitychange', () => { if (document.hidden && this.status === 'playing') this.togglePause(); });
     },
 
     useHint() {
@@ -768,90 +798,9 @@
       this._toastT = setTimeout(() => t.classList.remove('show'), 2600);
     },
 
-    togglePause() {
-      if (this.status === 'playing') { this.status = 'paused'; $('#pauseVeil').classList.add('open'); this.closeMenu(); }
-      else if (this.status === 'paused' && !$('#modal').classList.contains('open')) { this.status = 'playing'; $('#pauseVeil').classList.remove('open'); }
-      this.refreshMenu();
-    },
+    /* (the old hamburger menu and pause are retired: the bar and the home screen do their jobs) */
+    refreshMenu() { this.refreshSound(); },
 
-    /* ======================= menu ======================= */
-    buildMenu() {
-      const m = $('#menu');
-      m.innerHTML = `
-        <div class="menu-title">SNAKESPEARE</div>
-        <button class="menu-item" data-act="new"><i class="fa-solid fa-scroll"></i>New Phrase</button>
-        <button class="menu-item" data-act="pause"><i class="fa-solid fa-pause"></i><span>Pause</span></button>
-        <button class="menu-item" data-act="hint"><i class="fa-solid fa-lightbulb"></i>Hint <small>(first free, then −${HINT_COST} ducat)</small></button>
-        <button class="menu-item" data-act="fullscreen"><i class="fa-solid fa-expand"></i>Full screen</button>
-        <div class="menu-sep">Play mode</div>
-        <button class="menu-item radio" data-mode="challenge"><i class="fa-regular fa-circle"></i>Bard's Challenge<small>Climb ten ranks; name the play after each quote</small></button>
-        <button class="menu-item sub" data-act="level"><i class="fa-solid fa-crown"></i><span class="levelname"></span><b>Change</b></button>
-        <button class="menu-item radio" data-mode="practice"><i class="fa-regular fa-circle"></i>Quote Practice<small>Any play, no clock, no ducats; just for learning</small></button>
-        <button class="menu-item sub" data-act="choose"><i class="fa-solid fa-book"></i><span class="playname"></span><b>Change</b></button>
-        <div class="menu-sep"></div>
-        <button class="menu-item" data-act="sound"><i class="fa-solid fa-music"></i>Sound<b class="soundstate"></b></button>
-        <div class="menu-sep"></div>
-        <button class="menu-item" data-act="home"><i class="fa-solid fa-house"></i>Start menu</button>
-        <button class="menu-item" data-act="reset"><i class="fa-solid fa-rotate-left"></i>Reset ducats and rank</button>`;
-      $('#menuBtn').addEventListener('click', e => { e.stopPropagation(); this.closeSound(); m.classList.toggle('open'); $('#menuBtn').classList.toggle('open'); this.refreshMenu(); });
-      document.addEventListener('pointerdown', e => {
-        if (!m.contains(e.target) && !$('#menuBtn').contains(e.target)) this.closeMenu();
-        if (!$('#soundPop').contains(e.target) && !$('#soundBtn').contains(e.target)) this.closeSound();
-      });
-      this.bindSound();
-      m.addEventListener('click', e => {
-        const b = e.target.closest('button'); if (!b) return;
-        SS.Audio.unlock();
-        if (b.dataset.mode) { this.settings.mode = b.dataset.mode; this.saveSettings(); this.refreshMenu(); this.toast('Takes effect from the next phrase'); return; }
-        const a = b.dataset.act;
-        if (a === 'sound') { this.closeMenu(); this.openSound(); return; }
-        if (a === 'level') { this.closeMenu(); this.goHome(); return; }
-        if (a === 'new') { this.closeMenu(); this.nextPhrase(); }
-        else if (a === 'pause') this.togglePause();
-        else if (a === 'hint') { this.closeMenu(); this.useHint(); }
-        else if (a === 'fullscreen') { this.closeMenu(); this.toggleFullscreen(); }
-        else if (a === 'choose') { this.closeMenu(); this.goHome(true); }
-        else if (a === 'home') { this.closeMenu(); this.goHome(); }
-        else if (a === 'reset') {
-          const label = b.lastChild;
-          if (!b.classList.contains('confirm')) {
-            b.classList.add('confirm'); label.textContent = 'Tap again to reset';
-            clearTimeout(this._resetT);
-            this._resetT = setTimeout(() => { b.classList.remove('confirm'); label.textContent = 'Reset ducats and rank'; }, 3000);
-            return;
-          }
-          b.classList.remove('confirm'); label.textContent = 'Reset ducats and rank';
-          this.total = 0; store.set('total', 0);
-          this.progress = { max: 1, done: [] }; this.saveProgress();
-          this.settings.level = 1; this.saveSettings();
-          this.caption(); this.refreshMenu(); this.updateHUD(true);
-          this.toast('Back to Scullion, with an empty purse');
-          this.closeMenu();
-        }
-      });
-      this.refreshMenu();
-    },
-    refreshMenu() {
-      const m = $('#menu');
-      m.querySelectorAll('[data-mode]').forEach(b => {
-        const on = b.dataset.mode === this.settings.mode;
-        b.classList.toggle('on', on);
-        b.querySelector('i').className = on ? 'fa-solid fa-circle-dot' : 'fa-regular fa-circle';
-      });
-      m.querySelector('[data-act="choose"]').hidden = this.settings.mode !== 'practice';
-      m.querySelector('[data-act="level"]').hidden = this.settings.mode !== 'challenge';
-      m.querySelector('.playname').textContent = this.settings.play === 'all' ? 'All plays' : this.settings.play;
-      m.querySelector('.levelname').textContent = `Level ${this.settings.level} · ${RANKS[this.settings.level - 1]}`;
-      m.querySelector('.soundstate').textContent = this.settings.mute ? 'All off' : (this.settings.music ? 'Music on' : 'Music off');
-      this.refreshSound();
-      const pb = m.querySelector('[data-act="pause"]');
-      pb.querySelector('span').textContent = this.status === 'paused' ? 'Resume' : 'Pause';
-      pb.querySelector('i').className = this.status === 'paused' ? 'fa-solid fa-play' : 'fa-solid fa-pause';
-      pb.disabled = !(this.status === 'playing' || this.status === 'paused');
-      m.querySelector('[data-act="hint"]').disabled = this.status !== 'playing';
-      m.querySelector('[data-act="hint"]').hidden = !HINTS_ENABLED;
-      m.querySelector('[data-act="fullscreen"]').hidden = !this.fsOK;
-    },
     /* ======================= sound panel (bar button, or Sound in the menu) ======================= */
     bindSound() {
       $('#soundBtn').addEventListener('click', e => { e.stopPropagation(); SS.Audio.unlock(); $('#soundPop').classList.contains('open') ? this.closeSound() : this.openSound(); });
@@ -871,7 +820,7 @@
         this.saveSettings(); this.refreshMenu();
       });
     },
-    openSound() { this.closeMenu(); this.refreshSound(); $('#soundPop').classList.add('open'); $('#soundBtn').classList.add('open'); },
+    openSound() { this.refreshSound(); $('#soundPop').classList.add('open'); $('#soundBtn').classList.add('open'); },
     closeSound() { $('#soundPop').classList.remove('open'); $('#soundBtn').classList.remove('open'); },
     refreshSound() {
       const S = this.settings, pop = $('#soundPop');
@@ -884,7 +833,6 @@
       $('#soundBtn i').className = S.mute ? 'fa-solid fa-volume-xmark' : S.music ? 'fa-solid fa-music' : 'fa-solid fa-volume-low';
     },
 
-    closeMenu() { $('#menu').classList.remove('open'); $('#menuBtn').classList.remove('open'); },
     saveSettings() { store.set('settings', this.settings); },
 
     /* ======================= the scroll ======================= */
@@ -947,7 +895,7 @@
     /* ---------- start menu ---------- */
     goHome(chooser) {
       if (this.status === 'playing') this.status = 'paused';
-      $('#pauseVeil').classList.remove('open');
+      $('#pauseVeil')?.classList.remove('open');
       const resumable = this.status === 'paused' || this.status === 'intro';
       this.showHome({ resumable, chooser });
     },
@@ -968,11 +916,11 @@
         return `<button class="lvl${L === lv ? ' on' : ''}" data-level="${L}" ${locked ? 'disabled' : ''} title="${locked ? 'Locked' : r}">
           <b>${L}</b><span>${locked ? '<i class="fa-solid fa-lock"></i>' : esc(r)}</span></button>`;
       }).join('');
+      const midGame = this.status !== 'ready';
       this.scrollAdd(`
         <div class="title-tiles">${tiles}</div>
         <ul class="rules">
-          <li>Start at the <b>emerald square</b> and trace a line of Shakespeare, tile to neighbouring tile. Tap thy snake's head twice to step back.</li>
-          <li>A false word turneth <span class="crimson">crimson</span>; stray from the line and thy snake slideth back. Now and then a letter ahead lighteth up <b>emerald</b> to guide thee.</li>
+          <li>Start at the <b>emerald square</b> and trace the line of Shakespeare.</li>
           <li>The sea swalloweth the shore and the glass runneth two minutes, so be swift for more <b>ducats</b>.</li>
         </ul>
         <p class="rank">Thy rank: <b class="rank-name">${esc(RANKS[lv - 1])}</b> · level ${lv} · ${n} of ${all.length} mastered</p>
@@ -982,13 +930,34 @@
           <button class="btn ${resumable ? '' : 'primary'}" data-go="challenge"><i class="fa-solid fa-feather-pointed"></i> Bard's Challenge</button>
           <button class="btn" data-go="practice"><i class="fa-solid fa-book-open"></i> Quote Practice</button>
         </div>
-        ${resumable ? '<p class="small-note">Choosing a mode starts a new phrase.</p>' : ''}
-        ${this.fsOK ? '<div class="actions"><button class="btn small" data-fs><i class="fa-solid fa-expand"></i> Full screen</button></div>' : ''}`);
+        <div class="actions home-tools">
+          ${midGame ? '<button class="btn small" data-new><i class="fa-solid fa-scroll"></i> New phrase</button>' : ''}
+          <button class="btn small" data-reset><i class="fa-solid fa-rotate-left"></i> <span>Reset ducats &amp; rank</span></button>
+          ${this.fsOK ? '<button class="btn small icon" data-fs aria-label="Full screen" title="Full screen"><i class="fa-solid fa-expand"></i></button>' : ''}
+        </div>`);
       const inner = $('.sheet-inner');
       const fsb = inner.querySelector('[data-fs]');
       if (fsb) fsb.addEventListener('click', () => this.toggleFullscreen());
       const rb = inner.querySelector('[data-resume]');
       if (rb) rb.addEventListener('click', () => this.resume(), { once: true });
+      const nb = inner.querySelector('[data-new]');
+      if (nb) nb.addEventListener('click', () => { if (this.settings.music) SS.Audio.setMusic(true); this.nextPhrase(); }, { once: true });
+      const reset = inner.querySelector('[data-reset]');
+      reset.addEventListener('click', () => {
+        const label = reset.querySelector('span');
+        if (!reset.classList.contains('confirm')) {          // tap twice to confirm
+          reset.classList.add('confirm'); label.textContent = 'Tap again to reset';
+          clearTimeout(this._resetT);
+          this._resetT = setTimeout(() => { reset.classList.remove('confirm'); label.textContent = 'Reset ducats & rank'; }, 3000);
+          return;
+        }
+        this.total = 0; store.set('total', 0);
+        this.progress = { max: 1, done: [] }; this.saveProgress();
+        this.settings.level = 1; this.saveSettings();
+        this.caption(); this.updateHUD(true);
+        this.toast('Back to Scullion, with an empty purse');
+        this.showHome({ resumable, chooser: false });
+      });
       inner.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => {
         this.settings.level = +b.dataset.level; this.saveSettings();
         inner.querySelectorAll('[data-level]').forEach(x => x.classList.toggle('on', x === b));
@@ -1096,14 +1065,13 @@
       const retortDone = this.bard.say('retort-' + p.Id);
       if (this.promoted) retortDone.then(() => this.bard.say(line('promoted', 0).key));
 
-      if (this.practice) {
-        // just for fun: who said it?
-        const same = [...new Set(this.phrases.filter(x => x.play === p.play && x.speaker !== p.speaker).map(x => x.speaker))];
-        const pool = same.length ? same : [...new Set(this.phrases.map(x => x.speaker).filter(x => x !== p.speaker))];
-        ask(line('who'), SS.shuffle([p.speaker, pool[pickI(pool)]]), p.speaker, null);
-        return;
-      }
-      // Bard's Challenge: which of two plays? (+1 ducat)
+      const same = [...new Set(this.phrases.filter(x => x.play === p.play && x.speaker !== p.speaker).map(x => x.speaker))];
+      const pool = same.length ? same : [...new Set(this.phrases.map(x => x.speaker).filter(x => x !== p.speaker))];
+      const whoOptions = () => SS.shuffle([p.speaker, pool[pickI(pool)]]);
+      if (this.practice) { ask(line('who'), whoOptions(), p.speaker, null); return; }   // just for fun
+      // Bard's Challenge (+1 ducat): which of two plays? But if the line or retort names someone from the play,
+      // that would be too easy, so ask who said it instead.
+      if (givesAwayPlay(p)) { ask(line('who'), whoOptions(), p.speaker, b => this.bonusCoin(b)); return; }
       const others = [...new Set([...PLAY_POOL, ...this.plays.map(x => x.name)])].filter(n => n !== p.play);
       ask(line('question'), SS.shuffle([p.play, others[pickI(others)]]), p.play, b => this.bonusCoin(b));
     },

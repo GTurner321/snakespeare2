@@ -51,7 +51,7 @@
           for (const [dx, dy] of DIRS) if (!used.has(key(nx + dx, ny + dy))) free++;
           if (free === 0 && i < n - 1) continue;          // a dead end
           w += free * 0.25;
-          w *= Math.pow(0.5, touches);
+          w *= Math.pow(0.18, touches);          // tight turns are possible but uncommon
           opts.push({ x: nx, y: ny, d, w });
         }
         if (!opts.length) { ok = false; break; }
@@ -78,26 +78,31 @@
     const ring1 = [];
     path.forEach(p => around(p.x, p.y).forEach(k => { if (!land.has(k) && Math.random() < 0.64) { add(k); ring1.push(k); } }));
     ring1.forEach(k => { const [x, y] = k.split(',').map(Number); around(x, y).forEach(k2 => { if (!land.has(k2) && Math.random() < 0.45) add(k2); }); });
-    // now and then, a decoy arm of land built out to one side, which the route never uses;
-    // its letters are mostly borrowed from the phrase so it looks tempting
-    const spurs = Math.random() < 0.65 ? 1 + (Math.random() < 0.3 ? 1 : 0) : 0;
-    for (let sp = 0; sp < spurs; sp++) {
+    // About one island in three gets a decoy mass of land on one side, grown the same way as the island itself
+    // (round a hidden 'ghost' route that heads away from the real one). The route never uses it; half its
+    // letters are borrowed from the phrase so it looks tempting.
+    if (Math.random() < 0.34) {
+      const cx = path.reduce((t, p) => t + p.x, 0) / path.length, cy = path.reduce((t, p) => t + p.y, 0) / path.length;
       const coast = [...land.values()].filter(c => around(c.x, c.y).some(k => !land.has(k)));
-      if (!coast.length) break;
-      let c = coast[rnd(coast.length)];
-      const outs = DIRS.filter(([dx, dy]) => !land.has(key(c.x + dx, c.y + dy)));
-      let [dx, dy] = outs[rnd(outs.length)];
-      let x = c.x, y = c.y;
-      const steps = 6 + rnd(7);
-      for (let st = 0; st < steps; st++) {
-        if (Math.random() < 0.3) [dx, dy] = Math.random() < 0.5 ? [dy, -dx] : [-dy, dx];   // occasional bend
-        x += dx; y += dy;
-        const k = key(x, y);
-        if (!land.has(k)) { add(k); land.get(k).letter = Math.random() < 0.6 ? letters[rnd(letters.length)] : randLetter(); }
-        if (Math.random() < 0.4) {                                                       // a little width
-          const k2 = key(x + dy, y + dx);
-          if (!land.has(k2)) { add(k2); land.get(k2).letter = Math.random() < 0.5 ? letters[rnd(letters.length)] : randLetter(); }
+      // start from a coast square far from the island's middle, heading outwards
+      coast.sort((p, q) => Math.hypot(q.x - cx, q.y - cy) - Math.hypot(p.x - cx, p.y - cy));
+      const c = coast[rnd(Math.max(1, Math.ceil(coast.length / 4)))];
+      const outs = DIRS.filter(([dx, dy]) => !land.has(key(c.x + dx, c.y + dy)))
+        .sort((p, q) => (q[0] * (c.x - cx) + q[1] * (c.y - cy)) - (p[0] * (c.x - cx) + p[1] * (c.y - cy)));
+      if (outs.length) {
+        let [dx, dy] = outs[0], x = c.x, y = c.y;
+        const ghost = [];
+        for (let st = 0, n = 7 + rnd(6); st < n; st++) {
+          if (st > 1 && Math.random() < 0.25) [dx, dy] = Math.random() < 0.5 ? [dy, -dx] : [-dy, dx];
+          x += dx; y += dy;
+          if (land.get(key(x, y))?.isPath) break;
+          ghost.push(key(x, y));
         }
+        const decoy = k => { if (land.has(k)) return; add(k); if (Math.random() < 0.5) land.get(k).letter = letters[rnd(letters.length)]; };
+        ghost.forEach(decoy);
+        const g1 = [];
+        ghost.forEach(k => { const [gx, gy] = k.split(',').map(Number); around(gx, gy).forEach(k2 => { if (!land.has(k2) && Math.random() < 0.75) { decoy(k2); g1.push(k2); } }); });
+        g1.forEach(k => { const [gx, gy] = k.split(',').map(Number); around(gx, gy).forEach(k2 => { if (!land.has(k2) && Math.random() < 0.4) decoy(k2); }); });
       }
     }
     for (let pass = 0; pass < 2; pass++) {

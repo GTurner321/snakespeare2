@@ -1,4 +1,4 @@
-# Snakespeare (v8)
+# Snakespeare (v9)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -13,7 +13,7 @@ js/puzzle.js             path + island generator and the one-route-only solver
 js/board.js              canvas renderer: endless sea grid, island, snake, camera
 js/bard.js               Shakespeare's framed portrait + voice (recorded clips only)
 js/audio.js              music (6 tunes on viol or recorder, generated live; random per phrase) + sound effects
-js/game.js               game state, input, tide, scoring, menu, the unwinding scroll
+js/game.js               game state, input, tide, scoring, home screen, the unwinding scroll
 assets/quotes.csv        the quote bank (125 quotes from 21 plays; edit this)
 assets/passages.json     the lines around each quote, from the play (also js/passages.js)
 assets/shakespeare.jpg   the portrait
@@ -39,7 +39,7 @@ Hosted, it reads `assets/quotes.csv`; from disk it uses `js/quotes.js` (regenera
 Every quote's act, scene and speaker was checked against the MIT Complete Works. Passages for "Read the scene" come from the same text.
 
 Levels are ranks: Scullion, Groundling, Apprentice, Journeyman, Player, Merchant, Squire, Knight, Courtier, Master of the Revels.
-Master every quote in your top level (Bard's Challenge) to be promoted. Any unlocked level can be replayed from the start menu.
+Master every quote in your top level (Bard's Challenge) to be promoted. Any unlocked level can be replayed from the home screen.
 Progress, ducats and settings are kept in the browser (localStorage).
 
 ## Shakespeare's voice
@@ -55,14 +55,17 @@ Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/
   from the purse (no prize for that phrase, but the play bonus still counts), or see the line.
 - **Tide**: every 5 s, 2 % (first wave) then 3.4 % of shore squares sink, plus one wrong square beside the head when it has two or
   more free neighbours. It stops if the player carries on untimed.
-- **Reset** (menu) empties the purse and returns the player to level 1 (Scullion).
+- **Home screen**: the two modes, the level picker, Resume (mid-game), New phrase, Reset ducats & rank (tap twice), and full screen.
+  There is no separate menu or pause: the bar and the home screen cover everything.
 - **Bard's Challenge**: retort, then unroll to choose between two plays (+1 ducat), then the explanation and "Read the scene".
+  If the quote or retort names someone or somewhere from its play (`GIVEAWAYS` in `js/game.js`), the question is "who said it?" instead.
 - **Quote Practice**: any play, all levels, no glass and no ducats. Retort, then "Who spake these words?" (two choices, just for fun), then the explanation and "Read the scene".
 - **Wrong turns**: 4 s after first stepping off the true path, the snake slides back, one square at a time, to the last good square. Double-tap the head to step back one square.
 - **Letter reveals**: for each word of 5+ letters (after the first word), one letter of the word before it is a trigger;
-  reaching it on the true route lights a letter of the long word (never its first two) in emerald, with a gold ring. A phrase
+  landing on it on the true route makes a letter of the long word (never its first two) flash and then glow bright emerald, with a gold ring. A phrase
   with no 5-letter word gets one reveal on a 4-letter word, or failing that a 3-letter word.
-- **Islands**: each square has its own earthy green. Some islands grow a decoy arm off to one side that the route never uses.
+- **Islands**: each square has its own earthy green. About one island in three has a decoy mass of land on one side,
+  grown the same way as the island, which the route never uses. Tight turns are possible but uncommon.
 - **Read the scene**: passages always begin and end on whole sentences.
 - **Hints**: shelved for now (`HINTS_ENABLED` in `js/game.js`).
 - **Music**: a different tune on viol or recorder for each phrase: Greensleeves, Scarborough Fair, Drunken Sailor, London Bridge,
@@ -71,10 +74,10 @@ Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/
 
 ## Controls
 
-The bar's music button opens the sound panel: music on/off, new tune, effects on/off, voice on/off, all sound off (also under Sound in the menu).
+The bar: home, hourglass, ducat stack, purse, sound panel (music on/off, new tune, effects, voice, all sound off), auto-centring on/off, full screen.
 Each phrase opens on the whole island for 1 s, then zooms in to the snake over 3 s (fast, then slowing); the clock starts when it arrives.
 Tap a neighbouring square to grow the snake (the view recentres smoothly, keeping your zoom); tap any square of the snake
 (or Backspace) to step back. Drag anywhere else to look around; pinch (or ctrl + scroll / trackpad pinch, or + and −) to zoom.
-The crosshairs button on the bar turns auto-centring on or off. Arrow keys / WASD also move. P pauses. On a scroll, ↓ unrolls the next part.
+The crosshairs button on the bar turns auto-centring on or off. Arrow keys / WASD also move. On a scroll, ↓ unrolls the next part.
 
 `tools/snakespeare-voices.gs` is an Apps Script that makes all the voice clips in one go with ElevenLabs.
