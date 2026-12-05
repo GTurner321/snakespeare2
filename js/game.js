@@ -8,16 +8,16 @@
   const key = SS.cellKey, DIRS = SS.DIRS;
 
   /* ---------- tuning ---------- */
-  const TIME_LIMIT = 180;          // three minutes per game
+  const TIME_LIMIT = 120;          // two minutes per game
   const FULL_MARKS_TIME = 15;      // all ten ducats if finished within this
   const MAX_COINS = 10;            // ducats on offer per phrase
   const TIDE_INTERVAL = 5;         // a sinking wave every 5 seconds
-  const FIRST_WAVE_SHARE = 0.024;  // share of shore squares taken by the first wave
-  const WAVE_SHARE = 0.04;         // ...and by each later wave
+  const FIRST_WAVE_SHARE = 0.02;   // share of shore squares taken by the first wave
+  const WAVE_SHARE = 0.034;        // ...and by each later wave
   const FLASH_TIME = 1.8;          // seconds a square flashes before it sinks
   const HINTS_ENABLED = false;     // hints are shelved for now (code kept; set true to bring them back)
   const HINT_COST = 1;             // ducats per hint (the first hint of each phrase is free)
-  const WRONG_PATH_TIME = 5;       // seconds on a wrong path before the snake slides back
+  const WRONG_PATH_TIME = 4;       // seconds on a wrong path before the snake slides back
   const DOUBLE_TAP_MS = 450;       // two taps on the head within this = step back
   const OVERTIME_COST = 1;         // ducats to carry on after the glass runs out
   const INTRO_HOLD = 1;            // seconds showing the whole island
@@ -151,6 +151,7 @@
       this.practice = this.settings.mode === 'practice';   // practice: no glass, no ducats
       document.body.classList.toggle('practice', this.practice);
       this.wrongT = 0; this.retracting = false; this.retractT = 0; this.lastHeadTap = 0;
+      this.rings = []; this.aids = this.planAids();
       $('#pauseVeil').classList.remove('open');
       this.caption();
       this.renderPhrase();
@@ -298,13 +299,47 @@
       this.extend(k);
     },
 
+    /* Letter reveals. For each word of 5+ letters (after the first word), one letter of the word before it is a
+       trigger: reaching it on the true route lights up one letter of the long word (never its first two) in
+       emerald. A phrase with no such word still gets one, on a 4-letter word, or failing that a 3-letter word. */
+    planAids() {
+      const W = this.info.words, aids = [];
+      const len = w => w.end - w.start + 1;
+      const make = wi => {
+        const prev = W[wi - 1], w = W[wi];
+        const trig = []; for (let i = prev.start; i <= prev.end; i++) if (i > 0) trig.push(i);
+        if (!trig.length) trig.push(prev.start);
+        const rev = []; for (let i = w.start + 2; i <= w.end; i++) rev.push(i);
+        return { trigger: trig[pickI(trig)], reveal: rev[pickI(rev)], fired: false };
+      };
+      for (let wi = 1; wi < W.length; wi++) if (len(W[wi]) >= 5) aids.push(make(wi));
+      if (!aids.length) for (const min of [4, 3]) {
+        const cands = []; for (let wi = 1; wi < W.length; wi++) if (len(W[wi]) >= min) cands.push(wi);
+        if (cands.length) { aids.push(make(cands[pickI(cands)])); break; }
+      }
+      return aids;
+    },
+    checkAids() {
+      if (!this.aids || this.status !== 'playing') return;
+      const fw = this.firstWrong();
+      for (const a of this.aids) {
+        if (a.fired || this.route.length <= a.trigger || (fw >= 0 && fw <= a.trigger)) continue;
+        a.fired = true;
+        const c = this.land.get(this.pathKeys[a.reveal]);
+        if (!c || this.routeIndex.has(c.key)) continue;
+        c.revealed = true;
+        this.rings.push({ x: c.x, y: c.y, t0: performance.now() / 1000 });
+        SS.Audio.good();
+      }
+    },
+
     /* index of the first square that leaves the true path (-1 if the route is all good) */
     firstWrong() {
       for (let i = 1; i < this.route.length; i++) if (this.route[i] !== this.pathKeys[i]) return i;
       return -1;
     },
 
-    /* five seconds after first stepping off the true path, the snake slides back to the last good square */
+    /* four seconds after first stepping off the true path, the snake slides back to the last good square */
     checkWrongPath(dt) {
       const fw = this.firstWrong();
       if (fw < 0) { this.wrongT = 0; this.retracting = false; return; }
@@ -315,7 +350,7 @@
       }
       this.retractT -= dt;
       if (this.retractT > 0) return;
-      this.retractT = 0.14;                          // one square at a time, smoothly
+      this.retractT = 0.24;                          // one square at a time, unhurried
       this.truncate(this.route.length - 2);
       SS.Audio.step();
       if (this.firstWrong() < 0) { this.retracting = false; this.wrongT = 0; }
@@ -336,6 +371,7 @@
       this.spinning = false;
       SS.Audio.step();
       this.evaluate(true);
+      this.checkAids();
     },
 
     truncate(idx) {
@@ -863,7 +899,6 @@
       $('.sheet').style.height = '0px';
       this.pending = [];
       $('.unroll').hidden = true;
-      SS.Audio.unroll();
       this.updateHUD(true);
     },
 
@@ -881,7 +916,6 @@
       if (!p) return;
       $('.sheet-inner').appendChild(p);
       $('.unroll').hidden = !this.pending.length;
-      SS.Audio.unroll();
       this.fit();
       if (p._onReveal) p._onReveal(p);
     },
@@ -938,7 +972,8 @@
         <div class="title-tiles">${tiles}</div>
         <ul class="rules">
           <li>Start at the <b>emerald square</b> and trace a line of Shakespeare, tile to neighbouring tile. Tap thy snake's head twice to step back.</li>
-          <li>A false word turneth <span class="crimson">crimson</span>; stray from the line and thy snake slideth back. The sea swalloweth the shore, so be swift for more <b>ducats</b>.</li>
+          <li>A false word turneth <span class="crimson">crimson</span>; stray from the line and thy snake slideth back. Now and then a letter ahead lighteth up <b>emerald</b> to guide thee.</li>
+          <li>The sea swalloweth the shore and the glass runneth two minutes, so be swift for more <b>ducats</b>.</li>
         </ul>
         <p class="rank">Thy rank: <b class="rank-name">${esc(RANKS[lv - 1])}</b> · level ${lv} · ${n} of ${all.length} mastered</p>
         <div class="levels">${levels}</div>
@@ -1016,8 +1051,7 @@
           rd.disabled = true;
           const pp = this.scrollAdd(this.passageHTML(p));
           pp.querySelector('[data-next]').addEventListener('click', () => this.nextPhrase(), { once: true });
-          SS.Audio.unroll();
-        }, { once: true });
+            }, { once: true });
       };
       /* a two-way question; on answering, the explanation unrolls */
       const ask = (q, options, answer, onRight) => this.scrollAdd(`

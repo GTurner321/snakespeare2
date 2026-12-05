@@ -27,6 +27,18 @@
     return (h >>> 0) / 4294967296;
   }
   const lerp = (a, b, t) => a + (b - a) * t;
+  /* each island square gets its own earthy green, fixed by its position */
+  const shades = new Map();
+  function landShade(x, y) {
+    const k = x + ',' + y;
+    let c = shades.get(k);
+    if (!c) {
+      const h = 80 + hash(x, y, 21) * 28, sat = 24 + hash(x, y, 22) * 14, l = 50 + hash(x, y, 23) * 12;
+      c = `hsl(${h.toFixed(0)}, ${sat.toFixed(0)}%, ${l.toFixed(0)}%)`;
+      shades.set(k, c);
+    }
+    return c;
+  }
   const easeOut = t => 1 - Math.pow(1 - t, 3);
 
   class Board {
@@ -152,9 +164,9 @@
       const bd = Math.max(3, S * 0.09);
       for (const c of visible) {
         const n = !land.has(key(c.x, c.y - 1)), e = !land.has(key(c.x + 1, c.y)), s = !land.has(key(c.x, c.y + 1)), w = !land.has(key(c.x - 1, c.y));
-        let fill = C.land;
+        let fill = landShade(c.x, c.y);
         const ri = routeIdx.get(c.key);
-        if (c.pathIdx === 0) fill = C.start;
+        if (c.pathIdx === 0 || (c.revealed && ri === undefined)) fill = C.start;
         else if (ri !== undefined) fill = (wrong && ri >= wrong[0] && ri <= wrong[1]) ? C.wrong : C.picked;
         if (g.won && ri !== undefined) fill = '#fbe7a1';
         if (g.revealPath && c.isPath && ri === undefined) fill = '#fbe7a1';
@@ -185,7 +197,7 @@
         if (t < 1) {
           const k = 1 - easeOut(t), sz = S * 0.86 * k;
           ctx.globalAlpha = k;
-          ctx.fillStyle = C.land; roundRect(ctx, cx - sz / 2, cy - sz / 2, sz, sz, sz * 0.22); ctx.fill();
+          ctx.fillStyle = landShade(s.x, s.y); roundRect(ctx, cx - sz / 2, cy - sz / 2, sz, sz, sz * 0.22); ctx.fill();
           ctx.fillStyle = C.letter; ctx.font = `700 ${Math.round(S * 0.46 * k)}px Cinzel, Georgia, serif`;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.letter, cx, cy + S * 0.03);
           ctx.globalAlpha = 1;
@@ -203,6 +215,19 @@
         ctx.beginPath();
         g.pathKeys.forEach((k, i) => { const p = g.cellXY(k); const X = (p.x + 0.5) * S, Y = (p.y + 0.5) * S; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
         ctx.stroke(); ctx.restore();
+      }
+
+      /* ---- success rings round newly revealed letters ---- */
+      if (g.rings) for (let i = g.rings.length - 1; i >= 0; i--) {
+        const r = g.rings[i], t = (now - r.t0) / 1.1;
+        if (t >= 1) { g.rings.splice(i, 1); continue; }
+        const cx = (r.x + 0.5) * S, cy = (r.y + 0.5) * S;
+        for (const [d, w] of [[0, 4], [0.18, 2.5]]) {
+          const u = Math.max(0, Math.min(1, (t - d) / (1 - d)));
+          if (u <= 0) continue;
+          ctx.strokeStyle = `rgba(240, 194, 75, ${0.95 * (1 - u)})`; ctx.lineWidth = w;
+          ctx.beginPath(); ctx.arc(cx, cy, S * (0.35 + easeOut(u) * 0.75), 0, Math.PI * 2); ctx.stroke();
+        }
       }
 
       /* ---- hint ring ---- */
@@ -227,7 +252,7 @@
           ctx.fillStyle = g.won ? '#fff6cf' : '#ffffff';
           ctx.fillText(c.letter, cx, cy);
         } else {
-          ctx.fillStyle = c.pathIdx === 0 ? '#ffffff' : C.letter;
+          ctx.fillStyle = c.pathIdx === 0 || c.revealed ? '#ffffff' : C.letter;
           ctx.fillText(c.letter, cx, cy);
         }
       }

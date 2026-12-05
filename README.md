@@ -1,4 +1,4 @@
-# Snakespeare (v7)
+# Snakespeare (v8)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -49,20 +49,25 @@ Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/
 ## Rules as implemented (constants at the top of `js/game.js`)
 
 - **Ducats**: 10 on offer per phrase, shown as a stack beside the hourglass. One slips away at 15 s, then the other nine at even
-  steps until the glass runs out at 3:00. The first hint each phrase is free; later hints cost 1 ducat each. Naming the play: +1.
+  steps until the glass runs out at 2:00. The first hint each phrase is free; later hints cost 1 ducat each. Naming the play: +1.
   Won ducats fly one by one into the purse.
 - **Hourglass**: flashes gold in the last 20 s, red in the last 5 s. When it runs out, the player can carry on untimed for 1 ducat
   from the purse (no prize for that phrase, but the play bonus still counts), or see the line.
-- **Tide**: every 5 s, 2.4 % (first wave) then 4 % of shore squares sink, plus one wrong square beside the head when it has two or
+- **Tide**: every 5 s, 2 % (first wave) then 3.4 % of shore squares sink, plus one wrong square beside the head when it has two or
   more free neighbours. It stops if the player carries on untimed.
 - **Reset** (menu) empties the purse and returns the player to level 1 (Scullion).
 - **Bard's Challenge**: retort, then unroll to choose between two plays (+1 ducat), then the explanation and "Read the scene".
 - **Quote Practice**: any play, all levels, no glass and no ducats. Retort, then "Who spake these words?" (two choices, just for fun), then the explanation and "Read the scene".
-- **Wrong turns**: 5 s after first stepping off the true path, the snake slides back to the last good square. Double-tap the head to step back one square.
+- **Wrong turns**: 4 s after first stepping off the true path, the snake slides back, one square at a time, to the last good square. Double-tap the head to step back one square.
+- **Letter reveals**: for each word of 5+ letters (after the first word), one letter of the word before it is a trigger;
+  reaching it on the true route lights a letter of the long word (never its first two) in emerald, with a gold ring. A phrase
+  with no 5-letter word gets one reveal on a 4-letter word, or failing that a 3-letter word.
+- **Islands**: each square has its own earthy green. Some islands grow a decoy arm off to one side that the route never uses.
+- **Read the scene**: passages always begin and end on whole sentences.
 - **Hints**: shelved for now (`HINTS_ENABLED` in `js/game.js`).
 - **Music**: a different tune on viol or recorder for each phrase: Greensleeves, Scarborough Fair, Drunken Sailor, London Bridge,
   and two originals in period style (The Bard's Pavane, The Sea-Dog's Jig).
-- **Sounds**: stone grinding as scrolls unroll, a seagull when zooming out, a pig's snort when zooming in, coins clinking.
+- **Sounds**: a seagull when zooming out, a pig's snort when zooming in, coins clinking.
 
 ## Controls
 

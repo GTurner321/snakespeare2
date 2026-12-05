@@ -71,13 +71,35 @@
     const land = new Map();
     path.forEach((p, i) => land.set(key(p.x, p.y), { key: key(p.x, p.y), x: p.x, y: p.y, letter: letters[i], isPath: true, pathIdx: i }));
 
-    // Simple coastline: most squares beside the path are land (60%), the rest sea (so the route sometimes runs along
+    // Simple coastline: most squares beside the path are land (64%), the rest sea (so the route sometimes runs along
     // the shore), then a thinner second ring, then small inlets filled in.
     const add = k => { const [x, y] = k.split(',').map(Number); land.set(k, { key: k, x, y, letter: randLetter(), isPath: false, pathIdx: -1 }); };
     const around = (x, y) => DIRS.map(([dx, dy]) => key(x + dx, y + dy));
     const ring1 = [];
-    path.forEach(p => around(p.x, p.y).forEach(k => { if (!land.has(k) && Math.random() < 0.6) { add(k); ring1.push(k); } }));
-    ring1.forEach(k => { const [x, y] = k.split(',').map(Number); around(x, y).forEach(k2 => { if (!land.has(k2) && Math.random() < 0.35) add(k2); }); });
+    path.forEach(p => around(p.x, p.y).forEach(k => { if (!land.has(k) && Math.random() < 0.64) { add(k); ring1.push(k); } }));
+    ring1.forEach(k => { const [x, y] = k.split(',').map(Number); around(x, y).forEach(k2 => { if (!land.has(k2) && Math.random() < 0.45) add(k2); }); });
+    // now and then, a decoy arm of land built out to one side, which the route never uses;
+    // its letters are mostly borrowed from the phrase so it looks tempting
+    const spurs = Math.random() < 0.65 ? 1 + (Math.random() < 0.3 ? 1 : 0) : 0;
+    for (let sp = 0; sp < spurs; sp++) {
+      const coast = [...land.values()].filter(c => around(c.x, c.y).some(k => !land.has(k)));
+      if (!coast.length) break;
+      let c = coast[rnd(coast.length)];
+      const outs = DIRS.filter(([dx, dy]) => !land.has(key(c.x + dx, c.y + dy)));
+      let [dx, dy] = outs[rnd(outs.length)];
+      let x = c.x, y = c.y;
+      const steps = 6 + rnd(7);
+      for (let st = 0; st < steps; st++) {
+        if (Math.random() < 0.3) [dx, dy] = Math.random() < 0.5 ? [dy, -dx] : [-dy, dx];   // occasional bend
+        x += dx; y += dy;
+        const k = key(x, y);
+        if (!land.has(k)) { add(k); land.get(k).letter = Math.random() < 0.6 ? letters[rnd(letters.length)] : randLetter(); }
+        if (Math.random() < 0.4) {                                                       // a little width
+          const k2 = key(x + dy, y + dx);
+          if (!land.has(k2)) { add(k2); land.get(k2).letter = Math.random() < 0.5 ? letters[rnd(letters.length)] : randLetter(); }
+        }
+      }
+    }
     for (let pass = 0; pass < 2; pass++) {
       const fill = [];
       for (const c of land.values()) for (const k of around(c.x, c.y)) {
