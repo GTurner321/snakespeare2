@@ -772,7 +772,8 @@
       });
       this.bindSound();
       // full screen (hidden where the browser doesn't allow it, e.g. iPhone Safari)
-      const fsOK = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+      // the installed app already opens full screen, so the button is only for the browser
+      const fsOK = (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !this.isInstalled();
       const fsBtn = $('#fsBtn');
       fsBtn.hidden = !fsOK;
       const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;

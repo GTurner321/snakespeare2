@@ -1,4 +1,4 @@
-# Snakespeare (v15)
+# Snakespeare (v16)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -96,7 +96,7 @@ When the tide wins: "Here is the line thou sought", then the quote.
 
 Hosted on GitHub Pages (https), Snakespeare is an installable app: a "Get the app" button appears on the home scroll.
 On Android and in Chrome or Edge it opens the browser's install box; on iPhone and iPad it says to tap Share, then
-"Add to Home Screen". Installed, it opens full screen with its own icon and works offline (voice clips are saved
+"Add to Home Screen". Installed, it opens full screen (the full-screen buttons are hidden there) with its own icon and works offline (voice clips are saved
 as they are first played). Updates pushed to GitHub reach players the next time they open it online.
 After a big update, change `VERSION` in `sw.js` to clear old saved copies.
 
