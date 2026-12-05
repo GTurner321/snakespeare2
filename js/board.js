@@ -11,8 +11,8 @@
   const C = {
     sea: [90, 170, 218], seaHi: [120, 196, 236], seaDeep: [66, 142, 196], seaLine: 'rgba(40, 110, 160, 0.35)',
     sand: '#F3E39A', sandEdge: '#d9c470',
-    land: '#61E7A7', landLine: 'rgba(40, 150, 100, 0.35)', start: '#2bb56b', revealed: '#a4cc4c',
-    picked: '#bff3d8', wrong: '#f4b6bd', flash: '#eafff4',
+    land: '#61E7A7', landLine: 'rgba(40, 150, 100, 0.35)', start: '#3f9f5c', revealed: '#a4cc4c',
+    picked: '#a4cc4c', wrong: '#f4b6bd', flash: '#eafff4',
     letter: '#0b4a3b',
     snake: '#5f8799', snakeEdge: '#23394a', scale: 'rgba(28, 52, 66, 0.42)',
     gold: '#f0c24b'
@@ -202,7 +202,7 @@
         if (g.won && ri !== undefined) { fill = '#fbe7a1'; jewel = null; }
         if (g.revealPath && c.isPath && ri === undefined) { fill = '#fbe7a1'; jewel = null; }
         // start-of-game: head's neighbours flash to the start green
-        if (g.startFlash && g.startFlash.has(c.key) && Math.floor(now * 3.2) % 2 === 0) fill = C.start;
+        if (g.startFlash && g.startFlash.has(c.key)) fill = C.start;
         // doomed squares flash pale before sinking
         if (c.doomAt != null && Math.floor(now * 7) % 2 === 0) { fill = C.flash; jewel = null; }
         const lx = c.x * S + (w ? bd : 0), ly = c.y * S + (n ? bd : 0);

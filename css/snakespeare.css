@@ -234,7 +234,7 @@ button { font: inherit; color: inherit; }
 }
 .title-tiles .tile:first-child { background: var(--green); color: #fff; }
 .title-tiles .tile i { font-size: 1.3em; }
-.title-tiles .tile.jewel { color: #fff; background: #2bb56b; }
+.title-tiles .tile.jewel { color: #fff; background: #3f9f5c; }
 .title-tiles .tile:not(.jewel) { color: #0b3d2e; }
 @keyframes tileIn { from { transform: translateY(-14px) scale(.6); opacity: 0; } }
 .rules { margin: 0; padding-left: 22px; font-size: clamp(16px, 2.2vw, 19px); line-height: 1.36; }

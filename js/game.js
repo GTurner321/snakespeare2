@@ -14,11 +14,15 @@
   const TIDE_INTERVAL = 5;         // a sinking wave every 5 seconds
   const FIRST_WAVE_SHARE = 0.02;   // share of shore squares taken by the first wave
   const WAVE_SHARE = 0.034;        // ...and by each later wave
+  const START_STEP = 0.3;          // the start square's neighbours light in turn: right, down, left, up …
+  const START_ORDER = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  const START_SEQ = START_STEP * 4 * 2;   // … twice round; the tide's first wait begins after that
   const FLASH_TIME = 1.8;          // seconds a square flashes before it sinks
   const HINTS_ENABLED = false;     // hints are shelved for now (code kept; set true to bring them back)
   const HINT_COST = 1;             // ducats per hint (the first hint of each phrase is free)
   const WRONG_PATH_TIME = 3;       // seconds on a wrong path before the snake slides back
   const DOUBLE_TAP_MS = 450;       // two taps on the head within this = step back
+  const QUESTION_PAUSE = 700;      // ms between the retort and the spoken question
   const OVERTIME_COST = 1;         // ducats to carry on after the glass runs out
   const INTRO_HOLD = 1;            // seconds showing the whole island
   const INTRO_ZOOM = 3;            // seconds zooming in: fast at first, slowing at the end
@@ -71,6 +75,7 @@
 
   /* ---------- Shakespeare's short spoken prompts (voice clip: assets/voice/line-<group>-<n>.mp3) ---------- */
   const LINES = {
+    intro: ['Start at the emerald square and trace the line of Shakespeare. The sea swalloweth the shore, and the glass runneth two minutes, so be swift for more ducats.'],
     welcome: ['Come, let us begin!'],
     question: ['Which play, good friend?', 'Name the play, if thou canst!', 'Whence came these words?'],
     who: ['Who spake these words?', 'Whose tongue gave breath to this?', 'And who, pray, said it?'],
@@ -176,7 +181,7 @@
       this.routeIndex = new Map([[this.startKey, 0]]);
       this.blockedWord = -1; this.wrongRange = null;
       this.status = 'ready';
-      this.elapsed = 0; this.nextWave = TIDE_INTERVAL; this.waves = 0;
+      this.elapsed = 0; this.nextWave = START_SEQ + TIDE_INTERVAL; this.waves = 0;
       this.sinking = []; this.hint = null; this.hintsUsed = 0;
       this.headAnim = null; this.spinning = true; this.lastAngle = 0;
       this.won = false; this.revealPath = false; this.startFlash = null;
@@ -247,9 +252,10 @@
       }
       const early = this.status === 'playing' || this.status === 'ready' || this.status === 'intro';
       this.spinning = this.route.length === 1 && early;
-      if (this.route.length === 1 && this.elapsed < TIDE_INTERVAL && early) {
-        const s = this.cellXY(this.startKey);
-        this.startFlash = new Set(DIRS.map(([dx, dy]) => key(s.x + dx, s.y + dy)).filter(k => this.land.has(k)));
+      if (this.route.length === 1 && this.status === 'playing' && this.elapsed < START_SEQ) {
+        const s = this.cellXY(this.startKey), [dx, dy] = START_ORDER[Math.floor(this.elapsed / START_STEP) % 4];
+        const k = key(s.x + dx, s.y + dy);
+        this.startFlash = new Set(this.land.has(k) ? [k] : []);
       } else this.startFlash = null;
 
       if (this.status === 'intro') this.runIntro(dt);
@@ -918,6 +924,23 @@
       this.refreshMenu();
     },
 
+    /* the opening instructions, spoken once a session. Browsers block sound until the first tap, so if it
+       could not play yet, it tries again on the first tap on the home scroll that isn't a button. */
+    speakIntro() {
+      if (this.introSaid || this.introPlaying) return;
+      this.introPlaying = true;
+      this.bard.say(line('intro', 0).key).then(ok => { this.introPlaying = false; if (ok) this.introSaid = true; });
+    },
+    sayIntro() {
+      if (this.introSaid) return;
+      this.speakIntro();
+      if (this._introTap) return;
+      this._introTap = e => {
+        if (this.introSaid || e.target.closest('button')) return;
+        if ($('#modal').classList.contains('open') && $('.sheet-inner .title-tiles')) { SS.Audio.unlock(); this.speakIntro(); }
+      };
+      $('#modal').addEventListener('pointerdown', this._introTap);
+    },
     showHome({ resumable = false, chooser = false } = {}) {
       this.scrollOpen();
       if (chooser) return this.showPlayChooser();
@@ -950,6 +973,7 @@
           ${this.fsOK ? '<button class="btn small icon" data-fs aria-label="Full screen" title="Full screen"><i class="fa-solid fa-expand"></i></button>' : ''}
         </div>`);
       const inner = $('.sheet-inner');
+      this.sayIntro();
       const fsb = inner.querySelector('[data-fs]');
       if (fsb) fsb.addEventListener('click', () => this.toggleFullscreen());
       const rb = inner.querySelector('[data-resume]');
@@ -1015,6 +1039,7 @@
     /* ---------- end-of-game scroll: retort first, then (unrolled) the question and explanation ---------- */
     showResult(won) {
       const p = this.phrase;
+      const rid = this.resultId = (this.resultId || 0) + 1;
       this.scrollOpen();
       const where = `${esc(p.scene || '')}${p.speaker ? ` · ${esc(p.speaker)}` : ''}`;
       const explainHTML = verdict => `
@@ -1041,8 +1066,12 @@
         <p class="ask">${esc(q.text)}</p>
         <div class="choices">${options.map(o => `<button class="btn" data-opt="${esc(o)}">${esc(o)}</button>`).join('')}</div>`,
       { auto: false, onReveal: part => {
-        this.bard.say(q.key);
+        let answered = false;
+        // the question is spoken once the quote and retort have been, after a short pause
+        (this.speech || Promise.resolve(false)).then(sp => sp ? wait(QUESTION_PAUSE) : null)
+          .then(() => { if (!answered && rid === this.resultId) this.bard.say(q.key); });
         part.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => {
+          answered = true;
           const right = b.dataset.opt === answer;
           part.querySelectorAll('[data-opt]').forEach(x => { x.disabled = true; if (x.dataset.opt === answer) x.classList.add('right'); });
           if (!right) b.classList.add('wrong');
@@ -1060,7 +1089,7 @@
           <div class="score-line lost"><span class="plus">0</span> ducats <small>The tide came in · purse ${this.total.toLocaleString()}</small></div>
           <p class="quote">“${esc(p.phrase)}”</p>
           <p class="retort">${esc(t.text)}</p>`);
-        this.bard.say(t.key);
+        this.speech = this.bard.sayAll([t.key, 'quote-' + p.Id]);
         this.scrollAdd(explainHTML(), { auto: false, onReveal: wireNext });
         return;
       }
@@ -1076,8 +1105,9 @@
         ${score}
         <p class="quote">“${esc(p.phrase)}”</p>
         <p class="retort">${esc(p.retort || '')}</p>`);
-      const retortDone = this.bard.say('retort-' + p.Id);
-      if (this.promoted) retortDone.then(() => this.bard.say(line('promoted', 0).key));
+      this.speech = this.bard.sayAll(['quote-' + p.Id, 'retort-' + p.Id, this.promoted ? line('promoted', 0).key : null]);
+      // the question unrolls by itself once he has spoken, or straight away when there is no voice (the arrow still works sooner)
+      this.speech.then(() => { if (rid === this.resultId && this.pending.length && $('#modal').classList.contains('open')) this.scrollNext(); });
 
       const same = [...new Set(this.phrases.filter(x => x.play === p.play && x.speaker !== p.speaker).map(x => x.speaker))];
       const pool = same.length ? same : [...new Set(this.phrases.map(x => x.speaker).filter(x => x !== p.speaker))];

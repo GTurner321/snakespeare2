@@ -68,25 +68,42 @@
 
     setSpeaking(on) { this.el.classList.toggle('speaking', on); SS.Audio && SS.Audio.duck(on); }
 
-    /* say(key): play assets/voice/<key>.mp3 if it exists; resolves when done (or at once if missing) */
-    say(key) {
+    /* say(key): play assets/voice/<key>.mp3 if it exists. Resolves true if it was heard to the end,
+       false if missing, blocked, switched off or interrupted. */
+    say(key) { return this.sayAll([key]); }
+
+    /* sayAll(keys, gap): several clips one after another with a short breath between; anything new interrupts it */
+    async sayAll(keys, gap = 350) {
       const my = ++this.token;
       this.cancel();
-      if (!voiceOn || !key) return Promise.resolve();
+      let spoke = false;
+      for (let i = 0; i < keys.length; i++) {
+        if (my !== this.token || !voiceOn) break;
+        if (!keys[i]) continue;
+        if (spoke && gap) { await new Promise(r => setTimeout(r, gap)); if (my !== this.token) break; }
+        if (await this.play(keys[i], my)) spoke = true;
+      }
+      if (my === this.token) this.setSpeaking(false);
+      return spoke && my === this.token;
+    }
+
+    play(key, my) {
       return new Promise(res => {
         const a = new Audio('assets/voice/' + key + '.mp3');
         this.clip = a;
-        let started = false;
-        const end = () => { if (my === this.token) this.setSpeaking(false); res(); };
-        a.addEventListener('ended', end);
-        a.addEventListener('error', end);
-        a.play().then(() => { started = true; if (my === this.token) this.setSpeaking(true); }).catch(end);
-        setTimeout(() => { if (!started) { a.pause(); end(); } }, 2000);
+        let started = false, done = false;
+        const end = ok => { if (done) return; done = true; if (this.finish === end) this.finish = null; res(ok); };
+        this.finish = end;
+        a.addEventListener('ended', () => end(true));
+        a.addEventListener('error', () => end(false));
+        a.play().then(() => { started = true; if (my === this.token) this.setSpeaking(true); }).catch(() => end(false));
+        setTimeout(() => { if (!started) { a.pause(); end(false); } }, 2000);
       });
     }
 
     cancel() {
       if (this.clip) { this.clip.pause(); this.clip = null; }
+      if (this.finish) this.finish(false);
     }
     stop() { this.token++; this.cancel(); this.setSpeaking(false); }
   }

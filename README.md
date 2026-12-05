@@ -1,4 +1,4 @@
-# Snakespeare (v11)
+# Snakespeare (v13)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -45,6 +45,15 @@ Progress, ducats and settings are kept in the browser (localStorage).
 ## Shakespeare's voice
 
 Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/voice/`. Missing clips are simply silent.
+The list (277 clips) is the opening instructions, the short prompts and replies, and for every quote the quote itself
+(`quote-<Id>.mp3`) and its retort (`retort-<Id>.mp3`).
+
+When spoken: the instructions once a session on the home screen (on the first tap if the browser blocked sound);
+"Come, let us begin!" on starting; on completing a line, the quote then the retort, a short pause, then the question
+(the scroll unrolls to it by itself once he has spoken, or at once with the voice off; the options aren't read out), then the short reply ("Alack, not that one!").
+When the tide wins: "Here is the line thou sought", then the quote.
+
+`tools/snakespeare-voices.gs` (Google Apps Script) makes every clip with ElevenLabs into a Drive folder; instructions at its top.
 
 ## Rules as implemented (constants at the top of `js/game.js`)
 
@@ -53,7 +62,7 @@ Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/
   Won ducats fly one by one into the purse.
 - **Hourglass**: flashes gold in the last 20 s, red in the last 5 s. When it runs out, the player can carry on untimed for 1 ducat
   from the purse (no prize for that phrase, but the play bonus still counts), or see the line.
-- **Tide**: every 5 s, 2 % (first wave) then 3.4 % of shore squares sink, plus one wrong square beside the head when it has two or
+- **Tide**: its first 5 s wait begins after the start squares have lit twice round (2.4 s); then every 5 s, 2 % (first wave) then 3.4 % of shore squares sink, plus one wrong square beside the head when it has two or
   more free neighbours. It keeps going if the player carries on untimed,
   stopping by itself once only the route is left.
 - **Home screen**: the two modes, the level picker, Resume (mid-game), New phrase, Reset ducats & rank (tap twice), and full screen.
@@ -69,7 +78,8 @@ Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/
 - **Levels and missed quotes**: a quote that runs out of time, is skipped with New phrase, or is left unfinished stays unmastered.
   Bard's Challenge offers the quotes you haven't tried yet first, then brings the missed ones round again; promotion needs every
   quote in your top level mastered. Quote Practice never counts towards rank.
-- **Islands**: each square has its own earthy green; the start square is a bright plain green (like the Challenge button). The sea varies very slightly
+- **Islands**: each square has its own earthy green; the start square is a bright, slightly earthy green; the traced route and revealed letters
+  are yellow-green. At the start the squares beside the snake light in turn (right, down, left, up, twice round). The sea varies very slightly
   square to square and darkens a little further from the island. About one island in three has a decoy mass of land on one side,
   grown the same way as the island, which the route never uses. Tight turns are possible but uncommon.
 - **Read the scene**: passages always begin and end on whole sentences.
@@ -87,4 +97,3 @@ Tap a neighbouring square to grow the snake (with auto-centring on, the view rec
 (or Backspace) to step back. Drag anywhere else to look around; pinch (or ctrl + scroll / trackpad pinch, or + and −) to zoom.
 The crosshairs button on the bar turns auto-centring on or off. Arrow keys / WASD also move. On a scroll, ↓ unrolls the next part.
 
-`tools/snakespeare-voices.gs` is an Apps Script that makes all the voice clips in one go with ElevenLabs.
