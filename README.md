@@ -1,4 +1,4 @@
-# Snakespeare (v17)
+# Snakespeare (v18)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -48,14 +48,13 @@ Progress, ducats and settings are kept in the browser (localStorage).
 ## Shakespeare's voice
 
 Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/voice/`. Missing clips are simply silent.
-The list (167 clips) is the opening instructions, the short prompts and replies, the first reactions on completing a line
-(`praise-…`, e.g. "Well done, good friend!"), and every quote's retort (`retort-<Id>.mp3`).
-The quotes themselves are not spoken.
+The list (292 clips) is the opening instructions, the short prompts and replies, the first reactions on completing a line
+(`praise-…`, e.g. "Well done, good friend!"), and for every quote the quote itself (`quote-<Id>.mp3`) and its retort (`retort-<Id>.mp3`).
 
-When spoken: the instructions once a session on the home screen (on the first tap if the browser blocked sound);
-"Come, let us begin!" on starting; on completing a line, the first reaction, then the retort, a short pause, then the question
-(the scroll unrolls to it by itself once he has spoken, or at once with the voice off; the options aren't read out), then the short reply ("Alack, not that one!").
-When the tide wins: "Here is the line thou sought".
+When spoken: the instructions on the home screen, after the opening title's Enter button (browsers allow sound only after a tap);
+"Come, let us begin!" on starting; on completing a line, just the quote and the retort, close together (`SPEAK_CHATTER` in `js/game.js` turns the
+spoken reactions, questions and replies back on). The question unrolls by itself once he has spoken.
+When the tide wins: the quote.
 
 `tools/snakespeare-voices.gs` (Google Apps Script) makes every clip with ElevenLabs into a Drive folder; instructions at its top.
 
@@ -69,19 +68,23 @@ When the tide wins: "Here is the line thou sought".
 - **Tide**: its first 5 s wait begins after the start squares have lit four times round (0.4 s a square); then every 5 s, 2 % (first wave) then 3.4 % of shore squares sink, plus one wrong square beside the head when it has two or
   more free neighbours. It keeps going if the player carries on untimed,
   stopping by itself once only the route is left.
-- **Home screen**: the two modes, the level picker, Resume (mid-game), New phrase, Reset ducats & rank (tap twice), and full screen.
+- **Opening title**: the title and an Enter button (the tap lets the browser play sound).
+- **Home screen**: the two modes one above the other, the level picker (not on phones), then round icon buttons:
+  resume ▶, new phrase ⏭, reset ↺ (the first tap explains, the second does it), get the app, and full screen.
   There is no separate menu or pause: the bar and the home screen cover everything.
 - **Bard's Challenge**: retort, then unroll to choose between two plays (+1 ducat), then the explanation and "Read the scene".
   If the quote or retort names someone or somewhere from its play (`GIVEAWAYS` in `js/game.js`), the question is "who said it?" instead.
 - **Quote Practice**: any play, all levels, no glass and no ducats. Retort, then "Who spake these words?" (two choices, just for fun), then the explanation and "Read the scene".
-- **Wrong turns**: 2.5 s after first stepping off the true path, the snake slides back, one square at a time, to the last good square. Double-tap the head to step back one square.
+- **Wrong turns**: 2 s after first stepping off the true path, the snake slides back, one square at a time, to the last good square. Double-tap the head to step back one square.
 - **Letter reveals**: for each word of 5+ letters, the last letter of the word before it is the trigger;
   landing on it on the true route makes a letter of the long word (never its first two) flash once and then turn a bright yellow-green, with a gold ring.
   If the first word has 5+ letters, its second letter (the first square chosen) reveals one of its last two letters. A phrase
   with no 5-letter word gets one reveal on a 4-letter word, or failing that a 3-letter word.
-  Easier quotes get more (`AID_EXTRA`, `AID_AT_START` in `js/game.js`): level 1 has two letters showing as play begins and
-  two more triggered reveals; level 2 two more triggered; level 3 one more. Two reveals may fall in one word; never more than
-  45% of a quote's letters. Revealed squares flash twice, then stay yellow-green.
+  Easier quotes get more (`AID_EXTRA`, `AID_AT_START` in `js/game.js`): level 1 has two letters of its first word showing as play
+  begins (letters of later words only ever appear once the word before is finished) and two more triggered reveals; level 2 two more triggered; level 3 one more. Two reveals may fall in one word; never more than
+  45% of a quote's letters. Revealed squares flash white once, then stay yellow with a white rim and white letter.
+- **X marks the spot**: on levels 1 and 2 the final square wears a black badge with a white X (`X_MARK_LEVELS`).
+- **Promotion**: confetti, gold and a fanfare, and a note of what the new rank takes away (`PROMO_NOTES`).
 - **Levels and missed quotes**: a quote that runs out of time, is skipped with New phrase, or is left unfinished stays unmastered.
   Bard's Challenge offers the quotes you haven't tried yet first, then brings the missed ones round again; promotion needs every
   quote in your top level mastered. Quote Practice never counts towards rank.
@@ -105,8 +108,9 @@ After a big update, change `VERSION` in `sw.js` to clear old saved copies.
 
 ## Controls
 
-On phones (and in the installed app) the text and buttons are larger, the home scroll leaves out the portrait for room,
-and the scroll uses the whole screen.
+On phones (and in the installed app) the text, letters and buttons are much larger, the bar spans the screen (no coin
+stack; the hourglass is enough), the purse is a treasure chest, the portrait sits small above the scroll, and the level
+picker is left out (the rank is still shown).
 
 The bar: home, hourglass, ducat stack, purse, sound panel (music on/off, new tune, effects, voice, all sound off), auto-centring on/off (off by default), full screen.
 Each phrase opens on the whole island for 1 s, then zooms in to the snake over 3 s (fast, then slowing; always closer than the island view,

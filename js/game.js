@@ -20,11 +20,24 @@
   const FLASH_TIME = 1.8;          // seconds a square flashes before it sinks
   const HINTS_ENABLED = false;     // hints are shelved for now (code kept; set true to bring them back)
   const HINT_COST = 1;             // ducats per hint (the first hint of each phrase is free)
-  const WRONG_PATH_TIME = 2.5;     // seconds on a wrong path before the snake slides back
+  // phones get their own, bigger layout (html.phone in the CSS)
+  const isPhone = () => innerWidth <= 600 ||
+    (Math.min(screen.width, screen.height) <= 600 && matchMedia('(pointer: coarse)').matches && innerWidth < innerHeight);
+  const setPhone = () => document.documentElement.classList.toggle('phone', isPhone());
+  setPhone();
+  const WRONG_PATH_TIME = 2;       // seconds on a wrong path before the snake slides back
   const DOUBLE_TAP_MS = 450;       // two taps on the head within this = step back
   const QUESTION_PAUSE = 350;      // ms between the retort and the spoken question
   const AID_EXTRA = { 1: 2, 2: 2, 3: 1 };   // extra triggered letter reveals, by the quote's level
-  const AID_AT_START = { 1: 2 };            // letters already showing when play begins, by level
+  const AID_AT_START = { 1: 2 };            // letters of the first word already showing when play begins, by level
+  const X_MARK_LEVELS = 2;                  // levels up to this one show X marks the spot on the final square
+  const SPEAK_CHATTER = false;              // spoken reactions, questions and replies (off for a faster game; quote + retort only)
+  // what a new rank takes away, said on promotion
+  const PROMO_NOTES = {
+    2: 'No letters show at the start now: watch for them as thou goest.',
+    3: 'X no longer marks the spot, and fewer letters are revealed. Find the end thyself!',
+    4: 'From here, only the longer words reveal a letter.'
+  };
   const OVERTIME_COST = 1;         // ducats to carry on after the glass runs out
   const INTRO_HOLD = 1;            // seconds showing the whole island
   const INTRO_ZOOM = 3;            // seconds zooming in: fast at first, slowing at the end
@@ -124,7 +137,7 @@
       this.bindScroll();
       this.newPuzzle();
       this.measureFocus();
-      this.showHome();
+      this.showSplash();
 
       this.last = performance.now();
       requestAnimationFrame(t => this.loop(t));
@@ -186,6 +199,7 @@
       const s0 = this.cellXY(this.startKey);
       this.startRing = START_ORDER.map(([dx, dy]) => key(s0.x + dx, s0.y + dy)).filter(k => pz.land.has(k));
       this.startSeq = START_STEP * this.startRing.length * START_ROUNDS;
+      this.xMark = (parseInt(this.phrase && this.phrase.level, 10) || 1) <= X_MARK_LEVELS;
       this.elapsed = 0; this.nextWave = this.startSeq + TIDE_INTERVAL; this.waves = 0;
       this.sinking = []; this.hint = null; this.hintsUsed = 0;
       this.headAnim = null; this.spinning = true; this.lastAngle = 0;
@@ -384,13 +398,17 @@
         const o = opts[pickI(opts)];
         aids.push({ trigger: W[o.wi - 1].end, reveal: o.i, fired: false }); used.add(o.i);
       }
+      // letters showing from the start can only be in the first word (no word comes before it)
       for (let k = 0; k < atStart && aids.length < cap; k++) {
-        let opts = [];
-        for (let i = 2; i < n; i++) if (!used.has(i)) opts.push({ i, fresh: !hasAid(wordOf(i)) });
-        if (opts.some(o => o.fresh)) opts = opts.filter(o => o.fresh);
-        if (!opts.length) break;
-        const o = opts[pickI(opts)];
-        aids.push({ trigger: 0, reveal: o.i, fired: false }); used.add(o.i);   // trigger 0: shown as play begins
+        const opts = [];
+        if (W.length) for (let i = Math.max(2, W[0].start + 2); i <= W[0].end; i++) if (!used.has(i)) opts.push(i);
+        if (opts.length) { const i = opts[pickI(opts)]; aids.push({ trigger: 0, reveal: i, fired: false }); used.add(i); continue; }
+        // a short first word: make it one more reveal triggered by the end of the word before
+        const more = [];
+        for (let wi = 1; wi < W.length; wi++) for (let i = W[wi].start + 2; i <= W[wi].end; i++) if (!used.has(i)) more.push({ wi, i });
+        if (!more.length) break;
+        const o = more[pickI(more)];
+        aids.push({ trigger: W[o.wi - 1].end, reveal: o.i, fired: false }); used.add(o.i);
       }
       return aids;
     },
@@ -415,7 +433,7 @@
       return -1;
     },
 
-    /* two and a half seconds after first stepping off the true path, the snake slides back to the last good square */
+    /* two seconds after first stepping off the true path, the snake slides back to the last good square */
     checkWrongPath(dt) {
       const fw = this.firstWrong();
       if (fw < 0) { this.wrongT = 0; this.retracting = false; return; }
@@ -616,6 +634,9 @@
     renderPhrase() {
       const el = $('#phrase');
       el.innerHTML = '';
+      // on phones the letters are as big as the line allows: shorter quotes get bigger letters
+      const nL = this.info.letters.length;
+      el.style.fontSize = isPhone() ? (nL <= 16 ? '8.8vw' : nL <= 28 ? '7.6vw' : nL <= 42 ? '6.8vw' : '6.1vw') : '';
       $('#phrasePanel').className = '';
       const nodes = [];
       this.slots = [];
@@ -638,7 +659,9 @@
       el.appendChild(meas);
       const widths = nodes.map(n => n.getBoundingClientRect().width);
       const gap = parseFloat(getComputedStyle(meas).columnGap) || 12;
-      const avail = el.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(el.parentElement).paddingLeft || 0);
+      const panelCS = getComputedStyle(el.parentElement);
+      const maxPanel = isPhone() ? innerWidth - 12 : Math.min(innerWidth - 24, 920);
+      const avail = maxPanel - 2 * parseFloat(panelCS.paddingLeft || 0) - 2;
       const linesFor = maxW => {
         let lines = 1, cur = -1;
         for (const w of widths) {
@@ -822,7 +845,7 @@
       });
       this.toggleFullscreen = () => fsBtn.click();
       this.fsOK = !!fsOK;
-      window.addEventListener('resize', () => { this.renderPhrase(); if ($('#modal').classList.contains('open')) this.fit(); });
+      window.addEventListener('resize', () => { setPhone(); this.renderPhrase(); if ($('#modal').classList.contains('open')) this.fit(); });
     },
 
     useHint() {
@@ -837,6 +860,28 @@
       const cost = this.hintsUsed === 1 ? 'free' : `−${HINT_COST} ducat`;
       this.toast(p === this.route.length ? `The gilded square is next (${cost})` : `Thou hast strayed: return to the gilded square (${cost})`);
       this.updateHUD(true);
+    },
+
+    /* a shower of confetti and gold for a promotion */
+    celebrate() {
+      const box = document.createElement('div');
+      box.className = 'confetti';
+      const colours = ['#f3e39a', '#c9a13b', '#3f9f5c', '#d3d73a', '#b0172d', '#ffffff', '#56a5d6'];
+      for (let i = 0; i < 90; i++) {
+        const p = document.createElement('i');
+        p.style.left = (Math.random() * 100) + 'vw';
+        p.style.background = colours[i % colours.length];
+        p.style.animationDelay = (Math.random() * 0.9) + 's';
+        p.style.animationDuration = (2.2 + Math.random() * 1.6) + 's';
+        p.style.setProperty('--dx', (Math.random() * 40 - 20) + 'vw');
+        p.style.setProperty('--r', (Math.random() * 1440 - 720) + 'deg');
+        if (i % 5 === 0) p.className = 'coinbit';
+        box.appendChild(p);
+      }
+      document.body.appendChild(box);
+      SS.Audio.fanfare();
+      setTimeout(() => SS.Audio.fanfare(), 700);
+      setTimeout(() => box.remove(), 5000);
     },
 
     /* ---------- the app: installable from the home scroll (needs the hosted site; see README) ---------- */
@@ -861,6 +906,7 @@
     toast(msg, ms = 2600) {
       const t = $('#toast');
       t.textContent = msg; t.classList.add('show');
+      t.classList.toggle('top', $('#modal').classList.contains('open'));   // over a scroll, it pops up at the top
       clearTimeout(this._toastT);
       this._toastT = setTimeout(() => t.classList.remove('show'), ms);
     },
@@ -1004,6 +1050,7 @@
           <b>${L}</b><span>${locked ? '<i class="fa-solid fa-lock"></i>' : esc(r)}</span></button>`;
       }).join('');
       const midGame = this.status !== 'ready';
+      const tool = (name, icon, label) => `<button class="btn icon tool" data-tool="${name}" aria-label="${label}" title="${label}"><i class="fa-solid ${icon}"></i></button>`;
       this.scrollAdd(`
         <div class="title-tiles">${tiles}</div>
         <ul class="rules">
@@ -1012,43 +1059,20 @@
         </ul>
         <p class="rank">Thy rank: <b class="rank-name">${esc(RANKS[lv - 1])}</b> · level ${lv} · ${n} of ${all.length} mastered</p>
         <div class="levels">${levels}</div>
-        <div class="actions">
-          ${resumable ? '<button class="btn primary" data-resume><i class="fa-solid fa-play"></i> Resume</button>' : ''}
-          <button class="btn ${resumable ? '' : 'primary'}" data-go="challenge"><i class="fa-solid fa-feather-pointed"></i> Bard's Challenge</button>
+        <div class="modes">
+          <button class="btn primary" data-go="challenge"><i class="fa-solid fa-feather-pointed"></i> Bard's Challenge</button>
           <button class="btn" data-go="practice"><i class="fa-solid fa-book-open"></i> Quote Practice</button>
         </div>
-        <div class="actions home-tools">
-          ${midGame ? '<button class="btn small" data-new><i class="fa-solid fa-scroll"></i> New phrase</button>' : ''}
-          <button class="btn small" data-reset><i class="fa-solid fa-rotate-left"></i> <span>Reset ducats &amp; rank</span></button>
-          ${this.canInstall() ? '<button class="btn small" data-install><i class="fa-solid fa-download"></i> Get the app</button>' : ''}
-          ${this.fsOK ? '<button class="btn small icon" data-fs aria-label="Full screen" title="Full screen"><i class="fa-solid fa-expand"></i></button>' : ''}
+        <div class="home-tools">
+          ${resumable ? tool('resume', 'fa-play', 'Resume') : ''}
+          ${midGame ? tool('new', 'fa-forward', 'New phrase') : ''}
+          ${tool('reset', 'fa-rotate-left', 'Reset ducats and rank')}
+          ${this.canInstall() ? tool('install', 'fa-download', 'Get the app') : ''}
+          ${this.fsOK ? tool('fs', 'fa-expand', 'Full screen') : ''}
         </div>`);
       const inner = $('.sheet-inner');
       this.sayIntro();
-      const ib = inner.querySelector('[data-install]');
-      if (ib) ib.addEventListener('click', () => this.install());
-      const fsb = inner.querySelector('[data-fs]');
-      if (fsb) fsb.addEventListener('click', () => this.toggleFullscreen());
-      const rb = inner.querySelector('[data-resume]');
-      if (rb) rb.addEventListener('click', () => this.resume(), { once: true });
-      const nb = inner.querySelector('[data-new]');
-      if (nb) nb.addEventListener('click', () => { if (this.settings.music) SS.Audio.setMusic(true); this.nextPhrase(); }, { once: true });
-      const reset = inner.querySelector('[data-reset]');
-      reset.addEventListener('click', () => {
-        const label = reset.querySelector('span');
-        if (!reset.classList.contains('confirm')) {          // tap twice to confirm
-          reset.classList.add('confirm'); label.textContent = 'Tap again to reset';
-          clearTimeout(this._resetT);
-          this._resetT = setTimeout(() => { reset.classList.remove('confirm'); label.textContent = 'Reset ducats & rank'; }, 3000);
-          return;
-        }
-        this.total = 0; store.set('total', 0);
-        this.progress = { max: 1, done: [] }; this.saveProgress();
-        this.settings.level = 1; this.saveSettings();
-        this.caption(); this.updateHUD(true);
-        this.toast('Back to Scullion, with an empty purse');
-        this.showHome({ resumable, chooser: false });
-      });
+      this.wireTools(inner, resumable);
       inner.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => {
         this.settings.level = +b.dataset.level; this.saveSettings();
         inner.querySelectorAll('[data-level]').forEach(x => x.classList.toggle('on', x === b));
@@ -1061,6 +1085,55 @@
         if (b.dataset.go === 'practice') this.showPlayChooser();
         else this.begin('challenge', this.settings.play);
       }, { once: true }));
+    },
+
+    /* the icon buttons under the home scroll: the first tap says what will happen, the second does it
+       (full screen and the app install just happen; the browser asks about installing itself) */
+    wireTools(inner, resumable) {
+      const TIPS = {
+        resume: 'Tap again to return to thy phrase.',
+        new: 'Tap again for a new phrase. This one stays unmastered and will come round again.',
+        reset: 'Tap again to empty thy purse and go back to Scullion, level 1.'
+      };
+      const DO = {
+        resume: () => this.resume(),
+        new: () => { if (this.settings.music) SS.Audio.setMusic(true); this.nextPhrase(); },
+        reset: () => {
+          this.total = 0; store.set('total', 0);
+          this.progress = { max: 1, done: [] }; this.saveProgress();
+          this.settings.level = 1; this.saveSettings();
+          this.caption(); this.updateHUD(true);
+          this.toast('Back to Scullion, with an empty purse');
+          this.showHome({ resumable, chooser: false });
+        },
+        install: () => this.install(),
+        fs: () => this.toggleFullscreen()
+      };
+      let armed = null;
+      const disarm = () => { armed = null; inner.querySelectorAll('.tool').forEach(x => x.classList.remove('armed', 'confirm')); };
+      inner.querySelectorAll('.tool').forEach(b => b.addEventListener('click', () => {
+        const t = b.dataset.tool;
+        if (t === 'fs' || t === 'install') { disarm(); return DO[t](); }   // these ask for themselves
+        if (armed === t) { disarm(); return DO[t](); }
+        disarm(); armed = t;
+        b.classList.add('armed'); if (t === 'reset') b.classList.add('confirm');
+        this.toast(TIPS[t], 5000);                       // the explanation pops up over everything
+        clearTimeout(this._tipT); this._tipT = setTimeout(disarm, 5000);
+      }));
+    },
+
+    /* the opening title: one tap lets the browser play sound, so the instructions can then be spoken */
+    showSplash() {
+      this.scrollOpen();
+      $('#modal').classList.add('splash');
+      const tiles = 'SNAKESPEARE'.split('').map((ch, i) => i === 0
+        ? `<span class="tile jewel" style="--i:0"><i class="fa-solid fa-staff-snake" aria-label="S"></i></span>`
+        : `<span class="tile" style="--i:${i};background:${SS.Board.landShade(i * 3 + 7, 41)}">${ch}</span>`).join('');
+      this.scrollAdd(`
+        <div class="title-tiles big">${tiles}</div>
+        <p class="tagline">Trace a hidden line of Shakespeare across an island of letters, before the tide takes the shore.</p>
+        <div class="modes"><button class="btn primary enter" data-enter><i class="fa-solid fa-door-open"></i> Enter</button></div>`);
+      $('.sheet-inner [data-enter]').addEventListener('click', () => { SS.Audio.unlock(); this.showHome(); }, { once: true });
     },
 
     showPlayChooser() {
@@ -1121,7 +1194,7 @@
       { auto: false, onReveal: part => {
         let answered = false;
         // the question is spoken once the quote and retort have been, after a short pause
-        (this.speech || Promise.resolve(false)).then(sp => sp ? wait(QUESTION_PAUSE) : null)
+        if (SPEAK_CHATTER) (this.speech || Promise.resolve(false)).then(sp => sp ? wait(QUESTION_PAUSE) : null)
           .then(() => { if (!answered && rid === this.resultId) this.bard.say(q.key); });
         part.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => {
           answered = true;
@@ -1132,7 +1205,7 @@
           const v = line(right ? 'right' : 'wrong');
           const bonus = right && onRight ? ` +${QUIZ_BONUS} ducat` : '';
           wireNext(this.scrollAdd(explainHTML(`<p class="verdict ${right ? 'ok' : 'no'}">${esc(v.text)}${bonus}</p>`)));
-          this.bard.say(v.key);
+          if (SPEAK_CHATTER) this.bard.say(v.key);
         }, { once: true }));
       } });
 
@@ -1142,13 +1215,19 @@
           <div class="score-line lost"><span class="plus">0</span> ducats <small>The tide came in · purse ${this.total.toLocaleString()}</small></div>
           <p class="quote">“${esc(p.phrase)}”</p>
           <p class="retort">${esc(t.text)}</p>`);
-        this.speech = this.bard.sayAll([t.key]);
+        this.speech = this.bard.sayAll(SPEAK_CHATTER ? [t.key, 'quote-' + p.Id] : ['quote-' + p.Id], 80);
         this.scrollAdd(explainHTML(), { auto: false, onReveal: wireNext });
         return;
       }
 
       const pr = this.praise();
-      const promo = this.promoted ? `<p class="promo"><i class="fa-solid fa-crown"></i> Promoted to <b>${esc(RANKS[this.promoted - 1])}</b>!</p>` : '';
+      const promo = this.promoted ? `<div class="promo">
+          <div class="promo-crown"><i class="fa-solid fa-crown"></i></div>
+          <p class="promo-title">Promoted!</p>
+          <p class="promo-rank">Thou art now <b>${esc(RANKS[this.promoted - 1])}</b> · level ${this.promoted}</p>
+          ${PROMO_NOTES[this.promoted] ? `<p class="promo-note"><i class="fa-solid fa-circle-info"></i> ${esc(PROMO_NOTES[this.promoted])}</p>` : ''}
+        </div>` : '';
+      if (this.promoted) this.celebrate();
       const score = this.practice
         ? `<p class="practice-time">Traced in ${Math.round(this.elapsed)} seconds</p>`
         : `<div class="score-line"><span class="plus">+${this.points}</span> ducat${this.points === 1 ? '' : 's'}
@@ -1159,9 +1238,11 @@
         ${score}
         <p class="quote">“${esc(p.phrase)}”</p>
         <p class="retort">${esc(p.retort || '')}</p>`);
-      this.speech = this.bard.sayAll([pr.key, 'retort-' + p.Id, this.promoted ? line('promoted', 0).key : null]);
+      this.speech = this.bard.sayAll(SPEAK_CHATTER
+        ? [pr.key, 'quote-' + p.Id, 'retort-' + p.Id, this.promoted ? line('promoted', 0).key : null]
+        : ['quote-' + p.Id, 'retort-' + p.Id], 80);
       // the question unrolls by itself once he has spoken, or straight away when there is no voice (the arrow still works sooner)
-      this.speech.then(() => { if (rid === this.resultId && this.pending.length && $('#modal').classList.contains('open')) this.scrollNext(); });
+      this.speech.then(() => { if (!this.promoted && rid === this.resultId && this.pending.length && $('#modal').classList.contains('open')) this.scrollNext(); });
 
       const same = [...new Set(this.phrases.filter(x => x.play === p.play && x.speaker !== p.speaker).map(x => x.speaker))];
       const pool = same.length ? same : [...new Set(this.phrases.map(x => x.speaker).filter(x => x !== p.speaker))];
@@ -1235,15 +1316,15 @@
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault(); SS.installPrompt = e;
     const tools = document.querySelector('.home-tools');
-    if (tools && !tools.querySelector('[data-install]')) {
+    if (tools && !tools.querySelector('[data-tool="install"]')) {
       const b = document.createElement('button');
-      b.className = 'btn small'; b.dataset.install = '';
-      b.innerHTML = '<i class="fa-solid fa-download"></i> Get the app';
+      b.className = 'btn icon tool'; b.dataset.tool = 'install'; b.title = 'Get the app'; b.setAttribute('aria-label', 'Get the app');
+      b.innerHTML = '<i class="fa-solid fa-download"></i>';
       b.addEventListener('click', () => SS.Game.install());
-      tools.insertBefore(b, tools.querySelector('[data-fs]'));
+      tools.insertBefore(b, tools.querySelector('[data-tool="fs"]'));
     }
   });
-  window.addEventListener('appinstalled', () => { SS.installPrompt = null; document.querySelectorAll('[data-install]').forEach(b => b.remove()); });
+  window.addEventListener('appinstalled', () => { SS.installPrompt = null; document.querySelectorAll('[data-tool="install"]').forEach(b => b.remove()); });
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && window.top === window) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }

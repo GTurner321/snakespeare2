@@ -9,8 +9,8 @@
   --gilt: #c9a13b;
   --gilt-dark: #8d6a16;
   --wood: #7a4a22;
-  --green: #19C773;
-  --green-dark: #0f8a50;
+  --green: #3f9f5c;        /* the start square's earthy emerald, used for every bright green */
+  --green-dark: #2f8549;
   --crimson: #b0172d;
   --grey: #a8a8a8;
   --sea: #56A5D6;
@@ -29,8 +29,8 @@ button { font: inherit; color: inherit; }
 /* ---------------- phrase panel (translucent parchment over the grid) ---------------- */
 #phrasePanel {
   position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-  width: min(calc(100vw - 24px), 920px);
-  padding: 14px 18px 16px;
+  width: max-content; max-width: min(calc(100vw - 24px), 920px);   /* hugs the phrase */
+  padding: 12px 20px 14px;
   background: rgba(253, 246, 226, 0.84);
   -webkit-backdrop-filter: blur(8px) brightness(1.15);
   backdrop-filter: blur(8px) brightness(1.15);
@@ -92,9 +92,10 @@ button { font: inherit; color: inherit; }
 .hourglass .plate { fill: var(--wood); }
 .hourglass .post { stroke: var(--wood); stroke-width: 1.6; }
 @keyframes trickle { to { stroke-dashoffset: -4; } }
-.scores { display: flex; flex-direction: column; align-items: center; min-width: 58px; padding: 0 4px; }
+.scores { display: flex; align-items: center; gap: 5px; min-width: 70px; padding: 0 4px; }
+.chest { width: 40px; height: 33px; flex: none; filter: drop-shadow(0 1px 0 rgba(255,255,255,.5)); }
 .scores label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); font-family: var(--cinzel); }
-.scores span { font-family: var(--cinzel); font-weight: 900; font-size: 19px; font-variant-numeric: tabular-nums; }
+.scores span { font-family: var(--cinzel); font-weight: 900; font-size: 20px; font-variant-numeric: tabular-nums; color: #6b4410; }
 
 /* ---------------- menu (opens upward from the bar) ---------------- */
 #menu {
@@ -127,9 +128,10 @@ button { font: inherit; color: inherit; }
 #toast {
   position: fixed; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 82px); transform: translate(-50%, 10px);
   background: rgba(43, 29, 18, 0.88); color: #fff8e6; padding: 9px 16px; border-radius: 999px; font-size: 16px;
-  opacity: 0; pointer-events: none; transition: .25s; z-index: 25; white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis;
+  opacity: 0; pointer-events: none; transition: .25s; z-index: 90; white-space: normal; text-align: center; border-radius: 16px; width: max-content; max-width: min(460px, calc(100vw - 24px)); line-height: 1.35;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast.top { bottom: auto; top: max(14px, env(safe-area-inset-top)); }
 
 /* ---------------- pause veil ---------------- */
 #pauseVeil { position: fixed; inset: 0; display: none; place-items: center; z-index: 40;
@@ -147,9 +149,9 @@ button { font: inherit; color: inherit; }
 }
 .btn:hover:not(:disabled) { filter: brightness(1.04); }
 .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
-.btn.primary { background: linear-gradient(#2fd889, #14a862); color: #fff; border-color: #0d7a46; box-shadow: 0 3px 0 #0b6a3c; text-shadow: 0 1px 1px rgba(0, 0, 0, .25); }
+.btn.primary { background: linear-gradient(#4fb26c, #3f9f5c 55%, #368f51); color: #fff; border-color: #2a7a44; box-shadow: 0 3px 0 #236b3a; text-shadow: 0 1px 1px rgba(0, 0, 0, .25); }
 .btn i { margin-right: 6px; }
-.btn.right { background: linear-gradient(#2fd889, #14a862); color: #fff; border-color: #0d7a46; }
+.btn.right { background: linear-gradient(#4fb26c, #3f9f5c 55%, #368f51); color: #fff; border-color: #2a7a44; }
 .btn.wrong { background: linear-gradient(#e2707d, #b0172d); color: #fff; border-color: #7f0f20; }
 .btn:disabled { cursor: default; }
 .btn:disabled:not(.right):not(.wrong) { opacity: .45; }
@@ -249,8 +251,19 @@ button { font: inherit; color: inherit; }
 /* retort, promotion, level picker */
 .retort { font-size: clamp(18px, 2.4vw, 21px); font-style: italic; text-align: center; margin: 8px 0 0; line-height: 1.4; text-wrap: balance; }
 .retort::before { content: "❧ "; color: var(--gilt-dark); font-style: normal; }
-.promo { text-align: center; font-family: var(--cinzel); font-size: 18px; color: var(--gilt-dark); margin: 0 0 6px; animation: pop .7s; }
-.promo i { margin-right: 4px; }
+.promo { text-align: center; margin: 0 0 12px; padding: 12px 10px; border-radius: 14px; animation: pop .7s;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 236, 150, .9), rgba(255, 236, 150, .25) 70%); border: 2px solid var(--gilt); }
+.promo-crown { font-size: 40px; color: var(--gilt); filter: drop-shadow(0 2px 0 var(--gilt-dark)); animation: crown 1.6s ease-in-out infinite; }
+@keyframes crown { 50% { transform: translateY(-4px) rotate(-6deg); } }
+.promo-title { font-family: var(--cinzel); font-weight: 900; font-size: 30px; letter-spacing: .08em; color: var(--gilt-dark); margin: 2px 0; }
+.promo-rank { font-size: 19px; margin: 0 0 4px; }
+.promo-rank b { font-family: var(--cinzel); color: var(--green-dark); }
+.promo-note { font-size: 17px; font-style: italic; margin: 6px 0 0; color: var(--ink-soft); }
+.promo-note i { color: var(--gilt-dark); font-style: normal; margin-right: 4px; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: confetti linear forwards; }
+.confetti i.coinbit { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff2b5, #e0b64a 55%, #8d6a16) !important; }
+@keyframes confetti { to { transform: translate(var(--dx), 110vh) rotate(var(--r)); } }
 .rank { text-align: center; margin: 10px 0 6px; font-size: 17px; }
 .rank-name { font-family: var(--cinzel); color: var(--green-dark); }
 .levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
@@ -362,66 +375,82 @@ a.btn { text-decoration: none; color: inherit; display: inline-flex; align-items
 .sheet::-webkit-scrollbar { display: none; }
 
 /* home screen tools: new phrase, reset, full screen */
-.home-tools { margin-top: 10px; gap: 8px; }
+.modes { display: flex; flex-direction: column; gap: 10px; margin: 14px auto 0; width: min(100%, 360px); }
+.modes .btn { width: 100%; }
+.home-tools { display: flex; justify-content: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
 .btn.icon { width: 38px; height: 34px; padding: 0; display: inline-grid; place-items: center; }
+.btn.icon.tool { width: 50px; height: 50px; border-radius: 50%; font-size: 19px; }
+.btn.icon.tool.armed { box-shadow: 0 0 0 3px var(--gilt); }
+.tool-tip { text-align: center; font-size: 17px; font-style: italic; color: var(--ink-soft); min-height: 1.4em; margin: 8px 0 0; opacity: 0; transition: opacity .2s; }
+.tool-tip.show { opacity: 1; }
+.title-tiles.big .tile { font-size: clamp(16px, 4.6vw, 28px); width: clamp(26px, 7.2vw, 44px); height: clamp(30px, 8.4vw, 50px); }
+.tagline { text-align: center; font-size: 20px; font-style: italic; line-height: 1.4; margin: 6px 4px 4px; text-wrap: balance; }
+.btn.enter { font-size: 22px; padding: 14px 24px; }
 .btn.icon i { margin: 0; }
 .btn.confirm { background: linear-gradient(#f6d2d7, #e9a8b1); color: var(--crimson); border-color: var(--crimson); }
 
-/* ---------------- phones (and the installed app): bigger text and buttons, scroll uses the whole screen ---------------- */
-@media (max-width: 560px) {
-  #phrasePanel { top: max(8px, env(safe-area-inset-top)); width: calc(100vw - 16px); padding: 10px 8px 12px; }
-  #phrase { font-size: clamp(21px, 6.2vw, 28px); gap: .38em; }
-  #phrase .line { column-gap: .5em; }
-  #rankCaption { font-size: 12.5px; letter-spacing: .08em; margin: -2px 0 6px; }
+/* ---------------- phones (html.phone, set by js/game.js): big text and buttons, full-width bar and scroll ---------------- */
+html.phone #phrasePanel { top: max(8px, env(safe-area-inset-top)); max-width: calc(100vw - 12px); padding: 8px 14px 10px; border-radius: 14px; }
+html.phone #phrase { gap: .3em; }
+html.phone #phrase .line { column-gap: .45em; }
+html.phone #rankCaption { font-size: 11.5px; letter-spacing: .06em; margin: -2px 0 4px; }
 
-  #hud { gap: 7px; padding: 7px 9px; bottom: max(10px, env(safe-area-inset-bottom)); }
-  .round { width: 50px; height: 50px; font-size: 20px; }
-  .scores label { font-size: 11.5px; }
-  .scores span { font-size: 21px; }
-  #toast { font-size: 17px; padding: 11px 18px; max-width: calc(100vw - 32px); text-align: center; }
+html.phone #hud { left: 8px; right: 8px; transform: none; width: auto; justify-content: space-between; gap: 4px;
+  padding: 8px 10px; bottom: max(8px, env(safe-area-inset-bottom)); }
+html.phone .round { width: 58px; height: 58px; font-size: 24px; }
+html.phone #coins { display: none; }
+html.phone .hourglass svg { width: 34px; height: 52px; }
+html.phone .chest { width: 50px; height: 41px; }
+html.phone .scores span { font-size: 26px; }
+html.phone #toast { font-size: 18px; padding: 12px 18px; max-width: calc(100vw - 32px); text-align: center; }
+html.phone #soundPop { width: calc(100vw - 16px); bottom: calc(max(8px, env(safe-area-inset-bottom)) + 92px); }
+html.phone .snd { font-size: 15px; min-height: 76px; }
+html.phone .snd i { font-size: 26px; }
+html.phone .now-playing { font-size: 17px; }
 
-  #modal { padding: max(6px, env(safe-area-inset-top)) 4px max(6px, env(safe-area-inset-bottom)); }
-  .stage { gap: 4px; }
-  .portrait-wrap { --s: .42; }
-  .scroll { width: calc(100% - 24px); }
-  .sheet { margin: -6px 6px; }
-  .sheet-inner { padding: 16px 12px 16px; }
-  .unroll { width: 56px; height: 56px; font-size: 23px; }
+html.phone #modal { padding: max(6px, env(safe-area-inset-top)) 4px max(6px, env(safe-area-inset-bottom)); }
+html.phone .stage { flex-direction: column; align-items: center; gap: 2px; }
+html.phone .portrait-wrap { --s: .5; }
+html.phone #modal.home .portrait-wrap, html.phone #modal.splash .portrait-wrap { --s: .38; }
+html.phone .scroll { width: calc(100vw - 28px); }
+html.phone .sheet { margin: -6px 6px; }
+html.phone .sheet-inner { padding: 16px 12px 18px; }
+html.phone .unroll { width: 58px; height: 58px; font-size: 24px; }
 
-  #modal.home .bard-slot { display: none; }
-  .title-tiles { gap: 2px; margin-bottom: 12px; }
-  .title-tiles .tile { width: 7vw; height: 8.2vw; max-width: 34px; max-height: 40px; font-size: clamp(15px, 5.2vw, 22px); }
-  .rules { font-size: 19px; line-height: 1.38; padding-left: 20px; }
-  .rank { font-size: 19px; }
-  .levels { gap: 6px; }
-  .lvl { min-height: 58px; font-size: 12.5px; }
-  .lvl b { font-size: 21px; }
-  .btn { font-size: 18px; padding: 14px 22px; min-height: 52px; }
-  .btn.small { font-size: 16px; padding: 11px 16px; min-height: 46px; }
-  .actions { gap: 10px; margin-top: 14px; }
-  .actions .btn { flex: 1 1 auto; }
+html.phone .title-tiles { gap: 2px; margin-bottom: 12px; }
+html.phone .title-tiles .tile { width: 7.4vw; height: 8.6vw; max-width: 36px; max-height: 42px; font-size: clamp(16px, 5.6vw, 24px); }
+html.phone .rules { font-size: 20px; line-height: 1.38; padding-left: 20px; }
+html.phone .rank { font-size: 20px; }
+html.phone .levels { display: none; }
+html.phone .btn { font-size: 20px; padding: 15px 22px; min-height: 58px; }
+html.phone .btn.small { font-size: 17px; padding: 12px 16px; min-height: 50px; }
+html.phone .btn.icon.tool { width: 60px; height: 60px; min-height: 60px; padding: 0; font-size: 24px; }
+html.phone .modes { width: 100%; }
+html.phone .tool-tip { font-size: 18px; }
+html.phone .tagline { font-size: 21px; }
+html.phone .btn.enter { font-size: 24px; min-height: 66px; }
+html.phone .actions { gap: 10px; margin-top: 14px; }
+html.phone .actions .btn { flex: 1 1 auto; }
 
-  .praise { font-size: 21px; }
-  .score-line { font-size: 19px; }
-  .score-line .plus { font-size: 40px; }
-  .score-line small { font-size: 17px; }
-  .quote { font-size: 21px; }
-  .retort, .gloss { font-size: 20.5px; }
-  .ask { font-size: 23px; }
-  .verdict { font-size: 23px; }
-  .where { font-size: 16.5px; }
-  .context, .lead { font-size: 19px; line-height: 1.45; }
-  .small-note, .practice-time { font-size: 17px; }
-  .choices .btn, .plays .btn { font-size: 17px; padding: 14px 10px; min-height: 58px; }
-  .plays .btn small { font-size: 15px; }
-  .passage { font-size: 18px; }
-  .spk { font-size: 14.5px; }
+html.phone .score-line { font-size: 20px; }
+html.phone .score-line .plus { font-size: 42px; }
+html.phone .score-line small { font-size: 18px; }
+html.phone .praise { font-size: 22px; }
+html.phone .quote { font-size: 23px; }
+html.phone .retort, html.phone .gloss { font-size: 22px; }
+html.phone .ask, html.phone .verdict { font-size: 24px; }
+html.phone .where { font-size: 17px; }
+html.phone .context, html.phone .lead { font-size: 20px; line-height: 1.45; }
+html.phone .small-note, html.phone .practice-time { font-size: 18px; }
+html.phone .choices .btn, html.phone .plays .btn { font-size: 18px; padding: 14px 10px; min-height: 62px; }
+html.phone .plays { grid-template-columns: 1fr; }
+html.phone .plays .btn small { font-size: 15px; }
+html.phone .passage { font-size: 19px; }
+html.phone .spk { font-size: 15px; }
+html.phone .promo-title { font-size: 34px; }
+html.phone .promo-rank { font-size: 21px; }
+html.phone .promo-note { font-size: 19px; }
 
-  #soundPop { width: calc(100vw - 24px); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 86px); }
-  .snd { font-size: 14px; min-height: 70px; }
-  .snd i { font-size: 24px; }
-  .now-playing { font-size: 16px; }
-}
 /* very short screens (phones on their side): keep the portrait small beside the scroll */
 @media (max-height: 520px) and (min-width: 561px) {
   .portrait-wrap { --s: .5; }

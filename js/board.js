@@ -11,7 +11,7 @@
   const C = {
     sea: [90, 170, 218], seaHi: [120, 196, 236], seaDeep: [66, 142, 196], seaLine: 'rgba(40, 110, 160, 0.35)',
     sand: '#F3E39A', sandEdge: '#d9c470',
-    land: '#61E7A7', landLine: 'rgba(40, 150, 100, 0.35)', start: '#3f9f5c', revealed: '#bcd23a',
+    land: '#61E7A7', landLine: 'rgba(40, 150, 100, 0.35)', start: '#3f9f5c', revealed: '#d3d73a',
     picked: '#bcd23a', wrong: '#f4b6bd', flash: '#eafff4',
     letter: '#0b4a3b',
     snake: '#5f8799', snakeEdge: '#23394a', scale: 'rgba(28, 52, 66, 0.42)',
@@ -198,7 +198,7 @@
         const ri = routeIdx.get(c.key);
         if (c.pathIdx === 0) fill = C.start;                          // the start square, always
         else if (ri !== undefined) fill = (wrong && ri >= wrong[0] && ri <= wrong[1]) ? C.wrong : C.picked;
-        else if (c.revealed) { const t = now - (c.revealedAt || 0); fill = (t < 0.3 || (t > 0.55 && t < 0.85)) ? '#fffbcf' : C.revealed; }   // two flashes, then yellow-green
+        else if (c.revealed) { fill = (now - (c.revealedAt || 0) < 0.22) ? '#ffffff' : C.revealed; }   // a quick white flash, then yellow
         if (g.won && ri !== undefined) { fill = '#fbe7a1'; jewel = null; }
         if (g.revealPath && c.isPath && ri === undefined) { fill = '#fbe7a1'; jewel = null; }
         // start-of-game: head's neighbours flash to the start green
@@ -211,6 +211,12 @@
         roundRectPartial(ctx, lx, ly, lw, lh, S * 0.22, n && w, n && e, s && e, s && w);
         ctx.fill();
         if (jewel) drawFacets(ctx, lx, ly, lw, lh, S);
+        if (c.revealed && ri === undefined && !g.won && fill === C.revealed) {    // a white rim makes revealed letters stand out
+          const m = S * 0.07;
+          ctx.lineWidth = S * 0.07; ctx.strokeStyle = '#ffffff';
+          roundRectPartial(ctx, c.x * S + m, c.y * S + m, S - 2 * m, S - 2 * m, S * 0.18, true, true, true, true);
+          ctx.stroke();
+        }
       }
       // faint tile lines inside the island
       ctx.strokeStyle = C.landLine; ctx.lineWidth = 1;
@@ -278,14 +284,26 @@
       ctx.font = `700 ${fs}px Cinzel, Georgia, serif`;
       for (const c of visible) {
         const cx = (c.x + 0.5) * S, cy = (c.y + 0.53) * S;
-        if (routeIdx.has(c.key)) {
+        if (routeIdx.has(c.key) || (c.revealed && !g.won)) {
           ctx.lineWidth = Math.max(3, S * 0.08); ctx.strokeStyle = 'rgba(18,38,50,0.9)'; ctx.lineJoin = 'round';
           ctx.strokeText(c.letter, cx, cy);
           ctx.fillStyle = g.won ? '#fff6cf' : '#ffffff';
           ctx.fillText(c.letter, cx, cy);
         } else {
-          ctx.fillStyle = c.pathIdx === 0 ? '#ffffff' : C.letter;   // revealed letters stay dark on their yellow-green
+          ctx.fillStyle = c.pathIdx === 0 ? '#ffffff' : C.letter;
           ctx.fillText(c.letter, cx, cy);
+        }
+      }
+      // X marks the spot: the final square of the line, on the easiest levels
+      if (g.xMark && g.pathKeys && !g.won) {
+        const end = land.get(g.pathKeys[g.pathKeys.length - 1]);
+        if (end) {
+          const r = S * 0.19, bx = (end.x + 0.79) * S, by = (end.y + 0.21) * S, a = r * 0.48;
+          ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2);
+          ctx.fillStyle = '#111'; ctx.fill();
+          ctx.lineWidth = Math.max(1.5, S * 0.025); ctx.strokeStyle = '#ffffff'; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(bx - a, by - a); ctx.lineTo(bx + a, by + a); ctx.moveTo(bx + a, by - a); ctx.lineTo(bx - a, by + a);
+          ctx.lineWidth = Math.max(2, S * 0.05); ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt';
         }
       }
       ctx.restore();
