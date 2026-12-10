@@ -1,4 +1,4 @@
-# Snakespeare (v18)
+# Snakespeare (v24)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -47,12 +47,16 @@ Progress, ducats and settings are kept in the browser (localStorage).
 
 ## Shakespeare's voice
 
+One audio player is woken by the Enter tap and used for every clip (phones only allow sound from a player started by a tap);
+the quote and retort clips are fetched as each phrase begins, and a clip gets up to 8 s to start.
+
 Recorded clips only: put MP3s named as in `assets/voice/lines.csv` into `assets/voice/`. Missing clips are simply silent.
 The list (292 clips) is the opening instructions, the short prompts and replies, the first reactions on completing a line
 (`praise-…`, e.g. "Well done, good friend!"), and for every quote the quote itself (`quote-<Id>.mp3`) and its retort (`retort-<Id>.mp3`).
 
-When spoken: the instructions on the home screen, after the opening title's Enter button (browsers allow sound only after a tap);
-"Come, let us begin!" on starting; on completing a line, just the quote and the retort, close together (`SPEAK_CHATTER` in `js/game.js` turns the
+When spoken: the instructions once a session on the home screen (not again on returning home), after the opening title's Enter button (browsers allow sound only after a tap);
+"Come, let us begin!" on starting; on completing a line, just the quote and the retort, back to back (the little silence at the end of each clip is skipped);
+with the voice on, the retort is heard rather than written on the scroll (it appears if its clip doesn't play) (`SPEAK_CHATTER` in `js/game.js` turns the
 spoken reactions, questions and replies back on). The question unrolls by itself once he has spoken.
 When the tide wins: the quote.
 
@@ -61,7 +65,8 @@ When the tide wins: the quote.
 ## Rules as implemented (constants at the top of `js/game.js`)
 
 - **Ducats**: 10 on offer per phrase, shown as a stack beside the hourglass. One slips away at 15 s, then the other nine at even
-  steps until the glass runs out at 2:00. The first hint each phrase is free; later hints cost 1 ducat each. Naming the play: +1.
+  steps until the glass runs out. The glass is 45 s plus 4 s a letter, rounded to 5 s, between 1 and 2 minutes
+  (the first, guided phrase always gets 2). The first hint each phrase is free; later hints cost 1 ducat each. Naming the play: +1.
   Won ducats fly one by one into the purse.
 - **Hourglass**: flashes gold in the last 20 s, red in the last 5 s. When it runs out, the player can carry on untimed for 1 ducat
   from the purse (no prize for that phrase, but the play bonus still counts), or see the line.
@@ -70,25 +75,32 @@ When the tide wins: the quote.
   stopping by itself once only the route is left.
 - **Opening title**: the title and an Enter button (the tap lets the browser play sound).
 - **Home screen**: the two modes one above the other, the level picker (not on phones), then round icon buttons:
-  resume ▶, new phrase ⏭, reset ↺ (the first tap explains, the second does it), get the app, and full screen.
+  resume ▶, new phrase ⏭, reset ↺, guide ? (the next phrase comes with the first-game guide) (the first tap explains, the second does it), get the app, and full screen.
+- **Scroll buttons**: icons throughout (read the scene, home, next ⏩; show the line, carry on). Those that change things explain
+  on the first tap and act on the second; Next acts at once.
+- **Look**: the phrase is on a torn scrap of parchment with a deep shadow; the bar is a light oak plank; the snake is olive with dark
+  saddle markings, a spade-shaped head and amber slit-pupilled eyes.
   There is no separate menu or pause: the bar and the home screen cover everything.
 - **Bard's Challenge**: retort, then unroll to choose between two plays (+1 ducat), then the explanation and "Read the scene".
   If the quote or retort names someone or somewhere from its play (`GIVEAWAYS` in `js/game.js`), the question is "who said it?" instead.
 - **Quote Practice**: any play, all levels, no glass and no ducats. Retort, then "Who spake these words?" (two choices, just for fun), then the explanation and "Read the scene".
 - **Wrong turns**: 2 s after first stepping off the true path, the snake slides back, one square at a time, to the last good square. Double-tap the head to step back one square.
-- **Letter reveals**: for each word of 5+ letters, the last letter of the word before it is the trigger;
-  landing on it on the true route makes a letter of the long word (never its first two) flash once and then turn a bright yellow-green, with a gold ring.
-  If the first word has 5+ letters, its second letter (the first square chosen) reveals one of its last two letters. A phrase
-  with no 5-letter word gets one reveal on a 4-letter word, or failing that a 3-letter word.
-  Easier quotes get more (`AID_EXTRA`, `AID_AT_START` in `js/game.js`): level 1 has two letters of its first word showing as play
-  begins (letters of later words only ever appear once the word before is finished) and two more triggered reveals; level 2 two more triggered; level 3 one more. Two reveals may fall in one word; never more than
-  45% of a quote's letters. Revealed squares flash white once, then stay yellow with a white rim and white letter.
-- **X marks the spot**: on levels 1 and 2 the final square wears a black badge with a white X (`X_MARK_LEVELS`).
+- **Letter reveals (helpers)**: when the head lands on the last letter of a word (on the true route), letters of the next word are
+  revealed: they flash white once, then stay yellow with a white rim and white letter, with a gold ring. How many depends on the
+  quote's level and the word's length (`REVEALS` in `js/game.js`): levels 1–2 reveal 1 letter of a 3–4 letter word, 2 of a 5–6 letter
+  word and 3 of a 7+ letter word; levels 3–4 reveal 0 / 1 / 2; levels 5+ 0 / 1 / 1. A word's first letter is never revealed, and
+  never more than half the quote. The first word has no word before it: on level 1 its helpers show as play begins; on later
+  levels, if it is long, its second letter (the first square chosen) is the trigger. A quote with no helpers at all gets one on a
+  4- or 3-letter word.
+- **First game**: the very first phrase a player tries is a short one, with the full two minutes, no circling start squares, and a
+  coach note above the bar, one note per square chosen (never on a timer): tap the glowing square; choose from the glowing squares; wrong turns cost nothing; the bright squares
+  are helpers; pinch, drag and the crosshairs. It is not shown again (`snakespeare.tutored` in the browser), unless the ? icon on the home scroll asks for it.
 - **Promotion**: confetti, gold and a fanfare, and a note of what the new rank takes away (`PROMO_NOTES`).
 - **Levels and missed quotes**: a quote that runs out of time, is skipped with New phrase, or is left unfinished stays unmastered.
   Bard's Challenge offers the quotes you haven't tried yet first, then brings the missed ones round again; promotion needs every
   quote in your top level mastered. Quote Practice never counts towards rank.
-- **Islands**: each square has its own earthy green; the start square is a bright, slightly earthy green; the traced route and revealed letters
+- **Islands**: a little bigger than before; now and then (6 in 10) one to three smaller islands lie nearby, never touching the main
+  one, so the route never reaches them. Each square has its own earthy green; the start square is a bright, slightly earthy green; the traced route and revealed letters
   are yellow-green. At the start the land squares beside the snake light in turn (right, down, left, up; sea skipped), four times round. The sea varies very slightly
   square to square and darkens a little further from the island. About one island in three has a decoy mass of land on one side,
   grown the same way as the island, which the route never uses. Tight turns are possible but uncommon.
@@ -117,5 +129,5 @@ Each phrase opens on the whole island for 1 s, then zooms in to the snake over 3
 otherwise at your last zoom); the clock starts when it arrives.
 Tap a neighbouring square to grow the snake (with auto-centring on, the view recentres smoothly, keeping your zoom); tap any square of the snake
 (or Backspace) to step back. Drag anywhere else to look around; pinch (or ctrl + scroll / trackpad pinch, or + and −) to zoom.
-The crosshairs button on the bar turns auto-centring on or off. Arrow keys / WASD also move. On a scroll, ↓ unrolls the next part.
+The crosshairs on the bar glide the view back to the snake's head; a second tap soon after turns auto-centring on or off. Arrow keys / WASD also move. On a scroll, ↓ unrolls the next part.
 

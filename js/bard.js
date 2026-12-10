@@ -9,6 +9,8 @@
 (function () {
   const SS = (window.SS = window.SS || {});
   let voiceOn = true;
+  // a moment of silence (a tiny wav) to wake the audio player on the first tap
+  const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 
   /* ---------- ornate frame (SVG over the portrait) ---------- */
   const CURL = 'M0 0c7-9 20-9 22 2c2 8-8 13-13 7c-3-4 1-9 5-6';
@@ -70,34 +72,64 @@
 
     /* say(key): play assets/voice/<key>.mp3 if it exists. Resolves true if it was heard to the end,
        false if missing, blocked, switched off or interrupted. */
-    say(key) { return this.sayAll([key]); }
+    say(key, onStart) { return this.sayAll([key], 120, onStart); }
 
     /* sayAll(keys, gap): several clips one after another with a short breath between; anything new interrupts it */
-    async sayAll(keys, gap = 120) {
+    async sayAll(keys, gap = 120, onStart) {
       const my = ++this.token;
       this.cancel();
+      this.heard = {};                        // which clips were actually played, by key
+      this.onStart = onStart || null;
       let spoke = false;
       for (let i = 0; i < keys.length; i++) {
         if (my !== this.token || !voiceOn) break;
         if (!keys[i]) continue;
         if (spoke && gap) { await new Promise(r => setTimeout(r, gap)); if (my !== this.token) break; }
-        if (await this.play(keys[i], my)) spoke = true;
+        if (await this.play(keys[i], my)) { spoke = true; this.heard[keys[i]] = true; }
       }
       if (my === this.token) this.setSpeaking(false);
       return spoke && my === this.token;
     }
 
+    /* One audio player is used for every clip. Phones only let a page play sound from a player that was
+       first started by a tap, so unlock() (called from the Enter button) wakes it; after that every clip
+       plays through it. A clip that is still downloading gets up to 8 seconds to start. */
+    player() {
+      if (!this._player) { this._player = new Audio(); this._player.preload = 'auto'; }
+      return this._player;
+    }
+    unlock() {
+      const a = this.player();
+      a.src = SILENCE; a.muted = true;
+      a.play().then(() => { a.pause(); a.muted = false; }).catch(() => { a.muted = false; });
+    }
+    /* fetch clips ahead of time (the quote and retort, as a phrase starts) so they play without a wait */
+    preload(keys) {
+      if (!voiceOn || !/^https?:/.test(location.protocol)) return;
+      keys.forEach(k => { if (k) fetch('assets/voice/' + k + '.mp3').catch(() => {}); });
+    }
+
     play(key, my) {
       return new Promise(res => {
-        const a = new Audio('assets/voice/' + key + '.mp3');
+        const a = this.player();
+        a.pause(); a.muted = false;
+        a.src = 'assets/voice/' + key + '.mp3';
         this.clip = a;
-        let started = false, done = false;
-        const end = ok => { if (done) return; done = true; if (this.finish === end) this.finish = null; res(ok); };
+        let started = false, done = false, onTime = () => {};
+        const off = () => { a.removeEventListener('ended', onEnd); a.removeEventListener('error', onErr); a.removeEventListener('timeupdate', onTime); };
+        const end = ok => { if (done) return; done = true; off(); if (this.finish === end) this.finish = null; res(ok); };
+        const onEnd = () => end(true), onErr = () => end(false);
         this.finish = end;
-        a.addEventListener('ended', () => end(true));
-        a.addEventListener('error', () => end(false));
-        a.play().then(() => { started = true; if (my === this.token) this.setSpeaking(true); }).catch(() => end(false));
-        setTimeout(() => { if (!started) { a.pause(); end(false); } }, 2000);
+        a.addEventListener('ended', onEnd);
+        a.addEventListener('error', onErr);
+        a.play().then(() => {
+          started = true;
+          if (my === this.token) { this.setSpeaking(true); if (this.onStart) { this.onStart(); this.onStart = null; } }
+        }).catch(() => end(false));
+        // clips end with a little silence: move on to the next one just before it, so lines follow closely
+        onTime = () => { if (a.duration && a.duration - a.currentTime < 0.22) { a.removeEventListener('timeupdate', onTime); end(true); } };
+        a.addEventListener('timeupdate', onTime);
+        setTimeout(() => { if (!started && !done) { a.pause(); end(false); } }, 8000);
       });
     }
 

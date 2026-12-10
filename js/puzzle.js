@@ -71,13 +71,13 @@
     const land = new Map();
     path.forEach((p, i) => land.set(key(p.x, p.y), { key: key(p.x, p.y), x: p.x, y: p.y, letter: letters[i], isPath: true, pathIdx: i }));
 
-    // Simple coastline: most squares beside the path are land (64%), the rest sea (so the route sometimes runs along
+    // Simple coastline: most squares beside the path are land (74%), the rest sea (so the route sometimes runs along
     // the shore), then a thinner second ring, then small inlets filled in.
     const add = k => { const [x, y] = k.split(',').map(Number); land.set(k, { key: k, x, y, letter: randLetter(), isPath: false, pathIdx: -1 }); };
     const around = (x, y) => DIRS.map(([dx, dy]) => key(x + dx, y + dy));
     const ring1 = [];
-    path.forEach(p => around(p.x, p.y).forEach(k => { if (!land.has(k) && Math.random() < 0.64) { add(k); ring1.push(k); } }));
-    ring1.forEach(k => { const [x, y] = k.split(',').map(Number); around(x, y).forEach(k2 => { if (!land.has(k2) && Math.random() < 0.45) add(k2); }); });
+    path.forEach(p => around(p.x, p.y).forEach(k => { if (!land.has(k) && Math.random() < 0.74) { add(k); ring1.push(k); } }));
+    ring1.forEach(k => { const [x, y] = k.split(',').map(Number); around(x, y).forEach(k2 => { if (!land.has(k2) && Math.random() < 0.55) add(k2); }); });
     // About one island in three gets a decoy mass of land on one side, grown the same way as the island itself
     // (round a hidden 'ghost' route that heads away from the real one). The route never uses it; half its
     // letters are borrowed from the phrase so it looks tempting.
@@ -115,6 +115,8 @@
       fill.forEach(k => { if (!land.has(k)) add(k); });
     }
 
+    addIslets(land);
+
     // decoys: a neighbour of path square i that shows the NEXT letter (a tempting wrong turn)
     for (let i = 1; i < path.length - 1; i++) {
       if (Math.random() > 0.38) continue;
@@ -123,6 +125,47 @@
       if (opts.length) opts[rnd(opts.length)].letter = letters[i + 1];
     }
     return land;
+  }
+
+  /* Now and then a few smaller islands lie nearby: usually one, sometimes two or three, small or a little larger.
+     They never touch the main island (always at least one square of sea between, even corner to corner), so the
+     route can never reach them; they just make the sea less empty. */
+  function addIslets(land) {
+    if (Math.random() > 0.6) return;
+    const r = Math.random(), count = r < 0.65 ? 1 : r < 0.9 ? 2 : 3;
+    const main = [...land.values()];
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    main.forEach(c => { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y); });
+    const owner = new Map();                       // islet squares -> which islet
+    const gapOK = (x, y, id) => {                  // no land of another island within one square (8 around)
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        const k = key(x + dx, y + dy);
+        if (land.has(k) && owner.get(k) !== id) return false;
+      }
+      return true;
+    };
+    const nearMain = (x, y, d) => {                // some main-island square within d (chessboard distance)?
+      for (let dx = -d; dx <= d; dx++) for (let dy = -d; dy <= d; dy++) { const c = land.get(key(x + dx, y + dy)); if (c && !owner.has(c.key)) return true; }
+      return false;
+    };
+    for (let n = 0; n < count; n++) {
+      const seeds = [];
+      for (let x = x0 - 6; x <= x1 + 6; x++) for (let y = y0 - 6; y <= y1 + 6; y++)
+        if (!land.has(key(x, y)) && !nearMain(x, y, 2) && nearMain(x, y, 4) && gapOK(x, y, n)) seeds.push([x, y]);
+      if (!seeds.length) return;
+      const [sx, sy] = seeds[rnd(seeds.length)];
+      const size = Math.random() < 0.6 ? 3 + rnd(5) : 9 + rnd(9);
+      const grow = [[sx, sy]];
+      let made = 0;
+      while (grow.length && made < size) {
+        const [x, y] = grow.splice(rnd(grow.length), 1)[0];
+        const k = key(x, y);
+        if (land.has(k) || !gapOK(x, y, n) || nearMain(x, y, 1)) continue;
+        land.set(k, { key: k, x, y, letter: randLetter(), isPath: false, pathIdx: -1, islet: true });
+        owner.set(k, n); made++;
+        DIRS.forEach(([dx, dy]) => grow.push([x + dx, y + dy]));
+      }
+    }
   }
 
   /* ---------- 3. the solver ----------

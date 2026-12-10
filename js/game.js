@@ -8,7 +8,7 @@
   const key = SS.cellKey, DIRS = SS.DIRS;
 
   /* ---------- tuning ---------- */
-  const TIME_LIMIT = 120;          // two minutes per game
+  const TIME_LIMIT = 120;          // two minutes at most; shorter quotes get less (see newPuzzle)
   const FULL_MARKS_TIME = 15;      // all ten ducats if finished within this
   const MAX_COINS = 10;            // ducats on offer per phrase
   const TIDE_INTERVAL = 5;         // a sinking wave every 5 seconds
@@ -20,23 +20,55 @@
   const FLASH_TIME = 1.8;          // seconds a square flashes before it sinks
   const HINTS_ENABLED = false;     // hints are shelved for now (code kept; set true to bring them back)
   const HINT_COST = 1;             // ducats per hint (the first hint of each phrase is free)
+  /* the phrase panel is a torn scrap of parchment: a ragged clip-path round its edge (stable for each quote) */
+  function tearPaper(el, seed) {
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if (!w || !h) return;
+    let s = seed || 12345;
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const pts = [], depth = 5;
+    const edge = (x0, y0, x1, y1, nx, ny) => {
+      const n = Math.max(3, Math.round(Math.hypot(x1 - x0, y1 - y0) / 8));
+      for (let i = 0; i < n; i++) {
+        const t = i / n, j = (i === 0 ? 2 : rnd() * depth) + (rnd() < 0.08 ? 3 : 0);   // now and then a deeper nick
+        pts.push(`${(x0 + (x1 - x0) * t + nx * j).toFixed(1)}px ${(y0 + (y1 - y0) * t + ny * j).toFixed(1)}px`);
+      }
+    };
+    edge(0, 0, w, 0, 0, 1); edge(w, 0, w, h, -1, 0); edge(w, h, 0, h, 0, -1); edge(0, h, 0, 0, 1, 0);
+    el.style.setProperty('--torn', `polygon(${pts.join(',')})`);
+  }
+  SS.tearPaper = tearPaper;
+
   // phones get their own, bigger layout (html.phone in the CSS)
   const isPhone = () => innerWidth <= 600 ||
     (Math.min(screen.width, screen.height) <= 600 && matchMedia('(pointer: coarse)').matches && innerWidth < innerHeight);
-  const setPhone = () => document.documentElement.classList.toggle('phone', isPhone());
+  /* Some phone browsers and app previews lay the page out wider than the screen and shrink it to fit,
+     which makes everything tiny. uiScale() measures that shrink so the bar, scrolls and pop-ups can be
+     enlarged by the same amount (html.scaled, --ui in the CSS). */
+  const uiScale = () => {
+    const sw = Math.min(screen.width, screen.height), k = innerWidth / sw;
+    return matchMedia('(pointer: coarse)').matches && sw <= 600 && k > 1.2 ? Math.min(k, 3) : 1;
+  };
+  const setPhone = () => {
+    const h = document.documentElement, k = uiScale();
+    h.classList.toggle('phone', isPhone());
+    h.classList.toggle('scaled', k > 1);
+    h.style.setProperty('--ui', k.toFixed(3));
+    h.style.setProperty('--stage-w', ((innerWidth - 8) / k).toFixed(1) + 'px');   // the scroll's width before enlarging
+  };
   setPhone();
   const WRONG_PATH_TIME = 2;       // seconds on a wrong path before the snake slides back
   const DOUBLE_TAP_MS = 450;       // two taps on the head within this = step back
   const QUESTION_PAUSE = 350;      // ms between the retort and the spoken question
-  const AID_EXTRA = { 1: 2, 2: 2, 3: 1 };   // extra triggered letter reveals, by the quote's level
-  const AID_AT_START = { 1: 2 };            // letters of the first word already showing when play begins, by level
-  const X_MARK_LEVELS = 2;                  // levels up to this one show X marks the spot on the final square
+  // letters revealed in each word, by the quote's level: [words of 3-4 letters, 5-6 letters, 7 or more]
+  const REVEALS = [null, [1, 2, 3], [1, 2, 3], [0, 1, 2], [0, 1, 2], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1]];
+  const START_SHOW_LEVEL = 1;               // up to this level, the first word's helpers show as play begins
   const SPEAK_CHATTER = false;              // spoken reactions, questions and replies (off for a faster game; quote + retort only)
   // what a new rank takes away, said on promotion
   const PROMO_NOTES = {
-    2: 'No letters show at the start now: watch for them as thou goest.',
-    3: 'X no longer marks the spot, and fewer letters are revealed. Find the end thyself!',
-    4: 'From here, only the longer words reveal a letter.'
+    2: 'No letters of the first word show at the start now.',
+    3: 'Fewer helpers now: short words reveal nothing, long words fewer letters.',
+    5: 'From here, a long word reveals just one letter.'
   };
   const OVERTIME_COST = 1;         // ducats to carry on after the glass runs out
   const INTRO_HOLD = 1;            // seconds showing the whole island
@@ -90,7 +122,7 @@
 
   /* ---------- Shakespeare's short spoken prompts (voice clip: assets/voice/line-<group>-<n>.mp3) ---------- */
   const LINES = {
-    intro: ['Start at the emerald square and trace the line of Shakespeare. The sea swalloweth the shore, and the glass runneth two minutes, so be swift for more ducats.'],
+    intro: ['Start at the emerald square and trace the line of Shakespeare. The sea swalloweth the shore, and the glass runneth fast, so be swift for more ducats.'],
     welcome: ['Come, let us begin!'],
     question: ['Which play, good friend?', 'Name the play, if thou canst!', 'Whence came these words?'],
     who: ['Who spake these words?', 'Whose tongue gave breath to this?', 'And who, pray, said it?'],
@@ -120,6 +152,9 @@
       this.progress = Object.assign({ max: 1, done: [] }, store.get('progress', {}));
       if (!store.get('followV2', false)) { this.settings.follow = false; store.set('followV2', true); store.set('settings', this.settings); }
       this.total = store.get('total', 0);
+      this.timeLimit = TIME_LIMIT;
+      const panel = $('#phrasePanel');
+      if (window.ResizeObserver) new ResizeObserver(() => tearPaper(panel, this.tearSeed)).observe(panel);
       if (store.get('scale', 1) < 2) { this.total = Math.round(this.total / 100); store.set('total', this.total); store.set('scale', 2); }  // old 1000-point scores
       SS.setVoice(this.settings.voice && !this.settings.mute);
       SS.Audio.setSfx(this.settings.sfx);
@@ -165,6 +200,8 @@
       const untried = fresh.filter(p => !this.tried.has(String(p.Id)));
       let pool = untried.length ? untried : fresh.length ? fresh : all;   // missed or skipped quotes come round again
       if (pool.length > 1 && this.phrase) pool = pool.filter(p => p !== this.phrase);
+      // the guided first phrase: one of the shorter ones
+      if (this.tutorial) { const short = pool.filter(p => SS.analysePhrase(p.phrase).letters.length <= 16); if (short.length) pool = short; }
       return pool[pickI(pool)];
     },
 
@@ -183,6 +220,8 @@
 
     /* ---------- new puzzle ---------- */
     newPuzzle() {
+      // the very first phrase a player tries is a guided one (see the coach)
+      this.tutorial = !store.get('tutored', false);
       this.phrase = this.pickPhrase();
       (this.tried = this.tried || new Set()).add(String(this.phrase.Id));
       this.info = SS.analysePhrase(this.phrase.phrase);
@@ -198,9 +237,10 @@
       this.status = 'ready';
       const s0 = this.cellXY(this.startKey);
       this.startRing = START_ORDER.map(([dx, dy]) => key(s0.x + dx, s0.y + dy)).filter(k => pz.land.has(k));
-      this.startSeq = START_STEP * this.startRing.length * START_ROUNDS;
-      this.xMark = (parseInt(this.phrase && this.phrase.level, 10) || 1) <= X_MARK_LEVELS;
-      this.elapsed = 0; this.nextWave = this.startSeq + TIDE_INTERVAL; this.waves = 0;
+      this.startSeq = this.tutorial ? 0 : START_STEP * this.startRing.length * START_ROUNDS;   // the coach guides instead
+      // the glass: 45 s plus 4 s a letter, rounded to 5 s, between 1 and 2 minutes (the first, guided phrase gets the full 2)
+      this.timeLimit = this.tutorial ? TIME_LIMIT : Math.max(60, Math.min(TIME_LIMIT, Math.round((45 + 4 * this.info.letters.length) / 5) * 5));
+      this.elapsed = 0; this.nextWave = this.startSeq + TIDE_INTERVAL * (this.tutorial ? 3 : 1); this.waves = 0;
       this.sinking = []; this.hint = null; this.hintsUsed = 0;
       this.headAnim = null; this.spinning = true; this.lastAngle = 0;
       this.won = false; this.revealPath = false; this.startFlash = null;
@@ -208,6 +248,9 @@
       this.practice = this.settings.mode === 'practice';   // practice: no glass, no ducats
       document.body.classList.toggle('practice', this.practice);
       this.wrongT = 0; this.retracting = false; this.retractT = 0; this.lastHeadTap = 0;
+      this.bard.preload(['quote-' + this.phrase.Id, 'retort-' + this.phrase.Id]);
+      this.coachN = 0; this.coachOver = false; this.coachHadReveal = false; this.coachFlash = null;
+      $('#coach').classList.remove('show');
       this.rings = []; this.aids = this.planAids();
       $('#pauseVeil')?.classList.remove('open');
       this.caption();
@@ -254,7 +297,7 @@
       const e = 1 - Math.pow(1 - t, 3.5);   // fast at first, settling gently at the end
       this.board.setZoom(from.zoom * Math.pow(toZoom / from.zoom, e));
       this.board.snapTo(from.x + (tx - from.x) * e, from.y + (ty - from.y) * e);
-      if (t >= 1) { this.status = 'playing'; this.elapsed = 0; this.free = false; this.refreshMenu(); this.updateHUD(true); this.checkAids(); }
+      if (t >= 1) { this.status = 'playing'; this.elapsed = 0; this.free = false; this.refreshMenu(); this.updateHUD(true); this.checkAids(); if (this.tutorial) this.coachStart(); }
     },
 
     /* ---------- main loop ---------- */
@@ -265,7 +308,7 @@
       if (this.status === 'playing') {
         this.elapsed += dt;
         this.tide();   // the shore keeps sinking even untimed; it stops by itself once only the route is left
-        if (!this.overtime && this.elapsed >= TIME_LIMIT && !this.practice) this.timeUp();
+        if (!this.overtime && this.elapsed >= this.timeLimit && !this.practice) this.timeUp();
         this.checkWrongPath(dt);
         this.updateHUD();
       }
@@ -277,7 +320,7 @@
       } else this.startFlash = null;
 
       if (this.status === 'intro') this.runIntro(dt);
-      else if (!this.free && this.settings.follow) { const hc = this.board.headCell(this, now); this.board.follow(hc.x, hc.y, dt); }
+      else if (!this.free && (this.settings.follow || now < (this.snapUntil || 0))) { const hc = this.board.headCell(this, now); this.board.follow(hc.x, hc.y, dt); }
       this.board.draw(this, now);
       requestAnimationFrame(tt => this.loop(tt));
     },
@@ -361,57 +404,34 @@
        trigger: reaching it on the true route lights up one letter of the long word (never its first two) in
        emerald. A phrase with no such word still gets one, on a 4-letter word, or failing that a 3-letter word. */
     planAids() {
-      const W = this.info.words, aids = [];
+      const W = this.info.words, aids = [], used = new Set();
+      const n = this.info.letters.length, cap = Math.floor(n * 0.5);
       const len = w => w.end - w.start + 1;
-      const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; };
-      // the trigger is the last letter of the word before; the reveal is a letter of the long word (not its first two)
-      const make = wi => {
-        const prev = W[wi - 1], w = W[wi], rev = range(w.start + 2, w.end);
-        return { trigger: prev.end, reveal: rev[pickI(rev)], fired: false };
+      const lvl = parseInt(this.phrase && this.phrase.level, 10) || 1;
+      const table = REVEALS[Math.min(lvl, REVEALS.length - 1)];          // [3-4 letters, 5-6, 7+]
+      const howMany = w => { const L = len(w); return L < 3 ? 0 : L <= 4 ? table[0] : L <= 6 ? table[1] : table[2]; };
+      // reveal k letters of word w (from index `from`, never its first letter), all when the head lands on `trigger`
+      const add = (trigger, w, k, from = w.start + 1) => {
+        const free = []; for (let i = from; i <= w.end; i++) if (!used.has(i)) free.push(i);
+        SS.shuffle(free).slice(0, k).forEach(i => { if (aids.length < cap) { aids.push({ trigger, reveal: i, fired: false }); used.add(i); } });
       };
-      // a long first word has no word before it: its second letter (the first square chosen) reveals one of its last two
-      const makeFirst = () => {
-        const w = W[0], rev = range(Math.max(w.start + 2, w.end - 1), w.end);
-        return { trigger: w.start + 1, reveal: rev[pickI(rev)], fired: false };
-      };
-      if (W.length && len(W[0]) >= 5) aids.push(makeFirst());
-      for (let wi = 1; wi < W.length; wi++) if (len(W[wi]) >= 5) aids.push(make(wi));
+      if (W.length) {
+        // the first word has no word before it: on the easiest level its letters show from the start;
+        // otherwise, if it is long, its second letter (the first square chosen) is the trigger
+        const w = W[0], k = howMany(w);
+        if (k && lvl <= START_SHOW_LEVEL) add(0, w, k, w.start + 2);
+        else if (k && len(w) >= 5) add(w.start + 1, w, k, Math.max(w.start + 2, w.end - k));
+      }
+      // every other word: the trigger is the last letter of the word before
+      for (let wi = 1; wi < W.length; wi++) { const k = howMany(W[wi]); if (k) add(W[wi - 1].end, W[wi], k); }
+      // no help at all? one letter of a 4-letter word, or failing that a 3-letter word
       if (!aids.length) for (const min of [4, 3]) {
         const cands = []; for (let wi = 1; wi < W.length; wi++) if (len(W[wi]) >= min) cands.push(wi);
-        if (cands.length) { aids.push(make(cands[pickI(cands)])); break; }
-        if (W.length && len(W[0]) >= min) { aids.push(makeFirst()); break; }
-      }
-      // easier levels get more help: extra reveals triggered by the last letter of the word before
-      // (two can fall in one word), and at level 1 a couple of letters showing from the start
-      const lvl = parseInt(this.phrase && this.phrase.level, 10) || 1;
-      const extra = AID_EXTRA[lvl] || 0, atStart = AID_AT_START[lvl] || 0;
-      const n = this.info.letters.length, cap = Math.max(aids.length, Math.floor(n * 0.45));
-      const used = new Set(aids.map(a => a.reveal));
-      const wordOf = i => W.findIndex(w => i >= w.start && i <= w.end);
-      const hasAid = wi => aids.some(a => wordOf(a.reveal) === wi);
-      for (let k = 0; k < extra && aids.length < cap; k++) {
-        let opts = [];
-        for (let wi = 1; wi < W.length; wi++) for (let i = W[wi].start + 2; i <= W[wi].end; i++)
-          if (!used.has(i)) opts.push({ wi, i, fresh: !hasAid(wi) });
-        if (opts.some(o => o.fresh)) opts = opts.filter(o => o.fresh);        // spread them over the words first
-        if (!opts.length) break;
-        const o = opts[pickI(opts)];
-        aids.push({ trigger: W[o.wi - 1].end, reveal: o.i, fired: false }); used.add(o.i);
-      }
-      // letters showing from the start can only be in the first word (no word comes before it)
-      for (let k = 0; k < atStart && aids.length < cap; k++) {
-        const opts = [];
-        if (W.length) for (let i = Math.max(2, W[0].start + 2); i <= W[0].end; i++) if (!used.has(i)) opts.push(i);
-        if (opts.length) { const i = opts[pickI(opts)]; aids.push({ trigger: 0, reveal: i, fired: false }); used.add(i); continue; }
-        // a short first word: make it one more reveal triggered by the end of the word before
-        const more = [];
-        for (let wi = 1; wi < W.length; wi++) for (let i = W[wi].start + 2; i <= W[wi].end; i++) if (!used.has(i)) more.push({ wi, i });
-        if (!more.length) break;
-        const o = more[pickI(more)];
-        aids.push({ trigger: W[o.wi - 1].end, reveal: o.i, fired: false }); used.add(o.i);
+        if (cands.length) { const wi = cands[pickI(cands)]; add(W[wi - 1].end, W[wi], 1, W[wi].start + 2); break; }
       }
       return aids;
     },
+
     checkAids() {
       if (!this.aids || this.status !== 'playing') return;
       const fw = this.firstWrong();
@@ -422,6 +442,7 @@
         const c = this.land.get(this.pathKeys[a.reveal]);
         if (!c || this.routeIndex.has(c.key)) continue;
         c.revealed = true; c.revealedAt = performance.now() / 1000;
+        if (this.tutorial) this.coachRevealed();
         this.rings.push({ x: c.x, y: c.y, t0: performance.now() / 1000 });
         SS.Audio.good();
       }
@@ -466,6 +487,7 @@
       SS.Audio.step();
       this.evaluate(true);
       this.checkAids();
+      if (this.tutorial) this.coachMoved();
     },
 
     truncate(idx) {
@@ -510,7 +532,7 @@
     /* ten ducats; one slips away at 15 s, then the other nine at even steps until the glass runs out */
     coinsByTime(t) {
       if (t < FULL_MARKS_TIME) return MAX_COINS;
-      const step = (TIME_LIMIT - FULL_MARKS_TIME) / (MAX_COINS - 1);
+      const step = (this.timeLimit - FULL_MARKS_TIME) / (MAX_COINS - 1);
       return Math.max(0, MAX_COINS - 1 - Math.floor((t - FULL_MARKS_TIME) / step));
     },
     coinsNow() {
@@ -522,6 +544,7 @@
     /* ---------- end of game ---------- */
     win() {
       this.status = 'won'; this.won = true;
+      if (this.tutorial) this.coachEnd();
       if (this.practice) {
         this.points = 0; this.promoted = 0;
         this.land.forEach(c => (c.doomAt = null));
@@ -604,24 +627,28 @@
         const part = this.scrollAdd(`
           <p class="retort">${esc(t.text)}</p>
           <p class="lead">Carry on without the glass for ${OVERTIME_COST} ducat, or see the line?</p>
-          <div class="actions">
-            <button class="btn" data-reveal><i class="fa-solid fa-eye"></i> Show me the line</button>
-            <button class="btn primary" data-carry ${can ? '' : 'disabled'}><i class="fa-solid fa-coins"></i> Carry on (−${OVERTIME_COST} ducat)</button>
+          <div class="icon-row">
+            ${this.iconBtn('reveal', 'fa-eye', 'Show me the line')}
+            ${this.iconBtn('carry', 'fa-hourglass-half', 'Carry on for ' + OVERTIME_COST + ' ducat', 'primary')}
           </div>
           ${can ? '' : '<p class="small-note">Thy purse is empty, friend.</p>'}`);
         this.bard.say(t.key);
-        part.querySelector('[data-reveal]').addEventListener('click', () => { this.scrollClose(); this.lose(); }, { once: true });
-        part.querySelector('[data-carry]').addEventListener('click', () => {
-          this.total -= OVERTIME_COST; store.set('total', this.total);
-          this.overtime = true; this.status = 'playing';
-          this.scrollClose(); this.refreshMenu(); this.updateHUD(true);
-          this.toast('No glass now, but the sea still creeps in. Take thy time.');
-        }, { once: true });
+        if (!can) part.querySelector('[data-tool="carry"]').disabled = true;
+        this.armIcons(part, {
+          reveal: { tip: 'Tap again to see the line (no ducats this time).', act: () => { this.scrollClose(); this.lose(); } },
+          carry: { tip: `Tap again to carry on without the glass, for ${OVERTIME_COST} ducat.`, act: () => {
+            this.total -= OVERTIME_COST; store.set('total', this.total);
+            this.overtime = true; this.status = 'playing';
+            this.scrollClose(); this.refreshMenu(); this.updateHUD(true);
+            this.toast('No glass now, but the sea still creeps in. Take thy time.');
+          } }
+        });
       }, 700);
     },
 
     lose() {
       this.status = 'lost';
+      if (this.tutorial) this.coachEnd();
       this.land.forEach(c => (c.doomAt = null));
       this.revealPath = true;
       this.renderSlots(true);
@@ -636,7 +663,9 @@
       el.innerHTML = '';
       // on phones the letters are as big as the line allows: shorter quotes get bigger letters
       const nL = this.info.letters.length;
-      el.style.fontSize = isPhone() ? (nL <= 16 ? '8.8vw' : nL <= 28 ? '7.6vw' : nL <= 42 ? '6.8vw' : '6.1vw') : '';
+      el.style.fontSize = isPhone() ? (nL <= 16 ? '7vw' : nL <= 28 ? '6.3vw' : nL <= 42 ? '5.7vw' : '5.2vw') : '';
+      this.tearSeed = 1 + ((+this.phrase.Id || 7) * 7919) % 2147483000;   // each quote gets its own torn edge
+      requestAnimationFrame(() => tearPaper($('#phrasePanel'), this.tearSeed));
       $('#phrasePanel').className = '';
       const nodes = [];
       this.slots = [];
@@ -714,14 +743,14 @@
 
     /* ======================= HUD ======================= */
     updateHUD(force) {
-      const left = Math.max(0, TIME_LIMIT - (this.status === 'ready' || this.status === 'intro' ? 0 : this.elapsed));
+      const left = Math.max(0, this.timeLimit - (this.status === 'ready' || this.status === 'intro' ? 0 : this.elapsed));
       const coins = this.status === 'won' || this.status === 'lost' || this.status === 'timeup' ? this.coinsShown : this.coinsNow();
       const ended = this.status === 'won' || this.status === 'lost';
       const sig = Math.round(left * 4) + '|' + this.status + '|' + this.total + '|' + coins + '|' + this.overtime + '|' + this.counting;
       if (!force && sig === this._hudSig) return;
       this._hudSig = sig;
       // hourglass: sand drains from the top bulb into the bottom one
-      const frac = this.overtime ? 0 : left / TIME_LIMIT;
+      const frac = this.overtime ? 0 : left / this.timeLimit;
       const topY = 5 + (1 - frac) * 17.5, botH = (1 - frac) * 17.5;
       $('#sandTop').setAttribute('y', topY); $('#sandTop').setAttribute('height', Math.max(0, 23 - topY));
       $('#sandBot').setAttribute('y', 41 - botH); $('#sandBot').setAttribute('height', botH);
@@ -837,10 +866,19 @@
       document.addEventListener('fullscreenchange', fsIcon);
       document.addEventListener('webkitfullscreenchange', fsIcon);
       $('#hintBtn').addEventListener('click', () => this.useHint());
+      // the crosshairs: one tap glides the view back to the snake's head; a second tap soon after
+      // switches keeping the view on the snake on or off
       $('#followBtn').addEventListener('click', () => {
-        this.settings.follow = !this.settings.follow; this.saveSettings();
-        if (this.settings.follow) this.free = false;
-        this.toast(this.settings.follow ? 'The view now follows thy snake' : 'The view stays where thou leav\'st it');
+        const now = performance.now() / 1000;
+        if (now - (this.lastFollowTap || 0) < 1.5) {
+          this.settings.follow = !this.settings.follow; this.saveSettings();
+          this.toast(this.settings.follow ? 'The view now follows thy snake' : 'The view stays where thou leav\'st it');
+          this.lastFollowTap = 0;
+        } else {
+          this.lastFollowTap = now;
+          if (!this.settings.follow) this.toast('Tap again to keep the view on thy snake');
+        }
+        this.free = false; this.snapUntil = now + 1.4;
         this.updateHUD(true);
       });
       this.toggleFullscreen = () => fsBtn.click();
@@ -860,6 +898,42 @@
       const cost = this.hintsUsed === 1 ? 'free' : `−${HINT_COST} ducat`;
       this.toast(p === this.route.length ? `The gilded square is next (${cost})` : `Thou hast strayed: return to the gilded square (${cost})`);
       this.updateHUD(true);
+    },
+
+    /* ---------- the coach: guides a player through their very first phrase ---------- */
+    coachStart() {
+      this.coachSeen = new Set(); this.coachOver = false; this.coachHadReveal = this.coachHadReveal || false;
+      this.coachSay(1);
+    },
+    coachSay(n) {
+      const s = this.cellXY(this.route[this.route.length - 1]);
+      const around = SS.DIRS.map(([dx, dy]) => key(s.x + dx, s.y + dy)).filter(k => this.land.has(k) && !this.routeIndex.has(k));
+      const STEPS = {
+        1: ['Tap the glowing square beside thy snake\'s head.', [this.pathKeys[1]]],
+        2: ['Well begun! Now choose thy next letter from the squares that glow.', around],
+        3: ['Fear not a wrong turn: it costeth naught, and the snake slips back within two seconds.', []],
+        4: ['The bright squares are helpers: letters of the word to come.', []],
+        5: ['Pinch to zoom, drag to look about, and tap the crosshairs to find thy snake again.', []]
+      };
+      this.coachN = n; this.coachSeen.add(n);
+      $('#coach .coach-text').textContent = STEPS[n][0];
+      $('#coach').classList.add('show');
+      this.coachFlash = new Set(STEPS[n][1]);
+    },
+    /* one note per square chosen: each new square brings the next note (the helpers note waits until a
+       helper has appeared); once all are said, the next square clears the last one away */
+    coachMoved() {
+      if (this.coachOver) return;
+      if (this.coachN === 1) return this.coachSay(2);
+      for (const n of [3, 4, 5]) if (!this.coachSeen.has(n) && (n !== 4 || this.coachHadReveal)) return this.coachSay(n);
+      if (this.coachSeen.has(4)) return this.coachEnd();
+      $('#coach').classList.remove('show'); this.coachFlash = null; this.coachN = 6;   // waiting for a helper to appear
+    },
+    coachRevealed() { this.coachHadReveal = true; },
+    coachEnd() {
+      this.coachOver = true; this.coachFlash = null;
+      $('#coach').classList.remove('show');
+      store.set('tutored', true);
     },
 
     /* a shower of confetti and gold for a promotion */
@@ -985,9 +1059,10 @@
     fit() {
       requestAnimationFrame(() => {
         const inner = $('.sheet-inner');
-        const stacked = window.innerWidth <= 640;
+        const stacked = window.innerWidth <= 640 || isPhone();
+        const k = uiScale();                                  // the scroll is enlarged by k on shrunk phone pages
         const portraitH = stacked ? $('.portrait-wrap').getBoundingClientRect().height + 6 : 0;
-        const max = window.innerHeight - 24 - 52 - portraitH - 8;
+        const max = (window.innerHeight - 24 - portraitH) / k - 52 - 8;
         const parts = [...inner.querySelectorAll('.part')];
         parts.forEach(p => p.classList.remove('rolled'));
         let i = 0;
@@ -1008,6 +1083,7 @@
     /* ---------- start menu ---------- */
     goHome(chooser) {
       if (this.status === 'playing') this.status = 'paused';
+      $('#coach').classList.remove('show');
       $('#pauseVeil')?.classList.remove('open');
       const resumable = this.status === 'paused' || this.status === 'intro';
       this.showHome({ resumable, chooser });
@@ -1016,6 +1092,7 @@
     resume() {
       this.scrollClose();
       if (this.status === 'paused') this.status = 'playing';
+      if (this.tutorial && this.coachN && !this.coachOver) $('#coach').classList.add('show');
       this.refreshMenu();
     },
 
@@ -1024,7 +1101,8 @@
     speakIntro() {
       if (this.introSaid || this.introPlaying) return;
       this.introPlaying = true;
-      this.bard.say(line('intro', 0).key).then(ok => { this.introPlaying = false; if (ok) this.introSaid = true; });
+      // once it has started it counts as said, even if a tap cuts it short: home doesn't repeat it
+      this.bard.say(line('intro', 0).key, () => { this.introSaid = true; }).then(() => { this.introPlaying = false; });
     },
     sayIntro() {
       if (this.introSaid) return;
@@ -1050,12 +1128,12 @@
           <b>${L}</b><span>${locked ? '<i class="fa-solid fa-lock"></i>' : esc(r)}</span></button>`;
       }).join('');
       const midGame = this.status !== 'ready';
-      const tool = (name, icon, label) => `<button class="btn icon tool" data-tool="${name}" aria-label="${label}" title="${label}"><i class="fa-solid ${icon}"></i></button>`;
+      const tool = (name, icon, label) => this.iconBtn(name, icon, label);
       this.scrollAdd(`
         <div class="title-tiles">${tiles}</div>
         <ul class="rules">
           <li>Start at the <b>emerald square</b> and trace the line of Shakespeare.</li>
-          <li>The sea swalloweth the shore and the glass runneth two minutes, so be swift for more <b>ducats</b>.</li>
+          <li>The sea swalloweth the shore and the glass runneth fast, so be swift for more <b>ducats</b>.</li>
         </ul>
         <p class="rank">Thy rank: <b class="rank-name">${esc(RANKS[lv - 1])}</b> · level ${lv} · ${n} of ${all.length} mastered</p>
         <div class="levels">${levels}</div>
@@ -1067,6 +1145,7 @@
           ${resumable ? tool('resume', 'fa-play', 'Resume') : ''}
           ${midGame ? tool('new', 'fa-forward', 'New phrase') : ''}
           ${tool('reset', 'fa-rotate-left', 'Reset ducats and rank')}
+          ${tool('guide', 'fa-circle-question', 'Guide me through a phrase')}
           ${this.canInstall() ? tool('install', 'fa-download', 'Get the app') : ''}
           ${this.fsOK ? tool('fs', 'fa-expand', 'Full screen') : ''}
         </div>`);
@@ -1087,39 +1166,50 @@
       }, { once: true }));
     },
 
-    /* the icon buttons under the home scroll: the first tap says what will happen, the second does it
-       (full screen and the app install just happen; the browser asks about installing itself) */
+    /* round icon buttons on the scrolls. A button with a tip explains itself on the first tap (in a pop-up)
+       and acts on the second; one without a tip acts at once. */
+    iconBtn(name, icon, label, cls = '') {
+      return `<button class="btn icon tool ${cls}" data-tool="${name}" aria-label="${esc(label)}" title="${esc(label)}"><i class="fa-solid ${icon}"></i></button>`;
+    },
+    armIcons(root, spec) {
+      let armed = null;
+      const clear = () => { armed = null; root.querySelectorAll('.tool').forEach(x => x.classList.remove('armed', 'confirm')); };
+      root.querySelectorAll('.tool').forEach(b => {
+        const sp = spec[b.dataset.tool];
+        if (!sp) return;
+        b.addEventListener('click', () => {
+          if (b.disabled) return;
+          const t = b.dataset.tool;
+          if (!sp.tip || armed === t) { clear(); clearTimeout(this._tipT); $('#toast').classList.remove('show'); sp.act(b); return; }
+          clear(); armed = t;
+          b.classList.add('armed'); if (sp.warn) b.classList.add('confirm');
+          this.toast(sp.tip, 5000);
+          clearTimeout(this._tipT); this._tipT = setTimeout(clear, 5000);
+        });
+      });
+    },
+
+    /* the icon buttons under the home scroll */
     wireTools(inner, resumable) {
-      const TIPS = {
-        resume: 'Tap again to return to thy phrase.',
-        new: 'Tap again for a new phrase. This one stays unmastered and will come round again.',
-        reset: 'Tap again to empty thy purse and go back to Scullion, level 1.'
-      };
-      const DO = {
-        resume: () => this.resume(),
-        new: () => { if (this.settings.music) SS.Audio.setMusic(true); this.nextPhrase(); },
-        reset: () => {
+      this.armIcons(inner, {
+        resume: { tip: 'Tap again to return to thy phrase.', act: () => this.resume() },
+        new: { tip: 'Tap again for a new phrase. This one stays unmastered and will come round again.',
+          act: () => { if (this.settings.music) SS.Audio.setMusic(true); this.nextPhrase(); } },
+        reset: { tip: 'Tap again to empty thy purse and go back to Scullion, level 1.', warn: true, act: () => {
           this.total = 0; store.set('total', 0);
           this.progress = { max: 1, done: [] }; this.saveProgress();
           this.settings.level = 1; this.saveSettings();
           this.caption(); this.updateHUD(true);
           this.toast('Back to Scullion, with an empty purse');
           this.showHome({ resumable, chooser: false });
-        },
-        install: () => this.install(),
-        fs: () => this.toggleFullscreen()
-      };
-      let armed = null;
-      const disarm = () => { armed = null; inner.querySelectorAll('.tool').forEach(x => x.classList.remove('armed', 'confirm')); };
-      inner.querySelectorAll('.tool').forEach(b => b.addEventListener('click', () => {
-        const t = b.dataset.tool;
-        if (t === 'fs' || t === 'install') { disarm(); return DO[t](); }   // these ask for themselves
-        if (armed === t) { disarm(); return DO[t](); }
-        disarm(); armed = t;
-        b.classList.add('armed'); if (t === 'reset') b.classList.add('confirm');
-        this.toast(TIPS[t], 5000);                       // the explanation pops up over everything
-        clearTimeout(this._tipT); this._tipT = setTimeout(disarm, 5000);
-      }));
+        } },
+        guide: { tip: 'Tap again to be guided, step by step, through thy next phrase.', act: () => {
+          store.set('tutored', false);
+          this.toast('Thy next phrase comes with a guide');
+        } },
+        install: { act: () => this.install() },            // the browser asks about installing itself
+        fs: { act: () => this.toggleFullscreen() }
+      });
     },
 
     /* the opening title: one tap lets the browser play sound, so the instructions can then be spoken */
@@ -1133,7 +1223,7 @@
         <div class="title-tiles big">${tiles}</div>
         <p class="tagline">Trace a hidden line of Shakespeare across an island of letters, before the tide takes the shore.</p>
         <div class="modes"><button class="btn primary enter" data-enter><i class="fa-solid fa-door-open"></i> Enter</button></div>`);
-      $('.sheet-inner [data-enter]').addEventListener('click', () => { SS.Audio.unlock(); this.showHome(); }, { once: true });
+      $('.sheet-inner [data-enter]').addEventListener('click', () => { SS.Audio.unlock(); this.bard.unlock(); this.showHome(); }, { once: true });
     },
 
     showPlayChooser() {
@@ -1172,20 +1262,23 @@
         ${verdict || ''}
         <p class="where">${esc(p.play)}${where ? ' · ' + where : ''}</p>
         <p class="context">${esc(p.explanation || '')}</p>
-        <div class="actions">
-          ${this.passageFor(p) ? '<button class="btn" data-read><i class="fa-solid fa-book-open"></i> Read the scene</button>' : ''}
-          <button class="btn" data-home><i class="fa-solid fa-house"></i> Home</button>
-          <button class="btn primary" data-next><i class="fa-solid fa-scroll"></i> Next Phrase</button>
+        <div class="icon-row">
+          ${this.passageFor(p) ? this.iconBtn('read', 'fa-book-open', 'Read the scene') : ''}
+          ${this.iconBtn('home', 'fa-house', 'Home')}
+          ${this.iconBtn('next', 'fa-forward', 'Next phrase', 'primary')}
         </div>`;
+      let leaving = false;
+      const next = () => { if (!leaving) { leaving = true; this.nextPhrase(); } };
       const wireNext = part => {
-        part.querySelector('[data-next]').addEventListener('click', () => this.nextPhrase(), { once: true });
-        part.querySelector('[data-home]').addEventListener('click', () => this.goHome(), { once: true });
-        const rd = part.querySelector('[data-read]');
-        if (rd) rd.addEventListener('click', () => {
-          rd.disabled = true;
-          const pp = this.scrollAdd(this.passageHTML(p));
-          pp.querySelector('[data-next]').addEventListener('click', () => this.nextPhrase(), { once: true });
-            }, { once: true });
+        this.armIcons(part, {
+          read: { tip: 'Tap again to read the lines around this quote in the play.', act: b => {
+            b.disabled = true;
+            const pp = this.scrollAdd(this.passageHTML(p));
+            this.armIcons(pp, { next: { act: next } });
+          } },
+          home: { tip: 'Tap again to go back to the start.', act: () => { leaving = true; this.goHome(); } },
+          next: { act: next }                                  // the main way on: no second tap needed
+        });
       };
       /* a two-way question; on answering, the explanation unrolls */
       const ask = (q, options, answer, onRight) => this.scrollAdd(`
@@ -1232,20 +1325,31 @@
         ? `<p class="practice-time">Traced in ${Math.round(this.elapsed)} seconds</p>`
         : `<div class="score-line"><span class="plus">+${this.points}</span> ducat${this.points === 1 ? '' : 's'}
             <small>${this.overtime ? 'untimed' : this.elapsed.toFixed(1) + ' s'}${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''} · purse ${this.total.toLocaleString()}</small></div>`;
+      const voiceHeard = this.settings.voice && !this.settings.mute;
       this.scrollAdd(`
         ${promo}
         <p class="praise">${esc(pr.text)}</p>
         ${score}
         <p class="quote">“${esc(p.phrase)}”</p>
-        <p class="retort">${esc(p.retort || '')}</p>`);
+        <p class="retort" ${voiceHeard ? 'hidden' : ''}>${esc(p.retort || '')}</p>`);
       this.speech = this.bard.sayAll(SPEAK_CHATTER
         ? [pr.key, 'quote-' + p.Id, 'retort-' + p.Id, this.promoted ? line('promoted', 0).key : null]
-        : ['quote-' + p.Id, 'retort-' + p.Id], 80);
+        : ['quote-' + p.Id, 'retort-' + p.Id], 0);
+      // with the voice on, the retort is heard, not read; if its clip didn't play, the words appear after all
+      if (voiceHeard) this.speech.then(() => {
+        if (rid !== this.resultId || this.bard.heard['retort-' + p.Id]) return;
+        const r = $('.sheet-inner .retort[hidden]'); if (r) { r.hidden = false; this.fit(); }
+      });
       // the question unrolls by itself once he has spoken, or straight away when there is no voice (the arrow still works sooner)
       this.speech.then(() => { if (!this.promoted && rid === this.resultId && this.pending.length && $('#modal').classList.contains('open')) this.scrollNext(); });
 
-      const same = [...new Set(this.phrases.filter(x => x.play === p.play && x.speaker !== p.speaker).map(x => x.speaker))];
-      const pool = same.length ? same : [...new Set(this.phrases.map(x => x.speaker).filter(x => x !== p.speaker))];
+      // a wrong answer must be someone else: not the same person under another title ("Richard, Duke of
+      // Gloucester" and "King Richard III" are one man), so names sharing a word are left out
+      const words = n => new Set(String(n).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2 && !['king', 'queen', 'duke', 'lord', 'lady', 'the', 'and', 'prince', 'earl', 'sir'].includes(w)));
+      const mine = words(p.speaker);
+      const other = n => n !== p.speaker && ![...words(n)].some(w => mine.has(w));
+      const same = [...new Set(this.phrases.filter(x => x.play === p.play && other(x.speaker)).map(x => x.speaker))];
+      const pool = same.length ? same : [...new Set(this.phrases.map(x => x.speaker).filter(other))];
       const whoOptions = () => SS.shuffle([p.speaker, pool[pickI(pool)]]);
       if (this.practice) { ask(line('who'), whoOptions(), p.speaker, null); return; }   // just for fun
       // Bard's Challenge (+1 ducat): which of two plays? But if the line or retort names someone from the play,
@@ -1270,15 +1374,15 @@
       return `
         <p class="where">${esc(p.play)} · ${esc(p.scene || '')}</p>
         <div class="passage">${body}</div>
-        <div class="actions">
-          ${p.link ? `<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">The whole scene <i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
-          <button class="btn primary" data-next><i class="fa-solid fa-scroll"></i> Next Phrase</button>
+        <div class="icon-row">
+          ${p.link ? `<a class="btn icon tool" href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="The whole scene, online" title="The whole scene, online"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
+          ${this.iconBtn('next', 'fa-forward', 'Next phrase', 'primary')}
         </div>
         <p class="small-note">Text: The Complete Works, MIT (public domain). Spellings may differ slightly from your edition.</p>`;
     },
 
     praise() {
-      const g = this.overtime ? 'overtime' : this.elapsed < FULL_MARKS_TIME ? 'swift' : this.elapsed < 90 ? 'good' : 'slow';
+      const g = this.overtime ? 'overtime' : this.elapsed < FULL_MARKS_TIME ? 'swift' : this.elapsed < this.timeLimit * 0.75 ? 'good' : 'slow';
       const i = pickI(PRAISE[g]);
       return { text: PRAISE[g][i], key: `praise-${g}-${i + 1}` };
     },

@@ -41,7 +41,7 @@ const VOICE_SETTINGS = {
    the first reactions (praise-…), then for each quote (easiest level first) the quote itself and its retort. */
 const LINES = [
   // spoken spellings differ from the screen where the voice mispronounces: "Fie" is said "fye"
-  ["line-intro-1", "Start at the emerald square and trace the line of Shakespeare. The sea swalloweth the shore, and the glass runneth two minutes, so be swift for more ducats."],
+  ["line-intro-1", "Start at the emerald square and trace the line of Shakespeare. The sea swalloweth the shore, and the glass runneth fast, so be swift for more ducats."],
   ["line-welcome-1", "Come, let us begin!"],
   ["line-question-1", "Which play, good friend?"],
   ["line-question-2", "Name the play, if thou canst!"],

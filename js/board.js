@@ -203,6 +203,8 @@
         if (g.revealPath && c.isPath && ri === undefined) { fill = '#fbe7a1'; jewel = null; }
         // start-of-game: head's neighbours flash to the start green
         if (g.startFlash && g.startFlash.has(c.key)) fill = C.start;
+        // the first-game coach: squares to try glow slowly
+        if (g.coachFlash && g.coachFlash.has(c.key) && ri === undefined && (Math.sin(now * Math.PI * 1.3) > -0.2)) fill = C.start;
         // doomed squares flash pale before sinking
         if (c.doomAt != null && Math.floor(now * 7) % 2 === 0) { fill = C.flash; jewel = null; }
         const lx = c.x * S + (w ? bd : 0), ly = c.y * S + (n ? bd : 0);
@@ -294,71 +296,74 @@
           ctx.fillText(c.letter, cx, cy);
         }
       }
-      // X marks the spot: the final square of the line, on the easiest levels
-      if (g.xMark && g.pathKeys && !g.won) {
-        const end = land.get(g.pathKeys[g.pathKeys.length - 1]);
-        if (end) {
-          const r = S * 0.19, bx = (end.x + 0.79) * S, by = (end.y + 0.21) * S, a = r * 0.48;
-          ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2);
-          ctx.fillStyle = '#111'; ctx.fill();
-          ctx.lineWidth = Math.max(1.5, S * 0.025); ctx.strokeStyle = '#ffffff'; ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(bx - a, by - a); ctx.lineTo(bx + a, by + a); ctx.moveTo(bx + a, by - a); ctx.lineTo(bx - a, by + a);
-          ctx.lineWidth = Math.max(2, S * 0.05); ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt';
-        }
-      }
       ctx.restore();
     }
 
+    /* the snake: a smooth, tapering body with an olive back, dark saddle markings and a soft sheen,
+       and a spade-shaped head with amber, slit-pupilled eyes */
     drawSnake(g, now) {
       const ctx = this.ctx, S = this.S;
       const pts = g.route.map(k => { const p = g.cellXY(k); return { x: (p.x + 0.5) * S, y: (p.y + 0.5) * S }; });
       const head = this.headPoint(g, now);
       pts[pts.length - 1] = head;
-      const bodyW = S * 0.5, edgeW = S * 0.6;
-      const body = g.won ? `hsl(${42 + Math.sin(now * 4) * 6}, 70%, 58%)` : C.snake;
+      const gold = g.won, shimmer = Math.sin(now * 4) * 6;
+      const P = gold
+        ? { edge: '#6b4a10', base: `hsl(${44 + shimmer}, 68%, 52%)`, back: `hsl(${46 + shimmer}, 75%, 64%)`, mark: 'rgba(120, 78, 12, 0.55)', head: `hsl(${44 + shimmer}, 66%, 48%)` }
+        : { edge: '#22200e', base: '#6f6c2f', back: '#8d8a43', mark: '#3a3216', head: '#5f5d27' };
 
       if (pts.length > 1) {
-        // tail: tapers away from the start square, pointing back from the first move
+        // tail tip beyond the start square, pointing away from the first move
         const a = pts[0], b = pts[1];
-        let dx = a.x - b.x, dy = a.y - b.y; const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
-        const tip = { x: a.x + dx * S * 0.55, y: a.y + dy * S * 0.55 };
-        const nx = -dy, ny = dx;
-        const tailPoly = (wid) => {
-          ctx.beginPath();
-          ctx.moveTo(a.x + nx * wid / 2 - dx, a.y + ny * wid / 2 - dy);
-          ctx.quadraticCurveTo(a.x + dx * S * 0.3 + nx * wid * 0.22, a.y + dy * S * 0.3 + ny * wid * 0.22, tip.x, tip.y);
-          ctx.quadraticCurveTo(a.x + dx * S * 0.3 - nx * wid * 0.22, a.y + dy * S * 0.3 - ny * wid * 0.22, a.x - nx * wid / 2 - dx, a.y - ny * wid / 2 - dy);
-          ctx.closePath();
-        };
-        ctx.fillStyle = C.snakeEdge; tailPoly(edgeW); ctx.fill();
-
-        // body
-        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        const poly = () => { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y); };
-        ctx.strokeStyle = C.snakeEdge; ctx.lineWidth = edgeW; poly(); ctx.stroke();
-        ctx.fillStyle = body; tailPoly(bodyW - 2); ctx.fill();
-        ctx.strokeStyle = body; ctx.lineWidth = bodyW; poly(); ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,0.13)'; ctx.lineWidth = bodyW * 0.32; poly(); ctx.stroke();
-
-        // scales: little arcs along the body, facing forwards
-        ctx.strokeStyle = C.scale; ctx.lineWidth = 1.4;
-        const step = S * 0.2;
-        let carry = 0;
-        for (let i = 0; i < pts.length - 1; i++) {
-          const p = pts[i], q = pts[i + 1];
-          const L = Math.hypot(q.x - p.x, q.y - p.y); if (L < 1) continue;
-          const ux = (q.x - p.x) / L, uy = (q.y - p.y) / L, vx = -uy, vy = ux;
-          let d = carry;
-          for (; d < L; d += step) {
-            if (i === pts.length - 2 && d > L - S * 0.35) break;
-            const cx = p.x + ux * d, cy = p.y + uy * d, r = bodyW * 0.36;
-            ctx.beginPath();
-            ctx.moveTo(cx + vx * r - ux * r * 0.5, cy + vy * r - uy * r * 0.5);
-            ctx.quadraticCurveTo(cx + ux * r * 0.5, cy + uy * r * 0.5, cx - vx * r - ux * r * 0.5, cy - vy * r - uy * r * 0.5);
-            ctx.stroke();
-          }
-          carry = Math.max(0, d - L);
+        let dx = a.x - b.x, dy = a.y - b.y; const l0 = Math.hypot(dx, dy) || 1; dx /= l0; dy /= l0;
+        let line = [{ x: a.x + dx * S * 0.42, y: a.y + dy * S * 0.42 }, ...pts];
+        // round the corners (Chaikin), keeping both ends
+        const smooth = L => { const o = [L[0]]; for (let i = 0; i < L.length - 1; i++) { const p = L[i], q = L[i + 1]; o.push({ x: p.x * 0.75 + q.x * 0.25, y: p.y * 0.75 + q.y * 0.25 }, { x: p.x * 0.25 + q.x * 0.75, y: p.y * 0.25 + q.y * 0.75 }); } o.push(L[L.length - 1]); return o; };
+        if (line.length > 2) line = smooth(smooth(line));
+        // walk along it at small, even steps
+        const sp = Math.max(1.5, S * 0.06), smp = [];
+        let carry = 0, dist = 0;
+        for (let i = 0; i < line.length - 1; i++) {
+          const p = line[i], q = line[i + 1], L = Math.hypot(q.x - p.x, q.y - p.y);
+          if (L < 0.01) continue;
+          const ux = (q.x - p.x) / L, uy = (q.y - p.y) / L;
+          for (let d = carry; d < L; d += sp) smp.push({ x: p.x + ux * d, y: p.y + uy * d, ux, uy, d: dist + d });
+          carry = (carry - L) % sp; if (carry < 0) carry += sp;
+          dist += L;
         }
+        smp.push({ x: head.x, y: head.y, ux: smp.length ? smp[smp.length - 1].ux : 1, uy: smp.length ? smp[smp.length - 1].uy : 0, d: dist });
+        // thin at the tail, full width a cell and a half along, a little narrower at the neck
+        const rad = s => { const t = Math.min(1, s.d / (S * 1.5)), e = t * t * (3 - 2 * t); const neck = Math.max(0, 1 - (dist - s.d) / (S * 0.45)); return S * (0.05 + 0.2 * e) * (1 - 0.12 * neck); };
+        const disc = (x, y, r) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); };
+        // outline, body, then a paler stripe down the back
+        ctx.fillStyle = P.edge; ctx.beginPath(); smp.forEach(s => disc(s.x, s.y, rad(s) + S * 0.028)); ctx.fill();
+        ctx.fillStyle = P.base; ctx.beginPath(); smp.forEach(s => disc(s.x, s.y, rad(s))); ctx.fill();
+        ctx.fillStyle = P.back; ctx.beginPath(); smp.forEach(s => disc(s.x, s.y, rad(s) * 0.42)); ctx.fill();
+        // dark saddles across the back, with small spots on the flanks between them
+        const gap = S * 0.36;
+        for (let k = 0, next = gap * 0.6; k < smp.length; k++) {
+          const s = smp[k];
+          if (s.d < next || dist - s.d < S * 0.3) continue;
+          next += gap;
+          const r = rad(s), ang = Math.atan2(s.uy, s.ux);
+          ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(ang);
+          ctx.fillStyle = P.mark;
+          ctx.beginPath(); ctx.ellipse(0, 0, S * 0.07, r * 0.86, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(gap / 2, r * 0.68, S * 0.026, 0, Math.PI * 2); ctx.arc(gap / 2, -r * 0.68, S * 0.026, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        // fine scales: faint crescents
+        ctx.strokeStyle = 'rgba(20, 18, 6, 0.16)'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let k = 0; k < smp.length; k += 2) {
+          const s = smp[k], r = rad(s) * 0.8; if (r < 3) continue;
+          const vx = -s.uy, vy = s.ux;
+          ctx.moveTo(s.x + vx * r, s.y + vy * r);
+          ctx.quadraticCurveTo(s.x + s.ux * r * 0.45, s.y + s.uy * r * 0.45, s.x - vx * r, s.y - vy * r);
+        }
+        ctx.stroke();
+        // a soft sheen along one side makes the body look round
+        ctx.fillStyle = gold ? 'rgba(255, 248, 210, 0.22)' : 'rgba(255, 250, 215, 0.13)';
+        ctx.beginPath(); smp.forEach(s => { const r = rad(s); disc(s.x + s.uy * r * 0.38, s.y - s.ux * r * 0.38, r * 0.32); }); ctx.fill();
       }
 
       // head
@@ -375,24 +380,46 @@
       ctx.save();
       ctx.translate(head.x, head.y);
       ctx.rotate(ang);
-      // tongue flick every few seconds
+      // tongue: a quick forked flick every few seconds
       const flick = (now % 3.2) < 0.35;
       if (flick && !g.won) {
-        const out = S * (0.42 + 0.18 * Math.sin(((now % 3.2) / 0.35) * Math.PI));
-        ctx.strokeStyle = '#c62839'; ctx.lineWidth = Math.max(2, S * 0.045); ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(S * 0.3, 0); ctx.lineTo(out, 0);
-        ctx.lineTo(out + S * 0.08, -S * 0.06); ctx.moveTo(out, 0); ctx.lineTo(out + S * 0.08, S * 0.06); ctx.stroke();
+        const out = S * (0.5 + 0.16 * Math.sin(((now % 3.2) / 0.35) * Math.PI));
+        ctx.strokeStyle = '#a3182a'; ctx.lineWidth = Math.max(1.5, S * 0.03); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(S * 0.36, 0); ctx.lineTo(out, 0);
+        ctx.lineTo(out + S * 0.08, -S * 0.05); ctx.moveTo(out, 0); ctx.lineTo(out + S * 0.08, S * 0.05); ctx.stroke();
+        ctx.lineCap = 'butt';
       }
-      ctx.fillStyle = C.snakeEdge;
-      ctx.beginPath(); ctx.ellipse(S * 0.03, 0, S * 0.42, S * 0.36, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = g.won ? `hsl(${42 + Math.sin(now * 4) * 6}, 70%, 62%)` : '#6a93a6';
-      ctx.beginPath(); ctx.ellipse(S * 0.03, 0, S * 0.37, S * 0.31, 0, 0, Math.PI * 2); ctx.fill();
-      // eyes sit at the front corners so the letter stays readable
+      // spade-shaped head: broad behind the eyes, tapering to a rounded snout
+      const headPath = () => {
+        ctx.beginPath();
+        ctx.moveTo(S * 0.42, 0);
+        ctx.bezierCurveTo(S * 0.42, -S * 0.13, S * 0.27, -S * 0.3, S * 0.05, -S * 0.31);
+        ctx.bezierCurveTo(-S * 0.14, -S * 0.31, -S * 0.27, -S * 0.2, -S * 0.27, 0);
+        ctx.bezierCurveTo(-S * 0.27, S * 0.2, -S * 0.14, S * 0.31, S * 0.05, S * 0.31);
+        ctx.bezierCurveTo(S * 0.27, S * 0.3, S * 0.42, S * 0.13, S * 0.42, 0);
+        ctx.closePath();
+      };
+      headPath();
+      const hg = ctx.createLinearGradient(0, -S * 0.3, 0, S * 0.3);
+      hg.addColorStop(0, gold ? P.back : '#7c7a37'); hg.addColorStop(0.5, P.head); hg.addColorStop(1, gold ? P.base : '#4d4b1f');
+      ctx.fillStyle = hg; ctx.fill();
+      ctx.lineWidth = Math.max(1.5, S * 0.028); ctx.strokeStyle = P.edge; ctx.stroke();
+      // head plates and a dark mark behind
+      ctx.strokeStyle = 'rgba(25, 22, 8, 0.35)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(S * 0.3, 0); ctx.lineTo(S * 0.02, 0);
+      ctx.moveTo(S * 0.02, 0); ctx.lineTo(-S * 0.12, -S * 0.12); ctx.moveTo(S * 0.02, 0); ctx.lineTo(-S * 0.12, S * 0.12); ctx.stroke();
+      ctx.fillStyle = P.mark;
+      ctx.beginPath(); ctx.ellipse(-S * 0.17, 0, S * 0.06, S * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+      // nostrils
+      ctx.fillStyle = '#1a1808';
+      ctx.beginPath(); ctx.arc(S * 0.36, -S * 0.065, S * 0.016, 0, Math.PI * 2); ctx.arc(S * 0.36, S * 0.065, S * 0.016, 0, Math.PI * 2); ctx.fill();
+      // eyes: amber with a slit pupil, set at the sides
       for (const sgn of [-1, 1]) {
-        ctx.fillStyle = '#1b2f3d';
-        ctx.beginPath(); ctx.ellipse(S * 0.24, sgn * S * 0.2, S * 0.075, S * 0.06, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(S * 0.26, sgn * S * 0.2 - S * 0.02, S * 0.022, 0, Math.PI * 2); ctx.fill();
+        const ex = S * 0.16, ey = sgn * S * 0.2;
+        ctx.fillStyle = '#1a1808'; ctx.beginPath(); ctx.ellipse(ex, ey, S * 0.075, S * 0.062, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#d8a128'; ctx.beginPath(); ctx.ellipse(ex, ey, S * 0.06, S * 0.049, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#120f04'; ctx.beginPath(); ctx.ellipse(ex, ey, S * 0.045, S * 0.012, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(ex + S * 0.02, ey - sgn * S * 0.018, S * 0.012, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
