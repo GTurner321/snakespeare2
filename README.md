@@ -1,4 +1,4 @@
-# Snakespeare (v24)
+# Snakespeare (v25)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -70,8 +70,9 @@ When the tide wins: the quote.
   Won ducats fly one by one into the purse.
 - **Hourglass**: flashes gold in the last 20 s, red in the last 5 s. When it runs out, the player can carry on untimed for 1 ducat
   from the purse (no prize for that phrase, but the play bonus still counts), or see the line.
-- **Tide**: its first 5 s wait begins after the start squares have lit four times round (0.4 s a square); then every 5 s, 2 % (first wave) then 3.4 % of shore squares sink, plus one wrong square beside the head when it has two or
-  more free neighbours. It keeps going if the player carries on untimed,
+- **Tide**: every 6 s (after the start squares have lit four times round), 2 % (first wave) then 3 % of shore squares sink,
+  plus one wrong square beside the head when it has two or more free neighbours. A square about to sink darkens once, like
+  water seeping in, then sinks. It keeps going if the player carries on untimed,
   stopping by itself once only the route is left.
 - **Opening title**: the title and an Enter button (the tap lets the browser play sound).
 - **Home screen**: the two modes one above the other, the level picker (not on phones), then round icon buttons:
@@ -92,9 +93,11 @@ When the tide wins: the quote.
   never more than half the quote. The first word has no word before it: on level 1 its helpers show as play begins; on later
   levels, if it is long, its second letter (the first square chosen) is the trigger. A quote with no helpers at all gets one on a
   4- or 3-letter word.
-- **First game**: the very first phrase a player tries is a short one, with the full two minutes, no circling start squares, and a
+- **First game**: the very first phrase a player tries is a short one, with no glass, no ducats and no tide, no circling start
+  squares, the phrase box hidden until the first square is chosen, and a
   coach note above the bar, one note per square chosen (never on a timer): tap the glowing square; choose from the glowing squares; wrong turns cost nothing; the bright squares
-  are helpers; pinch, drag and the crosshairs. It is not shown again (`snakespeare.tutored` in the browser), unless the ? icon on the home scroll asks for it.
+  are helpers; pinch, drag and the crosshairs. The second phrase brings the glass and the tide back, with a note on each. Neither is shown again
+  (`snakespeare.tutored`, `tutored2` in the browser) unless the ? icon or Reset on the home scroll asks for it.
 - **Promotion**: confetti, gold and a fanfare, and a note of what the new rank takes away (`PROMO_NOTES`).
 - **Levels and missed quotes**: a quote that runs out of time, is skipped with New phrase, or is left unfinished stays unmastered.
   Bard's Challenge offers the quotes you haven't tried yet first, then brings the missed ones round again; promotion needs every

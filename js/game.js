@@ -11,13 +11,13 @@
   const TIME_LIMIT = 120;          // two minutes at most; shorter quotes get less (see newPuzzle)
   const FULL_MARKS_TIME = 15;      // all ten ducats if finished within this
   const MAX_COINS = 10;            // ducats on offer per phrase
-  const TIDE_INTERVAL = 5;         // a sinking wave every 5 seconds
+  const TIDE_INTERVAL = 6;         // a sinking wave every 6 seconds
   const FIRST_WAVE_SHARE = 0.02;   // share of shore squares taken by the first wave
-  const WAVE_SHARE = 0.034;        // ...and by each later wave
+  const WAVE_SHARE = 0.03;         // ...and by each later wave
   const START_STEP = 0.4;          // the start square's land neighbours light in turn: right, down, left, up …
   const START_ORDER = [[1, 0], [0, 1], [-1, 0], [0, -1]];
   const START_ROUNDS = 4;          // … four times round (sea squares skipped); the tide's first wait begins after that
-  const FLASH_TIME = 1.8;          // seconds a square flashes before it sinks
+  const FLASH_TIME = 1.1;          // a square darkens once, like water seeping in, then sinks
   const HINTS_ENABLED = false;     // hints are shelved for now (code kept; set true to bring them back)
   const HINT_COST = 1;             // ducats per hint (the first hint of each phrase is free)
   /* the phrase panel is a torn scrap of parchment: a ragged clip-path round its edge (stable for each quote) */
@@ -222,6 +222,8 @@
     newPuzzle() {
       // the very first phrase a player tries is a guided one (see the coach)
       this.tutorial = !store.get('tutored', false);
+      this.tutorial2 = !this.tutorial && !store.get('tutored2', false);
+      this.flashTime = FLASH_TIME;
       this.phrase = this.pickPhrase();
       (this.tried = this.tried || new Set()).add(String(this.phrase.Id));
       this.info = SS.analysePhrase(this.phrase.phrase);
@@ -246,10 +248,13 @@
       this.won = false; this.revealPath = false; this.startFlash = null;
       this.points = 0; this.overtime = false; this.coinsShown = MAX_COINS;
       this.practice = this.settings.mode === 'practice';   // practice: no glass, no ducats
-      document.body.classList.toggle('practice', this.practice);
+      this.untimed = this.practice || this.tutorial;        // the guided first phrase has no glass and no tide either
+      document.body.classList.toggle('practice', this.untimed);
+      document.body.classList.toggle('tut-phrase', this.tutorial);   // the phrase appears after the first square
       this.wrongT = 0; this.retracting = false; this.retractT = 0; this.lastHeadTap = 0;
       this.bard.preload(['quote-' + this.phrase.Id, 'retort-' + this.phrase.Id]);
       this.coachN = 0; this.coachOver = false; this.coachHadReveal = false; this.coachFlash = null;
+      $('#coach .coach-text').textContent = '';
       $('#coach').classList.remove('show');
       this.rings = []; this.aids = this.planAids();
       $('#pauseVeil')?.classList.remove('open');
@@ -297,7 +302,7 @@
       const e = 1 - Math.pow(1 - t, 3.5);   // fast at first, settling gently at the end
       this.board.setZoom(from.zoom * Math.pow(toZoom / from.zoom, e));
       this.board.snapTo(from.x + (tx - from.x) * e, from.y + (ty - from.y) * e);
-      if (t >= 1) { this.status = 'playing'; this.elapsed = 0; this.free = false; this.refreshMenu(); this.updateHUD(true); this.checkAids(); if (this.tutorial) this.coachStart(); }
+      if (t >= 1) { this.status = 'playing'; this.elapsed = 0; this.free = false; this.refreshMenu(); this.updateHUD(true); this.checkAids(); if (this.tutorial) this.coachStart(); else if (this.tutorial2) this.coach2Say('Now the glass runneth: the swifter thou art, the more ducats thou winnest.'); }
     },
 
     /* ---------- main loop ---------- */
@@ -308,7 +313,7 @@
       if (this.status === 'playing') {
         this.elapsed += dt;
         this.tide();   // the shore keeps sinking even untimed; it stops by itself once only the route is left
-        if (!this.overtime && this.elapsed >= this.timeLimit && !this.practice) this.timeUp();
+        if (!this.overtime && this.elapsed >= this.timeLimit && !this.untimed) this.timeUp();
         this.checkWrongPath(dt);
         this.updateHUD();
       }
@@ -327,6 +332,7 @@
 
     /* ---------- the rising tide ---------- */
     tide() {
+      if (this.tutorial) return;                      // the first, guided phrase: the sea stays calm
       const now = performance.now() / 1000;
       let splashed = false;
       for (const c of [...this.land.values()]) {
@@ -487,7 +493,7 @@
       SS.Audio.step();
       this.evaluate(true);
       this.checkAids();
-      if (this.tutorial) this.coachMoved();
+      if (this.tutorial || this.tutorial2) this.coachMoved();
     },
 
     truncate(idx) {
@@ -544,7 +550,7 @@
     /* ---------- end of game ---------- */
     win() {
       this.status = 'won'; this.won = true;
-      if (this.tutorial) this.coachEnd();
+      if (this.tutorial || this.tutorial2) this.coachEnd();
       if (this.practice) {
         this.points = 0; this.promoted = 0;
         this.land.forEach(c => (c.doomAt = null));
@@ -552,7 +558,7 @@
         setTimeout(() => { if (this.status === 'won') this.showResult(true); }, 1300);
         return;
       }
-      this.points = this.coinsNow();
+      this.points = this.tutorial ? 0 : this.coinsNow();   // the guided first phrase wins no ducats
       this.counting = true;                       // the purse display counts up as coins arrive
       this.total += this.points;
       store.set('total', this.total);
@@ -572,7 +578,7 @@
       SS.Audio.fanfare();
       this.panelState('won');
       this.updateHUD(true);
-      const coins = [...document.querySelectorAll('#coins .coin:not(.gone)')].reverse();   // top of the stack first
+      const coins = this.tutorial ? [] : [...document.querySelectorAll('#coins .coin:not(.gone)')].reverse();   // top of the stack first
       setTimeout(() => {
         this.flyCoins(coins, $('#total'), this.total - this.points).then(() => {
           this.counting = false; this.updateHUD(true);
@@ -648,7 +654,7 @@
 
     lose() {
       this.status = 'lost';
-      if (this.tutorial) this.coachEnd();
+      if (this.tutorial || this.tutorial2) this.coachEnd();
       this.land.forEach(c => (c.doomAt = null));
       this.revealPath = true;
       this.renderSlots(true);
@@ -910,11 +916,12 @@
       const around = SS.DIRS.map(([dx, dy]) => key(s.x + dx, s.y + dy)).filter(k => this.land.has(k) && !this.routeIndex.has(k));
       const STEPS = {
         1: ['Tap the glowing square beside thy snake\'s head.', [this.pathKeys[1]]],
-        2: ['Well begun! Now choose thy next letter from the squares that glow.', around],
+        2: ['Mark the line above: it filleth in as thou tracest it. Now choose thy next letter from the squares that glow.', around],
         3: ['Fear not a wrong turn: it costeth naught, and the snake slips back within two seconds.', []],
         4: ['The bright squares are helpers: letters of the word to come.', []],
         5: ['Pinch to zoom, drag to look about, and tap the crosshairs to find thy snake again.', []]
       };
+      if (n === 2) document.body.classList.remove('tut-phrase');
       this.coachN = n; this.coachSeen.add(n);
       $('#coach .coach-text').textContent = STEPS[n][0];
       $('#coach').classList.add('show');
@@ -923,6 +930,7 @@
     /* one note per square chosen: each new square brings the next note (the helpers note waits until a
        helper has appeared); once all are said, the next square clears the last one away */
     coachMoved() {
+      if (this.tutorial2) return this.coach2Moved();
       if (this.coachOver) return;
       if (this.coachN === 1) return this.coachSay(2);
       for (const n of [3, 4, 5]) if (!this.coachSeen.has(n) && (n !== 4 || this.coachHadReveal)) return this.coachSay(n);
@@ -930,7 +938,19 @@
       $('#coach').classList.remove('show'); this.coachFlash = null; this.coachN = 6;   // waiting for a helper to appear
     },
     coachRevealed() { this.coachHadReveal = true; },
+    /* the second phrase: two notes, one per square, on what the first phrase left out */
+    coach2Say(text) {
+      $('#coach .coach-text').textContent = text;
+      $('#coach').classList.add('show');
+    },
+    coach2Moved() {
+      if (this.coachOver) return;
+      this.coachN = (this.coachN || 0) + 1;
+      if (this.coachN === 1) this.coach2Say('And now the sea swalloweth the shore: a square that darkeneth is about to sink.');
+      else this.coachEnd();
+    },
     coachEnd() {
+      if (this.tutorial2) { store.set('tutored2', true); this.coachOver = true; $('#coach').classList.remove('show'); return; }
       this.coachOver = true; this.coachFlash = null;
       $('#coach').classList.remove('show');
       store.set('tutored', true);
@@ -1092,7 +1112,7 @@
     resume() {
       this.scrollClose();
       if (this.status === 'paused') this.status = 'playing';
-      if (this.tutorial && this.coachN && !this.coachOver) $('#coach').classList.add('show');
+      if ((this.tutorial || this.tutorial2) && this.coachN !== 6 && !this.coachOver && $('#coach .coach-text').textContent) $('#coach').classList.add('show');
       this.refreshMenu();
     },
 
@@ -1195,16 +1215,17 @@
         resume: { tip: 'Tap again to return to thy phrase.', act: () => this.resume() },
         new: { tip: 'Tap again for a new phrase. This one stays unmastered and will come round again.',
           act: () => { if (this.settings.music) SS.Audio.setMusic(true); this.nextPhrase(); } },
-        reset: { tip: 'Tap again to empty thy purse and go back to Scullion, level 1.', warn: true, act: () => {
+        reset: { tip: 'Tap again to start afresh: empty purse, Scullion, level 1, and the guide again.', warn: true, act: () => {
           this.total = 0; store.set('total', 0);
           this.progress = { max: 1, done: [] }; this.saveProgress();
+          store.set('tutored', false); store.set('tutored2', false);   // and the first-game guides come back
           this.settings.level = 1; this.saveSettings();
           this.caption(); this.updateHUD(true);
           this.toast('Back to Scullion, with an empty purse');
           this.showHome({ resumable, chooser: false });
         } },
         guide: { tip: 'Tap again to be guided, step by step, through thy next phrase.', act: () => {
-          store.set('tutored', false);
+          store.set('tutored', false); store.set('tutored2', false);
           this.toast('Thy next phrase comes with a guide');
         } },
         install: { act: () => this.install() },            // the browser asks about installing itself
@@ -1265,7 +1286,7 @@
         <div class="icon-row">
           ${this.passageFor(p) ? this.iconBtn('read', 'fa-book-open', 'Read the scene') : ''}
           ${this.iconBtn('home', 'fa-house', 'Home')}
-          ${this.iconBtn('next', 'fa-forward', 'Next phrase', 'primary')}
+          ${this.iconBtn('next', 'fa-forward', 'Next phrase', 'primary beckon')}
         </div>`;
       let leaving = false;
       const next = () => { if (!leaving) { leaving = true; this.nextPhrase(); } };
@@ -1323,6 +1344,7 @@
       if (this.promoted) this.celebrate();
       const score = this.practice
         ? `<p class="practice-time">Traced in ${Math.round(this.elapsed)} seconds</p>`
+        : this.tutorial ? `<p class="practice-time">Thy first line, traced! From the next, the glass runneth and ducats are won.</p>`
         : `<div class="score-line"><span class="plus">+${this.points}</span> ducat${this.points === 1 ? '' : 's'}
             <small>${this.overtime ? 'untimed' : this.elapsed.toFixed(1) + ' s'}${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''} · purse ${this.total.toLocaleString()}</small></div>`;
       const voiceHeard = this.settings.voice && !this.settings.mute;
@@ -1376,7 +1398,7 @@
         <div class="passage">${body}</div>
         <div class="icon-row">
           ${p.link ? `<a class="btn icon tool" href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="The whole scene, online" title="The whole scene, online"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>` : ''}
-          ${this.iconBtn('next', 'fa-forward', 'Next phrase', 'primary')}
+          ${this.iconBtn('next', 'fa-forward', 'Next phrase', 'primary beckon')}
         </div>
         <p class="small-note">Text: The Complete Works, MIT (public domain). Spellings may differ slightly from your edition.</p>`;
     },

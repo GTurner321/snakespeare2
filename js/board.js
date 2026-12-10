@@ -205,13 +205,14 @@
         if (g.startFlash && g.startFlash.has(c.key)) fill = C.start;
         // the first-game coach: squares to try glow slowly
         if (g.coachFlash && g.coachFlash.has(c.key) && ri === undefined && (Math.sin(now * Math.PI * 1.3) > -0.2)) fill = C.start;
-        // doomed squares flash pale before sinking
-        if (c.doomAt != null && Math.floor(now * 7) % 2 === 0) { fill = C.flash; jewel = null; }
+        // a doomed square darkens once, like water seeping in, then sinks
+        const sinkT = c.doomAt != null ? 1 - (c.doomAt - g.elapsed) / (g.flashTime || 1.1) : -1;
         const lx = c.x * S + (w ? bd : 0), ly = c.y * S + (n ? bd : 0);
         const lw = S - (w ? bd : 0) - (e ? bd : 0), lh = S - (n ? bd : 0) - (s ? bd : 0);
         ctx.fillStyle = jewel ? jewelFill(ctx, lx, ly, lw, lh, jewel) : fill;
         roundRectPartial(ctx, lx, ly, lw, lh, S * 0.22, n && w, n && e, s && e, s && w);
         ctx.fill();
+        if (sinkT >= 0 && sinkT <= 1) { ctx.fillStyle = `rgba(38, 96, 128, ${(0.62 * Math.sin(Math.PI * Math.min(1, sinkT * 1.15))).toFixed(3)})`; ctx.fill(); }
         if (jewel) drawFacets(ctx, lx, ly, lw, lh, S);
         if (c.revealed && ri === undefined && !g.won && fill === C.revealed) {    // a white rim makes revealed letters stand out
           const m = S * 0.07;
