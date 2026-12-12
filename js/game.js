@@ -63,6 +63,9 @@
   // letters revealed in each word, by the quote's level: [words of 3-4 letters, 5-6 letters, 7 or more]
   const REVEALS = [null, [1, 2, 3], [1, 2, 3], [0, 1, 2], [0, 1, 2], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1]];
   const START_SHOW_LEVEL = 1;               // up to this level, the first word's helpers show as play begins
+  const COACH_NOTES = false;                // the step-by-step coach notes (kept, but resting: easy first rounds teach instead)
+  const EASY_ROUNDS = 6;                    // a player's first six phrases are on smaller, easier islands
+  const NUDGE_AFTER = 5;                    // first round: if the first square isn't tapped within 5 s, a note points to it
   const SPEAK_CHATTER = false;              // spoken reactions, questions and replies (off for a faster game; quote + retort only)
   // what a new rank takes away, said on promotion
   const PROMO_NOTES = {
@@ -221,13 +224,17 @@
     /* ---------- new puzzle ---------- */
     newPuzzle() {
       // the very first phrase a player tries is a guided one (see the coach)
-      this.tutorial = !store.get('tutored', false);
-      this.tutorial2 = !this.tutorial && !store.get('tutored2', false);
+      // which of a player's first rounds this is: 1-6 easy (each a little harder), 7 = the full game
+      const played = store.get('rounds', store.get('tutored2', false) ? 2 : store.get('tutored', false) ? 1 : 0);
+      this.stage = Math.min(EASY_ROUNDS + 1, played + 1);
+      this.tutorial = this.stage === 1;                 // round 1: no glass, no ducats, no tide
+      this.tutorial2 = this.stage === 2;                // round 2: the glass and ducats begin; round 3: the tide
       this.flashTime = FLASH_TIME;
       this.phrase = this.pickPhrase();
       (this.tried = this.tried || new Set()).add(String(this.phrase.Id));
       this.info = SS.analysePhrase(this.phrase.phrase);
-      const pz = SS.buildPuzzle(this.info);
+      // a player's first two rounds are easy islands: 1 = just the line and a few side squares; 2 = modest
+      const pz = SS.buildPuzzle(this.info, this.stage <= EASY_ROUNDS ? this.stage : 0);
       this.land = pz.land;
       this.everLand = new Set(pz.land.keys());
       this.seaDist = SS.Board.seaDistances(this.everLand);
@@ -250,7 +257,8 @@
       this.practice = this.settings.mode === 'practice';   // practice: no glass, no ducats
       this.untimed = this.practice || this.tutorial;        // the guided first phrase has no glass and no tide either
       document.body.classList.toggle('practice', this.untimed);
-      document.body.classList.toggle('tut-phrase', this.tutorial);   // the phrase appears after the first square
+      document.body.classList.toggle('tut-phrase', this.tutorial);   // first round: the phrase appears once its first word is traced
+      this.nudged = false; this.noteUp = false;
       this.wrongT = 0; this.retracting = false; this.retractT = 0; this.lastHeadTap = 0;
       this.bard.preload(['quote-' + this.phrase.Id, 'retort-' + this.phrase.Id]);
       this.coachN = 0; this.coachOver = false; this.coachHadReveal = false; this.coachFlash = null;
@@ -302,7 +310,7 @@
       const e = 1 - Math.pow(1 - t, 3.5);   // fast at first, settling gently at the end
       this.board.setZoom(from.zoom * Math.pow(toZoom / from.zoom, e));
       this.board.snapTo(from.x + (tx - from.x) * e, from.y + (ty - from.y) * e);
-      if (t >= 1) { this.status = 'playing'; this.elapsed = 0; this.free = false; this.refreshMenu(); this.updateHUD(true); this.checkAids(); if (this.tutorial) this.coachStart(); else if (this.tutorial2) this.coach2Say('Now the glass runneth: the swifter thou art, the more ducats thou winnest.'); }
+      if (t >= 1) { this.status = 'playing'; this.elapsed = 0; this.free = false; this.refreshMenu(); this.updateHUD(true); this.checkAids(); if (COACH_NOTES && this.tutorial) this.coachStart(); else if (COACH_NOTES && this.tutorial2) this.coach2Say('Now the glass runneth: the swifter thou art, the more ducats thou winnest.'); this.stageNote(); }
     },
 
     /* ---------- main loop ---------- */
@@ -319,6 +327,13 @@
       }
       const early = this.status === 'playing' || this.status === 'ready' || this.status === 'intro';
       this.spinning = this.route.length === 1 && early;
+      // first round: no tap within a few seconds, so a note points to the first square, which glows
+      if (this.tutorial && !this.nudged && this.status === 'playing' && this.route.length === 1 && this.elapsed > NUDGE_AFTER) {
+        this.nudged = true;
+        $('#coach .coach-text').textContent = 'Tap the glowing square beside thy snake\'s head to begin.';
+        $('#coach').classList.add('show');
+        this.coachFlash = new Set([this.pathKeys[1]]);
+      }
       if (this.route.length === 1 && this.status === 'playing' && this.elapsed < this.startSeq && this.startRing.length) {
         const k = this.startRing[Math.floor(this.elapsed / START_STEP) % this.startRing.length];
         this.startFlash = new Set(this.land.has(k) ? [k] : []);
@@ -332,7 +347,7 @@
 
     /* ---------- the rising tide ---------- */
     tide() {
-      if (this.tutorial) return;                      // the first, guided phrase: the sea stays calm
+      if (this.stage <= 2) return;                    // rounds 1 and 2: the sea stays calm
       const now = performance.now() / 1000;
       let splashed = false;
       for (const c of [...this.land.values()]) {
@@ -493,7 +508,11 @@
       SS.Audio.step();
       this.evaluate(true);
       this.checkAids();
-      if (this.tutorial || this.tutorial2) this.coachMoved();
+      if (COACH_NOTES && (this.tutorial || this.tutorial2)) this.coachMoved();
+      if (this.nudged || this.noteUp) { $('#coach').classList.remove('show'); this.coachFlash = null; this.noteUp = false; }
+      // first round: the phrase box appears once the first word is traced correctly
+      if (document.body.classList.contains('tut-phrase') && this.firstWrong() < 0 && this.route.length - 1 >= this.info.words[0].end)
+        document.body.classList.remove('tut-phrase');
     },
 
     truncate(idx) {
@@ -550,7 +569,7 @@
     /* ---------- end of game ---------- */
     win() {
       this.status = 'won'; this.won = true;
-      if (this.tutorial || this.tutorial2) this.coachEnd();
+      this.roundDone();
       if (this.practice) {
         this.points = 0; this.promoted = 0;
         this.land.forEach(c => (c.doomAt = null));
@@ -654,7 +673,7 @@
 
     lose() {
       this.status = 'lost';
-      if (this.tutorial || this.tutorial2) this.coachEnd();
+      this.roundDone();
       this.land.forEach(c => (c.doomAt = null));
       this.revealPath = true;
       this.renderSlots(true);
@@ -767,7 +786,7 @@
       hg.classList.toggle('spent', this.overtime);
       // the ducat stack
       if (!this.counting) {
-        if (this.status === 'playing' && coins < this.coinsShown) SS.Audio.coinLost();
+        if (this.status === 'playing' && !this.untimed && coins < this.coinsShown) SS.Audio.coinLost();
         document.querySelectorAll('#coins .coin').forEach((c, i) => c.classList.toggle('gone', i >= coins));
         this.coinsShown = coins;
         $('#total').textContent = this.total.toLocaleString();
@@ -938,6 +957,24 @@
       $('#coach').classList.remove('show'); this.coachFlash = null; this.coachN = 6;   // waiting for a helper to appear
     },
     coachRevealed() { this.coachHadReveal = true; },
+    /* a phrase has ended: count it towards the easy first rounds */
+    roundDone() {
+      store.set('rounds', Math.max(store.get('rounds', 0), this.stage));
+      $('#coach').classList.remove('show'); this.coachFlash = null; this.noteUp = false;
+      if (COACH_NOTES && (this.tutorial || this.tutorial2)) this.coachEnd();
+    },
+    /* rounds 2 and 3 each bring something new, with one note that goes at the first square chosen */
+    stageNote() {
+      const NOTES = {
+        2: 'Now the glass runneth: the swifter thou art, the more ducats thou winnest.',
+        3: 'Now the sea swalloweth the shore: a square that darkeneth is about to sink.'
+      };
+      if (!NOTES[this.stage]) return;
+      $('#coach .coach-text').textContent = NOTES[this.stage];
+      $('#coach').classList.add('show');
+      this.noteUp = true;
+    },
+
     /* the second phrase: two notes, one per square, on what the first phrase left out */
     coach2Say(text) {
       $('#coach .coach-text').textContent = text;
@@ -1112,7 +1149,7 @@
     resume() {
       this.scrollClose();
       if (this.status === 'paused') this.status = 'playing';
-      if ((this.tutorial || this.tutorial2) && this.coachN !== 6 && !this.coachOver && $('#coach .coach-text').textContent) $('#coach').classList.add('show');
+      if ((this.noteUp || (COACH_NOTES && (this.tutorial || this.tutorial2) && this.coachN !== 6 && !this.coachOver)) && $('#coach .coach-text').textContent) $('#coach').classList.add('show');
       this.refreshMenu();
     },
 
@@ -1165,7 +1202,6 @@
           ${resumable ? tool('resume', 'fa-play', 'Resume') : ''}
           ${midGame ? tool('new', 'fa-forward', 'New phrase') : ''}
           ${tool('reset', 'fa-rotate-left', 'Reset ducats and rank')}
-          ${tool('guide', 'fa-circle-question', 'Guide me through a phrase')}
           ${this.canInstall() ? tool('install', 'fa-download', 'Get the app') : ''}
           ${this.fsOK ? tool('fs', 'fa-expand', 'Full screen') : ''}
         </div>`);
@@ -1215,18 +1251,18 @@
         resume: { tip: 'Tap again to return to thy phrase.', act: () => this.resume() },
         new: { tip: 'Tap again for a new phrase. This one stays unmastered and will come round again.',
           act: () => { if (this.settings.music) SS.Audio.setMusic(true); this.nextPhrase(); } },
-        reset: { tip: 'Tap again to start afresh: empty purse, Scullion, level 1, and the guide again.', warn: true, act: () => {
+        reset: { tip: 'Tap again to start afresh: empty purse, Scullion, level 1, and the easy rounds again.', warn: true, act: () => {
           this.total = 0; store.set('total', 0);
           this.progress = { max: 1, done: [] }; this.saveProgress();
-          store.set('tutored', false); store.set('tutored2', false);   // and the first-game guides come back
+          store.set('rounds', 0); store.set('tutored', false); store.set('tutored2', false);   // and the easy first rounds come back
           this.settings.level = 1; this.saveSettings();
           this.caption(); this.updateHUD(true);
           this.toast('Back to Scullion, with an empty purse');
           this.showHome({ resumable, chooser: false });
         } },
-        guide: { tip: 'Tap again to be guided, step by step, through thy next phrase.', act: () => {
+        guide: { tip: 'Tap again to play the two easy first rounds again.', act: () => {
           store.set('tutored', false); store.set('tutored2', false);
-          this.toast('Thy next phrase comes with a guide');
+          this.toast('Thy next two phrases are the easy ones');
         } },
         install: { act: () => this.install() },            // the browser asks about installing itself
         fs: { act: () => this.toggleFullscreen() }

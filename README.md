@@ -1,4 +1,4 @@
-# Snakespeare (v25)
+# Snakespeare (v27)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -76,7 +76,7 @@ When the tide wins: the quote.
   stopping by itself once only the route is left.
 - **Opening title**: the title and an Enter button (the tap lets the browser play sound).
 - **Home screen**: the two modes one above the other, the level picker (not on phones), then round icon buttons:
-  resume ▶, new phrase ⏭, reset ↺, guide ? (the next phrase comes with the first-game guide) (the first tap explains, the second does it), get the app, and full screen.
+  resume ▶, new phrase ⏭, reset ↺ (the first tap explains, the second does it), get the app, and full screen.
 - **Scroll buttons**: icons throughout (read the scene, home, next ⏩; show the line, carry on). Those that change things explain
   on the first tap and act on the second; Next acts at once.
 - **Look**: the phrase is on a torn scrap of parchment with a deep shadow; the bar is a light oak plank; the snake is olive with dark
@@ -93,11 +93,14 @@ When the tide wins: the quote.
   never more than half the quote. The first word has no word before it: on level 1 its helpers show as play begins; on later
   levels, if it is long, its second letter (the first square chosen) is the trigger. A quote with no helpers at all gets one on a
   4- or 3-letter word.
-- **First game**: the very first phrase a player tries is a short one, with no glass, no ducats and no tide, no circling start
-  squares, the phrase box hidden until the first square is chosen, and a
-  coach note above the bar, one note per square chosen (never on a timer): tap the glowing square; choose from the glowing squares; wrong turns cost nothing; the bright squares
-  are helpers; pinch, drag and the crosshairs. The second phrase brings the glass and the tide back, with a note on each. Neither is shown again
-  (`snakespeare.tutored`, `tutored2` in the browser) unless the ? icon or Reset on the home scroll asks for it.
+- **First rounds** (a player's first six phrases): easy islands that teach by playing, each a little more built up
+  (`ISLAND` in `js/puzzle.js`; about 17, 25, 32, 39, 50 and 59 squares for a level-1 quote, against about 71 from the seventh).
+  Round 1 is little more than the line itself (two or three side squares, never showing a letter of the line, no tight turns),
+  with no glass, no ducats and no tide; the phrase box appears once the first word is traced, and if the first square isn't
+  tapped within 5 s a note points to it and it glows. Round 2 brings the glass and ducats, round 3 the tide, each with a note
+  that goes at the first square chosen. Helpers work as usual, and the player stays on level 1 throughout. Reset on the home
+  scroll brings the easy rounds back (`snakespeare.rounds` in the browser). The step-by-step coach notes are still in the code
+  but resting (`COACH_NOTES` in `js/game.js`).
 - **Promotion**: confetti, gold and a fanfare, and a note of what the new rank takes away (`PROMO_NOTES`).
 - **Levels and missed quotes**: a quote that runs out of time, is skipped with New phrase, or is left unfinished stays unmastered.
   Bard's Challenge offers the quotes you haven't tried yet first, then brings the missed ones round again; promotion needs every

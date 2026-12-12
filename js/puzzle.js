@@ -28,7 +28,7 @@
   }
 
   /* ---------- 1. the path ---------- */
-  function makePath(n) {
+  function makePath(n, easy) {
     for (let attempt = 0; attempt < 600; attempt++) {
       const path = [{ x: 0, y: 0 }];
       const used = new Set([key(0, 0)]);
@@ -51,7 +51,7 @@
           for (const [dx, dy] of DIRS) if (!used.has(key(nx + dx, ny + dy))) free++;
           if (free === 0 && i < n - 1) continue;          // a dead end
           w += free * 0.25;
-          w *= Math.pow(0.18, touches);          // tight turns are possible but uncommon
+          w *= Math.pow(easy ? 0 : 0.18, touches);   // tight turns are possible but uncommon (never in the easy rounds)
           opts.push({ x: nx, y: ny, d, w });
         }
         if (!opts.length) { ok = false; break; }
@@ -67,21 +67,48 @@
   }
 
   /* ---------- 2. the island ---------- */
-  function makeIsland(path, letters) {
+  /* How built-up an island is. The first two rounds a player ever plays are easy ones:
+     1 = little more than the line itself (a few side squares, none showing a tempting letter);
+     2 to 6 = a little more built up each time; 0 (from the seventh phrase) = the full game. */
+  const ISLAND = {
+    0: { r1: 0.74, r2: 0.55, mass: 0.34, fill: true, islets: true, decoys: 0.38 },
+    1: { r1: 0, r2: 0, mass: 0, fill: false, islets: false, decoys: 0, extras: 3 },
+    2: { r1: 0.3, r2: 0.08, mass: 0, fill: false, islets: false, decoys: 0.12 },
+    3: { r1: 0.42, r2: 0.16, mass: 0, fill: true, islets: false, decoys: 0.18 },
+    4: { r1: 0.52, r2: 0.26, mass: 0, fill: true, islets: false, decoys: 0.24 },
+    5: { r1: 0.6, r2: 0.36, mass: 0, fill: true, islets: true, decoys: 0.3 },
+    6: { r1: 0.67, r2: 0.45, mass: 0.15, fill: true, islets: true, decoys: 0.34 }
+  };
+  function makeIsland(path, letters, easy = 0) {
+    const P = ISLAND[easy] || ISLAND[0];
     const land = new Map();
     path.forEach((p, i) => land.set(key(p.x, p.y), { key: key(p.x, p.y), x: p.x, y: p.y, letter: letters[i], isPath: true, pathIdx: i }));
 
     // Simple coastline: most squares beside the path are land (74%), the rest sea (so the route sometimes runs along
     // the shore), then a thinner second ring, then small inlets filled in.
-    const add = k => { const [x, y] = k.split(',').map(Number); land.set(k, { key: k, x, y, letter: randLetter(), isPath: false, pathIdx: -1 }); };
+    const plain = easy === 1 ? new Set(letters) : null;    // round 1: side squares never show a letter of the line
+    const add = k => { const [x, y] = k.split(',').map(Number); land.set(k, { key: k, x, y, letter: randLetter(plain), isPath: false, pathIdx: -1 }); };
     const around = (x, y) => DIRS.map(([dx, dy]) => key(x + dx, y + dy));
     const ring1 = [];
-    path.forEach(p => around(p.x, p.y).forEach(k => { if (!land.has(k) && Math.random() < 0.74) { add(k); ring1.push(k); } }));
-    ring1.forEach(k => { const [x, y] = k.split(',').map(Number); around(x, y).forEach(k2 => { if (!land.has(k2) && Math.random() < 0.55) add(k2); }); });
+    // round 1: just two or three side squares, each touching only one square of the line (and not the start),
+    // so almost every step has a single way on
+    if (P.extras) {
+      const pathIdx = new Map(path.map((p, i) => [key(p.x, p.y), i]));
+      const cand = new Map();
+      path.forEach(p => around(p.x, p.y).forEach(k => {
+        if (land.has(k) || cand.has(k)) return;
+        const [x, y] = k.split(',').map(Number);
+        const touching = around(x, y).filter(k2 => pathIdx.has(k2));
+        if (touching.length === 1 && pathIdx.get(touching[0]) >= 2) cand.set(k, true);
+      }));
+      shuffle([...cand.keys()]).slice(0, 2 + rnd(P.extras - 1)).forEach(add);
+    }
+    path.forEach(p => around(p.x, p.y).forEach(k => { if (!land.has(k) && Math.random() < P.r1) { add(k); ring1.push(k); } }));
+    ring1.forEach(k => { const [x, y] = k.split(',').map(Number); around(x, y).forEach(k2 => { if (!land.has(k2) && Math.random() < P.r2) add(k2); }); });
     // About one island in three gets a decoy mass of land on one side, grown the same way as the island itself
     // (round a hidden 'ghost' route that heads away from the real one). The route never uses it; half its
     // letters are borrowed from the phrase so it looks tempting.
-    if (Math.random() < 0.34) {
+    if (Math.random() < P.mass) {
       const cx = path.reduce((t, p) => t + p.x, 0) / path.length, cy = path.reduce((t, p) => t + p.y, 0) / path.length;
       const coast = [...land.values()].filter(c => around(c.x, c.y).some(k => !land.has(k)));
       // start from a coast square far from the island's middle, heading outwards
@@ -105,7 +132,7 @@
         g1.forEach(k => { const [gx, gy] = k.split(',').map(Number); around(gx, gy).forEach(k2 => { if (!land.has(k2) && Math.random() < 0.4) decoy(k2); }); });
       }
     }
-    for (let pass = 0; pass < 2; pass++) {
+    for (let pass = 0; pass < (P.fill ? 2 : 0); pass++) {
       const fill = [];
       for (const c of land.values()) for (const k of around(c.x, c.y)) {
         if (land.has(k)) continue;
@@ -115,11 +142,11 @@
       fill.forEach(k => { if (!land.has(k)) add(k); });
     }
 
-    addIslets(land);
+    if (P.islets) addIslets(land);
 
     // decoys: a neighbour of path square i that shows the NEXT letter (a tempting wrong turn)
     for (let i = 1; i < path.length - 1; i++) {
-      if (Math.random() > 0.38) continue;
+      if (Math.random() > P.decoys) continue;
       const p = path[i];
       const opts = DIRS.map(([dx, dy]) => land.get(key(p.x + dx, p.y + dy))).filter(c => c && !c.isPath);
       if (opts.length) opts[rnd(opts.length)].letter = letters[i + 1];
@@ -197,12 +224,12 @@
     return dfs(start, 0, false, null);
   }
 
-  SS.buildPuzzle = function (info) {
+  SS.buildPuzzle = function (info, easy = 0) {
     const L = info.letters;
     for (let attempt = 0; attempt < 40; attempt++) {
-      const path = makePath(L.length);
+      const path = makePath(L.length, easy);
       if (!path) continue;
-      const land = makeIsland(path, L);
+      const land = makeIsland(path, L, easy);
       let clean = false;
       try {
         for (let fix = 0; fix < 400; fix++) {
