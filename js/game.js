@@ -61,17 +61,18 @@
   const DOUBLE_TAP_MS = 450;       // two taps on the head within this = step back
   const QUESTION_PAUSE = 350;      // ms between the retort and the spoken question
   // letters revealed in each word, by the quote's level: [words of 3-4 letters, 5-6 letters, 7 or more]
-  const REVEALS = [null, [1, 2, 3], [1, 2, 3], [0, 1, 2], [0, 1, 2], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1]];
+  const REVEALS = [null, [1, 2, 3], [1, 2, 3], [1, 2, 2], [1, 1, 2], [0, 1, 2], [0, 1, 2], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1]];
   const START_SHOW_LEVEL = 1;               // up to this level, the first word's helpers show as play begins
   const COACH_NOTES = false;                // the step-by-step coach notes (kept, but resting: easy first rounds teach instead)
-  const EASY_ROUNDS = 6;                    // a player's first six phrases are on smaller, easier islands
+  const IDLE_HINT = 5;                      // seconds without a tap before the next square starts to glow
   const NUDGE_AFTER = 5;                    // first round: if the first square isn't tapped within 5 s, a note points to it
   const SPEAK_CHATTER = false;              // spoken reactions, questions and replies (off for a faster game; quote + retort only)
   // what a new rank takes away, said on promotion
   const PROMO_NOTES = {
     2: 'No letters of the first word show at the start now.',
-    3: 'Fewer helpers now: short words reveal nothing, long words fewer letters.',
-    5: 'From here, a long word reveals just one letter.'
+    3: 'Slightly fewer helpers now in the longest words.',
+    5: 'From here, short words reveal nothing.',
+    7: 'From here, a long word reveals just one letter.'
   };
   const OVERTIME_COST = 1;         // ducats to carry on after the glass runs out
   const INTRO_HOLD = 1;            // seconds showing the whole island
@@ -224,9 +225,9 @@
     /* ---------- new puzzle ---------- */
     newPuzzle() {
       // the very first phrase a player tries is a guided one (see the coach)
-      // which of a player's first rounds this is: 1-6 easy (each a little harder), 7 = the full game
+      // which of a player's rounds this is (1, 2, 3 ...): the islands of level 1 start tiny and grow slowly
       const played = store.get('rounds', store.get('tutored2', false) ? 2 : store.get('tutored', false) ? 1 : 0);
-      this.stage = Math.min(EASY_ROUNDS + 1, played + 1);
+      this.stage = Math.min(999, played + 1);
       this.tutorial = this.stage === 1;                 // round 1: no glass, no ducats, no tide
       this.tutorial2 = this.stage === 2;                // round 2: the glass and ducats begin; round 3: the tide
       this.flashTime = FLASH_TIME;
@@ -234,7 +235,10 @@
       (this.tried = this.tried || new Set()).add(String(this.phrase.Id));
       this.info = SS.analysePhrase(this.phrase.phrase);
       // a player's first two rounds are easy islands: 1 = just the line and a few side squares; 2 = modest
-      const pz = SS.buildPuzzle(this.info, this.stage <= EASY_ROUNDS ? this.stage : 0);
+      // level 1 quotes are on easier islands, growing round by round to about 70% of full size by the end of
+      // the level; from level 2, full islands
+      const last = this.levelQuotes(1).length;
+      const pz = SS.buildPuzzle(this.info, (parseInt(this.phrase.level, 10) || 1) === 1 ? Math.min(this.stage, last) : 0, last);
       this.land = pz.land;
       this.everLand = new Set(pz.land.keys());
       this.seaDist = SS.Board.seaDistances(this.everLand);
@@ -258,7 +262,7 @@
       this.untimed = this.practice || this.tutorial;        // the guided first phrase has no glass and no tide either
       document.body.classList.toggle('practice', this.untimed);
       document.body.classList.toggle('tut-phrase', this.tutorial);   // first round: the phrase appears once its first word is traced
-      this.nudged = false; this.noteUp = false;
+      this.nudged = false; this.noteUp = false; this.lastTap = 0; this.idleFlash = null;
       this.wrongT = 0; this.retracting = false; this.retractT = 0; this.lastHeadTap = 0;
       this.bard.preload(['quote-' + this.phrase.Id, 'retort-' + this.phrase.Id]);
       this.coachN = 0; this.coachOver = false; this.coachHadReveal = false; this.coachFlash = null;
@@ -327,6 +331,12 @@
       }
       const early = this.status === 'playing' || this.status === 'ready' || this.status === 'intro';
       this.spinning = this.route.length === 1 && early;
+      // idle for a few seconds (in any round): the next square of the line starts to glow, until the next tap
+      if (this.status === 'playing') {
+        const idle = this.elapsed - (this.lastTap || 0) > IDLE_HINT && this.elapsed > (this.startSeq || 0) + IDLE_HINT;
+        if (idle) { const fw = this.firstWrong(), next = this.pathKeys[fw < 0 ? this.route.length : fw]; this.idleFlash = next ? new Set([next]) : null; }
+        else this.idleFlash = null;
+      }
       // first round: no tap within a few seconds, so a note points to the first square, which glows
       if (this.tutorial && !this.nudged && this.status === 'playing' && this.route.length === 1 && this.elapsed > NUDGE_AFTER) {
         this.nudged = true;
@@ -407,6 +417,7 @@
 
     tap(x, y) {
       if (this.status !== 'playing') return;
+      this.lastTap = this.elapsed; this.idleFlash = null;
       const k = key(x, y);
       const idx = this.route.indexOf(k);
       if (idx >= 0) {
@@ -887,7 +898,8 @@
                          : (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
         if (p && p.catch) p.catch(() => this.toast('Full screen is not allowed here'));
       });
-      const fsIcon = () => { fsBtn.querySelector('i').className = fsEl() ? 'fa-solid fa-compress' : 'fa-solid fa-expand'; };
+      // the bar's button (and the home scroll's) shows expand or compress, so full screen can always be left again
+      const fsIcon = () => { const c = fsEl() ? 'fa-solid fa-compress' : 'fa-solid fa-expand'; fsBtn.querySelector('i').className = c; document.querySelectorAll('[data-tool="fs"] i').forEach(i => (i.className = c)); };
       document.addEventListener('fullscreenchange', fsIcon);
       document.addEventListener('webkitfullscreenchange', fsIcon);
       $('#hintBtn').addEventListener('click', () => this.useHint());
@@ -1203,7 +1215,7 @@
           ${midGame ? tool('new', 'fa-forward', 'New phrase') : ''}
           ${tool('reset', 'fa-rotate-left', 'Reset ducats and rank')}
           ${this.canInstall() ? tool('install', 'fa-download', 'Get the app') : ''}
-          ${this.fsOK ? tool('fs', 'fa-expand', 'Full screen') : ''}
+          ${this.fsOK ? tool('fs', (document.fullscreenElement || document.webkitFullscreenElement) ? 'fa-compress' : 'fa-expand', 'Full screen on or off') : ''}
         </div>`);
       const inner = $('.sheet-inner');
       this.sayIntro();

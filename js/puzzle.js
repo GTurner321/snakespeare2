@@ -69,18 +69,25 @@
   /* ---------- 2. the island ---------- */
   /* How built-up an island is. The first two rounds a player ever plays are easy ones:
      1 = little more than the line itself (a few side squares, none showing a tempting letter);
-     2 to 6 = a little more built up each time; 0 (from the seventh phrase) = the full game. */
+     2 and 3 = a little more each; then slowly more until the last round of level 1 (see islandFor);
+     0 = the full game (level 2 on). */
   const ISLAND = {
     0: { r1: 0.74, r2: 0.55, mass: 0.34, fill: true, islets: true, decoys: 0.38 },
     1: { r1: 0, r2: 0, mass: 0, fill: false, islets: false, decoys: 0, extras: 3 },
     2: { r1: 0.3, r2: 0.08, mass: 0, fill: false, islets: false, decoys: 0.12 },
-    3: { r1: 0.42, r2: 0.16, mass: 0, fill: true, islets: false, decoys: 0.18 },
-    4: { r1: 0.52, r2: 0.26, mass: 0, fill: true, islets: false, decoys: 0.24 },
-    5: { r1: 0.6, r2: 0.36, mass: 0, fill: true, islets: true, decoys: 0.3 },
-    6: { r1: 0.67, r2: 0.45, mass: 0.15, fill: true, islets: true, decoys: 0.34 }
+    3: { r1: 0.42, r2: 0.16, mass: 0, fill: true, islets: false, decoys: 0.18 }
   };
-  function makeIsland(path, letters, easy = 0) {
-    const P = ISLAND[easy] || ISLAND[0];
+  // the last easy island of level 1 is still only about 70% of a full one
+  const ISLAND_LATE = { r1: 0.55, r2: 0.28, mass: 0.06, fill: true, islets: true, decoys: 0.3 };
+  /* round `easy` of `last`: rounds 1-3 as in the table, then a slow build from round 3 towards ISLAND_LATE */
+  function islandFor(easy, last) {
+    if (!easy) return ISLAND[0];
+    if (easy <= 3 || !last || last <= 3) return ISLAND[Math.min(easy, 3)];
+    const t = Math.min(1, (easy - 3) / (last - 3)), a = ISLAND[3], b = ISLAND_LATE, mix = k => a[k] + (b[k] - a[k]) * t;
+    return { r1: mix('r1'), r2: mix('r2'), mass: mix('mass'), decoys: mix('decoys'), fill: true, islets: t >= 0.85 };
+  }
+  function makeIsland(path, letters, easy = 0, last = 0) {
+    const P = islandFor(easy, last);
     const land = new Map();
     path.forEach((p, i) => land.set(key(p.x, p.y), { key: key(p.x, p.y), x: p.x, y: p.y, letter: letters[i], isPath: true, pathIdx: i }));
 
@@ -224,12 +231,12 @@
     return dfs(start, 0, false, null);
   }
 
-  SS.buildPuzzle = function (info, easy = 0) {
+  SS.buildPuzzle = function (info, easy = 0, last = 0) {
     const L = info.letters;
     for (let attempt = 0; attempt < 40; attempt++) {
       const path = makePath(L.length, easy);
       if (!path) continue;
-      const land = makeIsland(path, L, easy);
+      const land = makeIsland(path, L, easy, last);
       let clean = false;
       try {
         for (let fix = 0; fix < 400; fix++) {

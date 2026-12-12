@@ -1,4 +1,4 @@
-# Snakespeare (v27)
+# Snakespeare (v29)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -88,19 +88,20 @@ When the tide wins: the quote.
 - **Wrong turns**: 2 s after first stepping off the true path, the snake slides back, one square at a time, to the last good square. Double-tap the head to step back one square.
 - **Letter reveals (helpers)**: when the head lands on the last letter of a word (on the true route), letters of the next word are
   revealed: they flash white once, then stay yellow with a white rim and white letter, with a gold ring. How many depends on the
-  quote's level and the word's length (`REVEALS` in `js/game.js`): levels 1–2 reveal 1 letter of a 3–4 letter word, 2 of a 5–6 letter
-  word and 3 of a 7+ letter word; levels 3–4 reveal 0 / 1 / 2; levels 5+ 0 / 1 / 1. A word's first letter is never revealed, and
+  quote's level and the word's length (`REVEALS` in `js/game.js`), for words of 3–4 / 5–6 / 7+ letters: levels 1–2 reveal
+  1 / 2 / 3; level 3 1 / 2 / 2; level 4 1 / 1 / 2; levels 5–6 0 / 1 / 2; levels 7–10 0 / 1 / 1. A word's first letter is never revealed, and
   never more than half the quote. The first word has no word before it: on level 1 its helpers show as play begins; on later
   levels, if it is long, its second letter (the first square chosen) is the trigger. A quote with no helpers at all gets one on a
   4- or 3-letter word.
-- **First rounds** (a player's first six phrases): easy islands that teach by playing, each a little more built up
-  (`ISLAND` in `js/puzzle.js`; about 17, 25, 32, 39, 50 and 59 squares for a level-1 quote, against about 71 from the seventh).
-  Round 1 is little more than the line itself (two or three side squares, never showing a letter of the line, no tight turns),
-  with no glass, no ducats and no tide; the phrase box appears once the first word is traced, and if the first square isn't
-  tapped within 5 s a note points to it and it glows. Round 2 brings the glass and ducats, round 3 the tide, each with a note
-  that goes at the first square chosen. Helpers work as usual, and the player stays on level 1 throughout. Reset on the home
-  scroll brings the easy rounds back (`snakespeare.rounds` in the browser). The step-by-step coach notes are still in the code
-  but resting (`COACH_NOTES` in `js/game.js`).
+- **Easy islands on level 1**: each round of level 1 is on a smaller island that grows slowly (`ISLAND`, `islandFor` in
+  `js/puzzle.js`; about 17, 25 and 32 squares for rounds 1–3, then a slow climb to about 70% of full size, roughly 50
+  squares, by the thirteenth round). Level 2 on: full islands. Round 1 is little more than the line itself (two or three side
+  squares, never showing a letter of the line, no tight turns), with no glass, no ducats and no tide; the phrase box appears
+  once the first word is traced, and if the first square isn't tapped within 5 s a note points to it. Round 2 brings the glass
+  and ducats, round 3 the tide, each with a note that goes at the first square chosen. Reset on the home scroll starts the
+  rounds again (`snakespeare.rounds`). The step-by-step coach notes are still in the code but resting (`COACH_NOTES`).
+- **Idle glow**: in any round, 5 s without a tap (after the start squares' circling) makes the next square of the line glow
+  green until the next tap (`IDLE_HINT` in `js/game.js`).
 - **Promotion**: confetti, gold and a fanfare, and a note of what the new rank takes away (`PROMO_NOTES`).
 - **Levels and missed quotes**: a quote that runs out of time, is skipped with New phrase, or is left unfinished stays unmastered.
   Bard's Challenge offers the quotes you haven't tried yet first, then brings the missed ones round again; promotion needs every
@@ -126,8 +127,9 @@ After a big update, change `VERSION` in `sw.js` to clear old saved copies.
 
 ## Controls
 
-On phones (and in the installed app) the text, letters and buttons are much larger, the bar spans the screen (no coin
-stack; the hourglass is enough), the purse is a treasure chest, the portrait sits small above the scroll, and the level
+On phones (and in the installed app) the text, letters and buttons are much larger, the bar fits the narrowest phones (no coin
+stack; the hourglass is enough), the purse is a treasure chest with the count underneath, the full-screen button stays on the bar
+(showing expand or compress so full screen can be left again), the portrait sits small above the scroll, and the level
 picker is left out (the rank is still shown).
 
 The bar: home, hourglass, ducat stack, purse, sound panel (music on/off, new tune, effects, voice, all sound off), auto-centring on/off (off by default), full screen.

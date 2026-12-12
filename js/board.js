@@ -204,7 +204,7 @@
         // start-of-game: head's neighbours flash to the start green
         if (g.startFlash && g.startFlash.has(c.key)) fill = C.start;
         // the first-game coach: squares to try glow slowly
-        if (g.coachFlash && g.coachFlash.has(c.key) && ri === undefined && (Math.sin(now * Math.PI * 1.3) > -0.2)) fill = C.start;
+        if (((g.coachFlash && g.coachFlash.has(c.key)) || (g.idleFlash && g.idleFlash.has(c.key))) && ri === undefined && (Math.sin(now * Math.PI * 1.3) > -0.2)) fill = C.start;
         // a doomed square darkens once, like water seeping in, then sinks
         const sinkT = c.doomAt != null ? 1 - (c.doomAt - g.elapsed) / (g.flashTime || 1.1) : -1;
         const lx = c.x * S + (w ? bd : 0), ly = c.y * S + (n ? bd : 0);
