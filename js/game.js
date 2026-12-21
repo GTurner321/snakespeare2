@@ -72,6 +72,12 @@
     ["The world's mine oyster", 'The Merry Wives of Windsor'], ['Budge an inch', 'The Taming of the Shrew'],
     ['Too much of a good thing', 'As You Like It']];
   const DEMO_MAX_ROWS = 6;                  // the example island is no taller than this, if a low one can be found
+  // whose portrait hangs in the frame
+  const PERSONA = {
+    en: { name: 'shakespeare', src: 'assets/shakespeare.jpg', alt: 'William Shakespeare', plaque: 'W. SHAKESPEARE', left: -30 },
+    fr: { name: 'lafontaine', src: 'assets/lafontaine.jpg', alt: 'Jean de La Fontaine', plaque: 'J. DE LA FONTAINE', left: -6 }
+  };
+  const FR_GAP = 5;                         // Baguettelle: a saying doesn't come round again within 5 phrases
   const IDLE_HELP = 10;                     // seconds without a tap before a helper square appears (in the current word)
   const NUDGE_AFTER = 5;                    // first round: if the first square isn't tapped within 5 s, a note points to it
   const SPEAK_CHATTER = false;              // spoken reactions, questions and replies (off for a faster game; quote + retort only)
@@ -219,6 +225,7 @@
 
     caption() {
       const c = $('#rankCaption');
+      if (this.settings.mode === 'french') { c.textContent = 'Baguettelle · phrase practice'; return; }
       if (this.settings.mode === 'practice') { c.textContent = `Quote Practice · ${this.settings.play === 'all' ? 'all plays' : this.settings.play}`; return; }
       const lv = this.settings.level, all = this.levelQuotes(lv), n = all.filter(p => this.isDone(p)).length;
       c.textContent = `Level ${lv} · ${RANKS[lv - 1]} · ${n} of ${all.length} mastered`;
@@ -239,15 +246,17 @@
       this.tutorial = this.stage === 1;                 // round 1: no glass, no ducats, no tide
       this.tutorial2 = this.stage === 2;                // round 2: the glass and ducats begin; round 3: the tide
       this.flashTime = FLASH_TIME;
-      if (this.demo) { this.stage = 999; this.tutorial = this.tutorial2 = false; }
-      this.phrase = this.demo ? this.demoPhrase() : this.pickPhrase();
+      // Baguettelle (French sayings): phrase practice, no rounds, no glass
+      this.french = this.settings.mode === 'french' && !this.demo;
+      if (this.demo || this.french) { this.stage = 999; this.tutorial = this.tutorial2 = false; }
+      this.phrase = this.demo ? this.demoPhrase() : this.french ? this.frenchPick() : this.pickPhrase();
       if (!this.demo) (this.tried = this.tried || new Set()).add(String(this.phrase.Id));
       this.info = SS.analysePhrase(this.phrase.phrase);
       // a player's first two rounds are easy islands: 1 = just the line and a few side squares; 2 = modest
       // level 1 quotes are on easier islands, growing round by round to about 70% of full size by the end of
       // the level; from level 2, full islands
       const last = this.levelQuotes(1).length;
-      let pz = SS.buildPuzzle(this.info, this.demo ? 3 : (parseInt(this.phrase.level, 10) || 1) === 1 ? Math.min(this.stage, last) : 0, last);
+      let pz = SS.buildPuzzle(this.info, this.demo ? 3 : this.french ? 8 : (parseInt(this.phrase.level, 10) || 1) === 1 ? Math.min(this.stage, last) : 0, last, this.french ? 'fr' : 'en');
       // the title screen's example prefers a low, wide island (no taller than 6 squares), so it can be shown large
       if (this.demo) {
         const tall = p => { let a = Infinity, b = -Infinity; for (const c of p.land.values()) { a = Math.min(a, c.y); b = Math.max(b, c.y); } return b - a + 1; };
@@ -284,12 +293,12 @@
       this.won = false; this.revealPath = false; this.startFlash = null;
       this.points = 0; this.overtime = false; this.coinsShown = MAX_COINS;
       this.practice = this.settings.mode === 'practice';   // practice: no glass, no ducats
-      this.untimed = this.practice || this.tutorial;        // the guided first phrase has no glass and no tide either
+      this.untimed = this.practice || this.tutorial || this.french;        // the guided first phrase has no glass and no tide either
       document.body.classList.toggle('practice', this.untimed);
       document.body.classList.toggle('tut-phrase', this.tutorial);   // first round: the phrase appears once its first word is traced
       this.nudged = false; this.noteUp = false; this.lastTap = 0;
       this.wrongT = 0; this.retracting = false; this.retractT = 0; this.lastHeadTap = 0;
-      if (!this.demo) this.bard.preload(['quote-' + this.phrase.Id, 'retort-' + this.phrase.Id]);
+      if (!this.demo && !this.french) this.bard.preload(['quote-' + this.phrase.Id, 'retort-' + this.phrase.Id]);
       this.coachN = 0; this.coachOver = false; this.coachHadReveal = false; this.coachFlash = null;
       $('#coach .coach-text').textContent = '';
       $('#coach').classList.remove('show');
@@ -320,7 +329,7 @@
       this.status = 'intro';
       this.introT = 0;
       this.elapsed = 0;
-      this.nowPlaying = SS.Audio.randomise();   // a different tune and instrument for each phrase
+      this.nowPlaying = SS.Audio.randomise(this.french ? 'fr' : 'en');   // a different tune and instrument for each phrase
       this.introView = this.islandView();
       this.board.setZoom(this.introView.zoom);
       this.board.snapTo(this.introView.x, this.introView.y);
@@ -333,8 +342,8 @@
       this.introT += dt;
       const from = this.introView, s = this.cellXY(this.startKey);
       const tx = s.x + 0.5, ty = s.y + 0.5;
-      // land at the player's chosen zoom, but always clearly closer in than the whole-island view
-      const toZoom = Math.min(SS.Board.MAX_ZOOM, Math.max(this.settings.zoom || 1, from.zoom * 1.6, 0.85));
+      // land at the zoom the player last left it at (their own pinch or scroll), whatever the island
+      const toZoom = Math.min(SS.Board.MAX_ZOOM, Math.max(SS.Board.MIN_ZOOM, this.settings.zoom || 1));
       const t = Math.max(0, Math.min(1, (this.introT - INTRO_HOLD) / INTRO_ZOOM));
       const e = 1 - Math.pow(1 - t, 3.5);   // fast at first, settling gently at the end
       this.board.setZoom(from.zoom * Math.pow(toZoom / from.zoom, e));
@@ -617,7 +626,7 @@
     win() {
       this.status = 'won'; this.won = true;
       this.roundDone();
-      if (this.practice) {
+      if (this.practice || this.french) {
         this.points = 0; this.promoted = 0;
         this.land.forEach(c => (c.doomAt = null));
         SS.Audio.fanfare(); this.panelState('won'); this.updateHUD(true);
@@ -795,10 +804,11 @@
         let cls = 'slot', txt = '';
         const wi = this.info.wordOf[i], w = this.info.words[wi];
         const wordDone = w.end < this.route.length, wordOk = wordDone && this.blockedWord !== wi;
-        if (reveal) { cls += wordOk ? ' ok' : ' rev'; txt = L[i]; }
+        const S = this.info.shown || L;                 // letters as written, accents and all
+        if (reveal) { cls += wordOk ? ' ok' : ' rev'; txt = S[i]; }
         else if (i < this.route.length) {
           const c = this.land.get(this.route[i]);
-          txt = c ? c.letter : '';
+          txt = c ? (c.letter === L[i] ? S[i] : c.letter) : '';
           cls += wordDone ? (wordOk ? ' ok' : ' bad') : ' pend';
         }
         s.className = cls; s.textContent = txt;
@@ -936,7 +946,7 @@
         if (p && p.catch) p.catch(() => this.toast('Full screen is not allowed here'));
       });
       // the bar's button (and the home scroll's) shows expand or compress, so full screen can always be left again
-      const fsIcon = () => { const c = fsEl() ? 'fa-solid fa-compress' : 'fa-solid fa-expand'; fsBtn.querySelector('i').className = c; document.querySelectorAll('[data-tool="fs"] i').forEach(i => (i.className = c)); };
+      const fsIcon = () => { const c = fsEl() ? 'fa-solid fa-compress' : 'fa-solid fa-expand'; fsBtn.querySelector('i').className = c; document.querySelectorAll('[data-tool="fs"] i, [data-splash-fs] i').forEach(i => (i.className = c)); };
       document.addEventListener('fullscreenchange', fsIcon);
       document.addEventListener('webkitfullscreenchange', fsIcon);
       $('#hintBtn').addEventListener('click', () => this.useHint());
@@ -1119,6 +1129,7 @@
     coachRevealed() { this.coachHadReveal = true; },
     /* a phrase has ended: count it towards the easy first rounds */
     roundDone() {
+      if (this.french) { $('#coach').classList.remove('show'); return; }   // Baguettelle doesn't count towards the easy rounds
       store.set('rounds', Math.max(store.get('rounds', 0), this.stage));
       $('#coach').classList.remove('show'); this.coachFlash = null; this.noteUp = false;
       if (COACH_NOTES && (this.tutorial || this.tutorial2)) this.coachEnd();
@@ -1216,7 +1227,7 @@
         else {
           if (S.mute) { S.mute = false; SS.Audio.setMute(false); }       // any other button turns sound back on
           if (k === 'music') { S.music = !S.music; SS.Audio.setMusic(S.music); }
-          if (k === 'tune') { this.nowPlaying = SS.Audio.randomise(); if (!S.music) { S.music = true; SS.Audio.setMusic(true); } }
+          if (k === 'tune') { this.nowPlaying = SS.Audio.randomise(this.french ? 'fr' : 'en'); if (!S.music) { S.music = true; SS.Audio.setMusic(true); } }
           if (k === 'sfx') { S.sfx = !S.sfx; SS.Audio.setSfx(S.sfx); if (S.sfx) SS.Audio.coin(); }
           if (k === 'voice') { S.voice = !S.voice; if (!S.voice) this.bard.stop(); }
         }
@@ -1247,6 +1258,7 @@
     scrollOpen() {
       this.bard.stop();
       $('#modal').className = 'open';
+      document.body.classList.remove('quiz-open');
       $('.sheet-inner').innerHTML = '';
       $('.sheet').style.height = '0px';
       this.pending = [];
@@ -1294,6 +1306,7 @@
     scrollClose() {
       this.bard.stop();
       $('#modal').className = '';
+      document.body.classList.remove('quiz-open');
       this.updateHUD(true);
     },
 
@@ -1333,6 +1346,7 @@
     },
     showHome({ resumable = false, chooser = false } = {}) {
       this.scrollOpen();
+      this.bard.setPersona(PERSONA.en);
       $('#modal').classList.add('home');   // on phones the home scroll leaves the portrait out, for room
       if (chooser) return this.showPlayChooser();
       const tiles = 'SNAKESPEARE'.split('').map((ch, i) => i === 0
@@ -1357,6 +1371,7 @@
         <div class="modes">
           <button class="btn primary" data-go="challenge"><i class="fa-solid fa-feather-pointed"></i> Bard's Challenge</button>
           <button class="btn" data-go="practice"><i class="fa-solid fa-book-open"></i> Quote Practice</button>
+          <button class="btn fr-btn" data-go="french"><span class="tricolore" aria-hidden="true"></span> Baguettelle <small>· French sayings</small></button>
         </div>
         <div class="home-tools">
           ${resumable ? tool('resume', 'fa-play', 'Resume') : ''}
@@ -1378,6 +1393,7 @@
       inner.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
         SS.Audio.unlock();
         if (b.dataset.go === 'practice') this.showPlayChooser();
+        else if (b.dataset.go === 'french') this.showFrenchTitle();
         else this.begin('challenge', this.settings.play);
       }, { once: true }));
     },
@@ -1429,6 +1445,66 @@
       });
     },
 
+    /* ---------- Baguettelle: French sayings ---------- */
+    // its title, opening in a scroll with tricolour tiles; La Fontaine in the frame
+    showFrenchTitle() {
+      this.scrollOpen();
+      this.bard.setPersona(PERSONA.fr);
+      const tiles = 'BAGUETTELLE'.split('').map((ch, i) => `<span class="tile fr${i % 3}">${ch}</span>`).join('');
+      this.scrollAdd(`
+        <div class="title-tiles">${tiles}</div>
+        <div class="tagline-row">
+          <p class="tagline">Trace a French saying across the island, then guess what it means. <i>Bonne chance !</i></p>
+          <div class="splash-btns"><button class="btn icon tool primary beckon enter-inline" data-fr-go aria-label="Play" title="Play"><i class="fa-solid fa-play"></i></button></div>
+        </div>`);
+      $('.sheet-inner [data-fr-go]').addEventListener('click', () => this.begin('french'), { once: true });
+    },
+    // the next saying: any not among the last few, at random
+    frenchPick() {
+      this.frRecent = this.frRecent || [];
+      let pool = SS.FRENCH.filter(p => !this.frRecent.includes(p.Id));
+      if (!pool.length) pool = SS.FRENCH;
+      const p = pool[pickI(pool)];
+      this.frRecent.push(p.Id); while (this.frRecent.length > FR_GAP) this.frRecent.shift();
+      return Object.assign({ level: '1', play: '', speaker: '' }, p);
+    },
+    // after a saying: La Fontaine's quip, then what does it mean? (the meaning or a plausible other), then the saying in use
+    showFrenchResult() {
+      const p = this.phrase, rid = this.resultId = (this.resultId || 0) + 1;
+      this.scrollOpen();
+      document.body.classList.add('quiz-open');
+      this.bard.setPersona(PERSONA.fr);
+      const Q = SS.FRENCH_QUIPS;
+      let qi = pickI(Q); if (Q.length > 1 && qi === this.lastQuip) qi = (qi + 1) % Q.length;
+      this.lastQuip = qi;
+      const opts = SS.shuffle([{ t: p.meaning, ok: true }, { t: p.alt, ok: false }]);
+      this.scrollAdd(`
+        <p class="quote fr-quote">« ${esc(p.phrase)} »</p>
+        <p class="retort">${esc(Q[qi])}</p>
+        <p class="ask">Qu'est-ce que ça veut dire ? <small>What does it mean?</small></p>
+        <div class="choices">${opts.map((o, i) => `<button class="btn" data-opt="${i}">${esc(o.t)}</button>`).join('')}</div>`);
+      this.bard.speakTTS([p.phrase, Q[qi]]);                    // the device's French voice
+      const part = $('.sheet-inner');
+      part.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => {
+        if (rid !== this.resultId) return;
+        const o = opts[+b.dataset.opt];
+        part.querySelectorAll('[data-opt]').forEach(x => { x.disabled = true; const ox = opts[+x.dataset.opt]; if (ox.ok) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        o.ok ? SS.Audio.good() : SS.Audio.bad();
+        const lines = p.context.map(([fr, en]) => `<p class="fr-line">${esc(fr)}<span class="en">${esc(en)}</span></p>`).join('');
+        const end = this.scrollAdd(`
+          <p class="verdict">${o.ok ? 'Exactement !' : 'Hélas, non.'}</p>
+          <p class="gloss"><b>${esc(p.meaning)}</b><span class="literal">word for word: “${esc(p.literal)}”</span></p>
+          <div class="fr-context">${lines}</div>
+          <div class="icon-row">${this.iconBtn('home', 'fa-house', 'Home')}${this.iconBtn('next', 'fa-forward', 'Next phrase', 'primary beckon')}</div>`);
+        let leaving = false;
+        this.armIcons(end, {
+          home: { tip: 'Tap again to go back to the start.', act: () => { leaving = true; this.goHome(); } },
+          next: { act: () => { if (!leaving) { leaving = true; this.nextPhrase(); } } }
+        });
+        this.bard.speakTTS(p.context.map(c => c[0]));            // the little scene, read aloud
+      }, { once: true }));
+    },
+
     /* the opening title: one tap lets the browser play sound, so the instructions can then be spoken */
     showSplash() {
       this.scrollOpen();
@@ -1438,8 +1514,15 @@
         : `<span class="tile" style="--i:${i};background:${SS.Board.landShade(i * 3 + 7, 41)}">${ch}</span>`).join('');
       this.scrollAdd(`
         <div class="title-tiles">${tiles}</div>
-        <p class="tagline">Trace a hidden line of Shakespeare across an island of letters, before the tide takes the shore.
-          <button class="btn icon tool primary beckon enter-inline" data-enter aria-label="Enter" title="Enter"><i class="fa-solid fa-play"></i></button></p>`);
+        <div class="tagline-row">
+          <p class="tagline">Trace a hidden line of Shakespeare across an island of letters, before the tide takes the shore.</p>
+          <div class="splash-btns">
+            <button class="btn icon tool primary beckon enter-inline" data-enter aria-label="Enter" title="Enter"><i class="fa-solid fa-play"></i></button>
+            ${this.fsOK ? '<button class="btn icon tool enter-inline" data-splash-fs aria-label="Full screen" title="Full screen"><i class="fa-solid fa-expand"></i></button>' : ''}
+          </div>
+        </div>`);
+      const sfs = $('.sheet-inner [data-splash-fs]');
+      if (sfs) sfs.addEventListener('click', () => this.toggleFullscreen());
       $('.sheet-inner [data-enter]').addEventListener('click', () => { SS.Audio.unlock(); this.bard.unlock(); this.stopDemo(); this.showHome(); }, { once: true });
       this.startDemo();
     },
@@ -1461,9 +1544,9 @@
       if (this.settings.music) SS.Audio.setMusic(true);
       this.refreshSound();
       $('.sheet-inner').querySelectorAll('button').forEach(b => (b.disabled = true));
-      const w = line('welcome', 0);
+      const w = mode === 'french' ? { text: 'Allons-y !' } : line('welcome', 0);
       this.scrollAdd(`<p class="retort">${esc(w.text)}</p>`);
-      await Promise.all([this.bard.say(w.key), wait(1100)]);
+      await Promise.all([mode === 'french' ? this.bard.speakTTS(['Allons-y !']) : this.bard.say(w.key), wait(1100)]);
       $('#modal').className = '';
       this.phrase = null;
       this.newPuzzle();
@@ -1472,9 +1555,11 @@
 
     /* ---------- end-of-game scroll: retort first, then (unrolled) the question and explanation ---------- */
     showResult(won) {
+      if (this.french) return this.showFrenchResult();
       const p = this.phrase;
       const rid = this.resultId = (this.resultId || 0) + 1;
       this.scrollOpen();
+      document.body.classList.add('quiz-open');   // the bar stays in view and working over the result scroll
       const where = `${esc(p.scene || '')}${p.speaker ? ` · ${esc(p.speaker)}` : ''}`;
       const explainHTML = verdict => `
         ${verdict || ''}
@@ -1624,6 +1709,7 @@
     nextPhrase() {
       this.bard.stop();
       $('#modal').className = '';
+      document.body.classList.remove('quiz-open');
       this.newPuzzle();
       this.startPlaying();
     }

@@ -1,4 +1,4 @@
-# Snakespeare (v37)
+# Snakespeare (v39)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -8,6 +8,7 @@ Trace a hidden line of Shakespeare across an island of letters before the tide t
 index.html               page shell
 css/snakespeare.css      all styles
 js/quotes.js             embedded copy of the quote bank (fallback when opened from disk)
+js/french.js             Baguettelle: the French sayings and La Fontaine's quips
 js/data.js               CSV loader + phrase analysis
 js/puzzle.js             path + island generator and the one-route-only solver
 js/board.js              canvas renderer: endless sea grid, island, snake, camera
@@ -17,6 +18,7 @@ js/game.js               game state, input, tide, scoring, home screen, the unwi
 assets/quotes.csv        the quote bank (125 quotes from 21 plays; edit this)
 assets/passages.json     the lines around each quote, from the play (also js/passages.js)
 assets/shakespeare.jpg   the portrait
+assets/lafontaine.jpg    La Fontaine's portrait (Baguettelle)
 assets/voice/lines.csv   the clips Shakespeare can speak (retorts + short prompts), with file names (voice is on hold)
 assets/sfx/               optional recorded sound effects (see the README inside)
 assets/icons/            app icons
@@ -80,7 +82,7 @@ When the tide wins: the quote.
   game, traced a square at a time (helpers, washed-out squares and all), then another (`startDemo` in `js/game.js`). The
   examples are short, simple lines that are not in the quote bank (`DEMO_LINES`), each a different one in turn, on a low, wide
   island no taller than 6 squares (`DEMO_MAX_ROWS`; taller ones are rebuilt) so it can be shown large. Once an example is traced,
-  its play is named under it in small gilt capitals. It is silent.
+  its play is named just below the box in light gold with a shadow. Play and full screen sit to the right of the explanation. It is silent.
 - **Home screen**: the two modes one above the other, the level picker (not on phones), then round icon buttons:
   resume ▶, new phrase ⏭, reset ↺ (the first tap explains, the second does it), get the app, and full screen.
 - **Scroll buttons**: icons throughout (read the scene, home, next ⏩; show the line, carry on). Those that change things explain
@@ -128,6 +130,17 @@ When the tide wins: the quote.
   and two originals in period style (The Bard's Pavane, The Sea-Dog's Jig).
 - **Sounds**: coins clinking, splashes, right and wrong words (no zoom sounds).
 
+## Baguettelle (French sayings)
+
+A third choice on the home scroll. Its title opens in a scroll with blue, white and red tiles, and La Fontaine takes
+Shakespeare's place in the frame. The "snake" is a baguette, the islands use French letter frequencies, and accented letters
+are traced as plain letters but shown with their accents in the phrase box. It is phrase practice: no levels, no glass, no
+ducats; a saying never comes round again within 5 phrases, then joins the random mix (`FR_GAP`). On finishing: the saying,
+a quip from La Fontaine ("Pas mal… for a tourist."), then "What does it mean?" between the real meaning and a plausible other;
+then the meaning, the word-for-word, and a short scene showing it in use. The device's own French voice reads the saying,
+the quip and the scene (no recordings). The music is French traditional songs (Frère Jacques, Au clair de la lune,
+Ah ! vous dirai-je, maman, Alouette) on accordion or guitar. The sayings are in `js/french.js` (20 to start).
+
 ## The app
 
 Hosted on GitHub Pages (https), Snakespeare is an installable app: a "Get the app" button appears on the home scroll.
@@ -144,8 +157,8 @@ stack; the hourglass is enough), the purse is a treasure chest with the count un
 picker is left out (the rank is still shown).
 
 The bar: home, hourglass, ducat stack, purse, sound panel (music on/off, new tune, effects, voice, all sound off), auto-centring on/off (off by default), full screen.
-Each phrase opens on the whole island for 1 s, then zooms in to the snake over 3 s (fast, then slowing; always closer than the island view,
-otherwise at your last zoom); the clock starts when it arrives.
+Each phrase opens on the whole island for 1 s, then zooms to the snake over 3 s (fast, then slowing), landing at the zoom you last
+left it at; the clock starts when it arrives. On the result scroll the bar stays on top and working.
 Tap a neighbouring square to grow the snake (with auto-centring on, the view recentres smoothly, keeping your zoom); tap any square of the snake
 (or Backspace) to step back. Drag anywhere else to look around; pinch (or ctrl + scroll / trackpad pinch, or + and −) to zoom.
 The crosshairs on the bar glide the view back to the snake's head; a second tap soon after turns auto-centring on or off. Arrow keys / WASD also move. On a scroll, ↓ unrolls the next part.

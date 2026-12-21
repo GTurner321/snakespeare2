@@ -73,11 +73,46 @@
         [79, 1.5], [81, .5], [79, 1], [77, 1], [76, 1], [77, 1], [79, 2], [74, 1], [76, 1], [77, 2], [76, 1], [77, 1], [79, 2],
         [79, 1.5], [81, .5], [79, 1], [77, 1], [76, 1], [77, 1], [79, 2], [74, 2], [79, 2], [76, 1], [72, 3]],
       bass: [C3, C3, G2, C3, C3, C3, G2, C3, C3, C3, G2, C3, C3, C3, G2, C3]
+    },
+
+    /* ----- French traditional songs, for Baguettelle (family: 'fr') ----- */
+    frereJacques: {
+      name: 'Frère Jacques', family: 'fr', beat: 0.34, bar: 4, pickup: [],
+      melody: [
+        [60, 1], [62, 1], [64, 1], [60, 1], [60, 1], [62, 1], [64, 1], [60, 1],
+        [64, 1], [65, 1], [67, 2], [64, 1], [65, 1], [67, 2],
+        [67, .5], [69, .5], [67, .5], [65, .5], [64, 1], [60, 1], [67, .5], [69, .5], [67, .5], [65, .5], [64, 1], [60, 1],
+        [60, 1], [55, 1], [60, 2], [60, 1], [55, 1], [60, 2]],
+      bass: [C3, C3, C3, C3, C3, C3, C3, C3]
+    },
+    auClair: {
+      name: 'Au clair de la lune', family: 'fr', beat: 0.4, bar: 4, pickup: [],
+      melody: [
+        [60, 1], [60, 1], [60, 1], [62, 1], [64, 2], [62, 2], [60, 1], [64, 1], [62, 1], [62, 1], [60, 4],
+        [60, 1], [60, 1], [60, 1], [62, 1], [64, 2], [62, 2], [60, 1], [64, 1], [62, 1], [62, 1], [60, 4],
+        [62, 1], [62, 1], [62, 1], [62, 1], [57, 2], [57, 2], [62, 1], [60, 1], [59, 1], [57, 1], [55, 4],
+        [60, 1], [60, 1], [60, 1], [62, 1], [64, 2], [62, 2], [60, 1], [64, 1], [62, 1], [62, 1], [60, 4]],
+      bass: [C3, G2, C3, C3, C3, G2, C3, C3, G2, D3, G2, G2, C3, G2, C3, C3]
+    },
+    ahVous: {
+      name: 'Ah ! vous dirai-je, maman', family: 'fr', beat: 0.38, bar: 4, pickup: [],
+      melody: [
+        [60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2], [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2],
+        [67, 1], [67, 1], [65, 1], [65, 1], [64, 1], [64, 1], [62, 2], [67, 1], [67, 1], [65, 1], [65, 1], [64, 1], [64, 1], [62, 2],
+        [60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2], [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2]],
+      bass: [C3, F2, F2, G2, C3, G2, C3, G2, C3, F2, F2, G2]
+    },
+    alouette: {
+      name: 'Alouette', family: 'fr', beat: 0.32, bar: 4, pickup: [],
+      melody: [
+        [60, .5], [62, .5], [64, 1], [64, 1], [62, .5], [60, .5], [62, .5], [64, .5], [60, 1], [55, 1], [null, 1],
+        [60, .5], [62, .5], [64, 1], [64, 1], [62, .5], [60, .5], [62, .5], [64, .5], [60, 2], [null, 1]],
+      bass: [C3, G2, C3, G2]
     }
   };
 
   /* ---------- instruments ---------- */
-  const INSTRUMENTS = { viol: 'viol', recorder: 'recorder' };
+  const INSTRUMENTS = { viol: 'viol', recorder: 'recorder', accordion: 'accordion', guitar: 'guitar' };
 
   let ctx = null, master = null, musicBus = null, sfxBus = null, reverb = null;
   let enabled = true, playing = false, timer = null, sfxOn = true, muted = false;
@@ -208,6 +243,14 @@
         if (mel) sustain(ev.f, when, dur, { gain: 0.2, attack: 0.09, release: 0.18, waves: ['sawtooth', 'sawtooth'], detune: [-4, 4], cutoff: 1900, vib: 0.005 });
         else sustain(ev.f, when, dur, { gain: bass2 ? 0.1 : 0.22, attack: 0.1, release: 0.2, waves: ['sawtooth'], cutoff: 700 });
         break;
+      case 'accordion':       // a musette accordion: three reeds, slightly apart, for that café shimmer
+        if (mel) sustain(ev.f, when, dur, { gain: 0.15, attack: 0.03, release: 0.07, waves: ['sawtooth', 'square', 'sawtooth'], detune: [-11, 0, 11], cutoff: 2400, vib: 0.002 });
+        else sustain(ev.f, when, dur * (bass2 ? 1 : 0.55), { gain: bass2 ? 0.08 : 0.15, attack: 0.02, release: 0.06, waves: ['square', 'sawtooth'], detune: [-4, 4], cutoff: 800 });
+        break;
+      case 'guitar':          // a nylon-string guitar, plucked
+        if (mel) pluck(ev.f, when, { gain: 0.4, decay: Math.max(0.7, dur * 1.8), bright: 2600, wave2: 'triangle' });
+        else pluck(ev.f, when, { gain: bass2 ? 0.15 : 0.34, decay: bass2 ? 0.9 : 1.6, bright: 1100, wave2: 'triangle' });
+        break;
       case 'concertina':
         if (mel) sustain(ev.f, when, dur, { gain: 0.16, attack: 0.03, release: 0.06, waves: ['square', 'square', 'sawtooth'], detune: [-7, 7, 0], cutoff: 2600 });
         else sustain(ev.f, when, dur, { gain: bass2 ? 0.08 : 0.16, attack: 0.03, release: 0.08, waves: ['square', 'square'], detune: [-5, 5], cutoff: 900 });
@@ -261,10 +304,11 @@
     setSfx(on) { sfxOn = on; if (ctx) sfxBus.gain.setTargetAtTime(on ? 0.35 : 0, ctx.currentTime, 0.02); },
     setMute(on) { muted = on; if (ctx) master.gain.setTargetAtTime(on ? 0 : 0.9, ctx.currentTime, 0.03); },
     /* a different tune on a random instrument (called for each new phrase) */
-    randomise() {
-      const keys = Object.keys(TUNES).filter(k => k !== tuneKey);
+    randomise(family = 'en') {
+      // English tunes on viol or recorder; French songs (Baguettelle) on accordion or guitar
+      const keys = Object.keys(TUNES).filter(k => k !== tuneKey && (TUNES[k].family || 'en') === family);
       tuneKey = keys[Math.floor(Math.random() * keys.length)];
-      inst = Math.random() < 0.5 ? 'viol' : 'recorder';
+      inst = family === 'fr' ? (Math.random() < 0.65 ? 'accordion' : 'guitar') : (Math.random() < 0.5 ? 'viol' : 'recorder');
       if (playing) { this.stopMusic(); this.startMusic(); }
       return this.nowPlaying();
     },

@@ -329,7 +329,66 @@
 
     /* the snake: a smooth, tapering body with an olive back, dark saddle markings and a soft sheen,
        and a spade-shaped head with amber, slit-pupilled eyes */
+    /* Baguettelle: the "snake" is a baguette, golden crust with diagonal scores, rounded at both ends */
+    drawBaguette(g, now) {
+      const ctx = this.ctx, S = this.S;
+      const pts = g.route.map(k => { const p = g.cellXY(k); return { x: (p.x + 0.5) * S, y: (p.y + 0.5) * S }; });
+      const head = this.headPoint(g, now);
+      pts[pts.length - 1] = head;
+      let line = pts.slice();
+      if (pts.length === 1) {                        // just the heel: a short loaf, turning while it waits
+        const a = g.spinning ? now * 2.2 : (g.lastAngle || 0);
+        line = [{ x: head.x - Math.cos(a) * S * 0.32, y: head.y - Math.sin(a) * S * 0.32 }, { x: head.x + Math.cos(a) * S * 0.32, y: head.y + Math.sin(a) * S * 0.32 }];
+      } else {
+        const a = pts[0], b = pts[1];
+        let dx = a.x - b.x, dy = a.y - b.y; const l0 = Math.hypot(dx, dy) || 1; dx /= l0; dy /= l0;
+        line = [{ x: a.x + dx * S * 0.3, y: a.y + dy * S * 0.3 }, ...pts];
+        const p = pts[pts.length - 2]; let ex = head.x - p.x, ey = head.y - p.y; const le = Math.hypot(ex, ey) || 1;
+        line.push({ x: head.x + ex / le * S * 0.3, y: head.y + ey / le * S * 0.3 });
+        g.lastAngle = Math.atan2(ey, ex);
+      }
+      const smooth = L => { const o = [L[0]]; for (let i = 0; i < L.length - 1; i++) { const p = L[i], q = L[i + 1]; o.push({ x: p.x * 0.75 + q.x * 0.25, y: p.y * 0.75 + q.y * 0.25 }, { x: p.x * 0.25 + q.x * 0.75, y: p.y * 0.25 + q.y * 0.75 }); } o.push(L[L.length - 1]); return o; };
+      if (line.length > 2) line = smooth(smooth(line));
+      const sp = Math.max(1.5, S * 0.06), smp = [];
+      let carry = 0, dist = 0;
+      for (let i = 0; i < line.length - 1; i++) {
+        const p = line[i], q = line[i + 1], L = Math.hypot(q.x - p.x, q.y - p.y);
+        if (L < 0.01) continue;
+        const ux = (q.x - p.x) / L, uy = (q.y - p.y) / L;
+        for (let d = carry; d < L; d += sp) smp.push({ x: p.x + ux * d, y: p.y + uy * d, ux, uy, d: dist + d });
+        carry = (carry - L) % sp; if (carry < 0) carry += sp;
+        dist += L;
+      }
+      const lastP = line[line.length - 1];
+      smp.push({ x: lastP.x, y: lastP.y, ux: smp.length ? smp[smp.length - 1].ux : 1, uy: smp.length ? smp[smp.length - 1].uy : 0, d: dist });
+      // even all along, rounding off at both ends
+      const rad = s => { const e = Math.min(s.d, dist - s.d) / (S * 0.3), k = Math.min(1, e); return S * (0.1 + 0.15 * Math.sqrt(k)); };
+      const disc = (x, y, r) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); };
+      const gold = g.won;
+      ctx.fillStyle = '#6b3d12'; ctx.beginPath(); smp.forEach(s => disc(s.x, s.y, rad(s) + S * 0.025)); ctx.fill();
+      ctx.fillStyle = gold ? '#e2a64a' : '#c98a3e'; ctx.beginPath(); smp.forEach(s => disc(s.x, s.y, rad(s))); ctx.fill();
+      ctx.fillStyle = gold ? '#f4c977' : '#e0a95c'; ctx.beginPath(); smp.forEach(s => { const r = rad(s); disc(s.x + s.uy * r * 0.2, s.y - s.ux * r * 0.2, r * 0.62); }); ctx.fill();
+      // the baker's slashes: pale, opened cuts across the top at a slant
+      for (let next = S * 0.32, k = 0; k < smp.length; k++) {
+        const s = smp[k];
+        if (s.d < next || dist - s.d < S * 0.22) continue;
+        next = s.d + S * 0.42;
+        const r = rad(s), ang = Math.atan2(s.uy, s.ux) + 0.55;
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(ang);
+        ctx.fillStyle = '#f6dfaa'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.95, r * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(120, 70, 20, 0.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, -r * 0.05, r * 0.95, r * 0.24, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+        ctx.restore();
+      }
+      // a dusting of flour
+      ctx.fillStyle = 'rgba(255, 250, 235, 0.55)';
+      for (let k = 0; k < smp.length; k += 3) {
+        const s = smp[k], r = rad(s), h = Math.sin(k * 12.9898) * 43758.5453, f = h - Math.floor(h);
+        ctx.beginPath(); ctx.arc(s.x - s.uy * r * (f - 0.5) * 1.2, s.y + s.ux * r * (f - 0.5) * 1.2, Math.max(0.8, S * 0.012), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
     drawSnake(g, now) {
+      if (g.french) return this.drawBaguette(g, now);
       const ctx = this.ctx, S = this.S;
       const pts = g.route.map(k => { const p = g.cellXY(k); return { x: (p.x + 0.5) * S, y: (p.y + 0.5) * S }; });
       const head = this.headPoint(g, now);

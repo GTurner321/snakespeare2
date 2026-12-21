@@ -245,9 +245,9 @@ button { font: inherit; color: inherit; }
   background: #61E7A7; border-radius: 7px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12), 0 0 0 2px #F3E39A;
   animation: tileIn .5s calc(var(--i) * 60ms) both cubic-bezier(.2, .9, .3, 1.4);
 }
-.title-tiles .tile:first-child { background: var(--green); color: #faf0c4; }
+.title-tiles .tile:first-child { background: var(--green); color: #fffcee; }
 .title-tiles .tile i { font-size: 1.3em; }
-.title-tiles .tile.jewel { color: #f3e39a; background: #3f9f5c; }
+.title-tiles .tile.jewel { color: #fffcee; background: #3f9f5c; }
 .title-tiles .tile:not(.jewel) { color: #0b3d2e; }
 @keyframes tileIn { from { transform: translateY(-14px) scale(.6); opacity: 0; } }
 .rules { margin: 0; padding-left: 22px; font-size: clamp(16px, 2.2vw, 19px); line-height: 1.36; }
@@ -533,6 +533,31 @@ body.demo #phrasePanel { padding: 8px 16px 10px; }
 html.phone .btn.icon.tool.enter-inline { width: 35px; height: 35px; min-height: 35px; font-size: 14px; }
 
 /* the title screen's example: once traced, the play is named under it */
-#demoPlay { display: none; text-align: center; font-family: var(--cinzel); font-size: 12px; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--gilt-dark); margin: 6px 0 0; animation: fadeIn .6s; }
+#demoPlay { display: none; position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--cinzel); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #f6dc86;
+  text-shadow: 0 1px 2px rgba(40, 25, 5, .85), 0 0 6px rgba(40, 25, 5, .5); animation: fadeIn .6s; }   /* below the box, not in it */
 body.demo #demoPlay.show { display: block; }
+
+/* the title scroll: the line of explanation on the left; full screen and play on the right, centred beside it */
+.tagline-row { display: flex; align-items: center; gap: 6px; }
+.tagline-row .tagline { flex: 1; min-width: 0; margin: 2px 0; }
+.splash-btns { display: flex; gap: 4px; flex: none; }
+.splash-btns .enter-inline { margin: 0; }
+/* results: the bar stays above the scroll and working (sound, home, full screen) */
+body.quiz-open #hud { z-index: 60; }
+body.quiz-open #modal { padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + 74px); }
+
+/* ---------- Baguettelle ---------- */
+.title-tiles .tile.fr0 { background: #1f4aa8; color: #fdf8e8; }
+.title-tiles .tile.fr1 { background: #f8f5ec; color: #1f2a44; }
+.title-tiles .tile.fr2 { background: #c8273a; color: #fdf8e8; }
+.btn.fr-btn small { font-size: .72em; opacity: .75; font-style: italic; }
+.tricolore { display: inline-block; width: 22px; height: 15px; border-radius: 2px; vertical-align: -2px; margin-right: 4px;
+  background: linear-gradient(90deg, #1f4aa8 0 33.3%, #f8f5ec 33.3% 66.6%, #c8273a 66.6%); box-shadow: 0 0 0 1px rgba(0, 0, 0, .2); }
+.fr-quote { font-size: clamp(20px, 2.8vw, 24px); }
+.ask small { display: block; font-size: .65em; font-style: italic; opacity: .75; }
+.gloss .literal { display: block; font-size: .78em; font-style: italic; opacity: .75; margin-top: 2px; }
+.fr-context { margin: 10px auto 0; max-width: 34em; border-left: 3px solid var(--gilt); padding: 2px 0 2px 12px; }
+.fr-line { margin: 0 0 8px; font-size: 18px; line-height: 1.35; }
+.fr-line .en { display: block; font-size: .85em; font-style: italic; color: var(--ink-soft); }
+html.phone .fr-line { font-size: 19px; }

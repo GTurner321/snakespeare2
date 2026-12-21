@@ -14,13 +14,16 @@
   const key = (x, y) => x + ',' + y;
   // English-ish letter frequencies for filler squares
   const FREQ = 'EEEEEEEEEEEETTTTTTTTTAAAAAAAAOOOOOOOIIIIIIINNNNNNNSSSSSSHHHHHHRRRRRRDDDDLLLLCCCUUUMMWWFFGGYYPPBVKJXQZ';
+  // French letter frequencies, for Baguettelle's islands
+  const FREQ_FR = 'EEEEEEEEEEEEEEEAAAAAAAASSSSSSSSIIIIIIINNNNNNNTTTTTTTRRRRRRRUUUUUULLLLLLOOOOODDDDCCCCPPPMMMVVQQFFBBGGHHJXYZ';
+  let freq = FREQ;                                       // the frequencies in use for the island being built
   const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const rnd = n => Math.floor(Math.random() * n);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   function randLetter(exclude) {
     for (let i = 0; i < 40; i++) {
-      const c = FREQ[rnd(FREQ.length)];
+      const c = freq[rnd(freq.length)];
       if (!exclude || !exclude.has(c)) return c;
     }
     const pool = [...ALPHA].filter(c => !exclude || !exclude.has(c));
@@ -231,7 +234,8 @@
     return dfs(start, 0, false, null);
   }
 
-  SS.buildPuzzle = function (info, easy = 0, last = 0) {
+  SS.buildPuzzle = function (info, easy = 0, last = 0, lang = 'en') {
+    freq = lang === 'fr' ? FREQ_FR : FREQ;
     const L = info.letters;
     for (let attempt = 0; attempt < 40; attempt++) {
       const path = makePath(L.length, easy);

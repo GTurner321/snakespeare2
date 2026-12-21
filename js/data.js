@@ -56,15 +56,20 @@
      tokens  : [{word: true, chars:[{ch, li}]}, {space:true}]  for display
   */
   SS.analysePhrase = function (text) {
-    const letters = [], words = [], tokens = [];
+    const letters = [], words = [], tokens = [], shown = [];   // shown: each letter as written (with its accent)
     const parts = text.trim().split(/\s+/);
     parts.forEach((part, pi) => {
       const chars = [];
       const start = letters.length;
       for (const ch of part) {
-        if (/[A-Za-z0-9]/.test(ch)) {
+        // accented letters (French) are traced as their plain letter but shown with the accent in the phrase box
+        const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (/^[A-Za-z0-9]$/.test(base)) {
           chars.push({ ch: ch.toUpperCase(), li: letters.length });
-          letters.push(ch.toUpperCase());
+          shown.push(ch.toUpperCase()); letters.push(base.toUpperCase());
+        } else if (ch === 'œ' || ch === 'Œ') {          // œ is two squares, O then E
+          chars.push({ ch: 'O', li: letters.length }); shown.push('O'); letters.push('O');
+          chars.push({ ch: 'E', li: letters.length }); shown.push('E'); letters.push('E');
         } else chars.push({ ch, li: -1 });
       }
       const end = letters.length - 1;
@@ -76,7 +81,7 @@
     const wordEnds = new Set(words.map(w => w.end));
     const wordOf = new Array(letters.length);
     words.forEach((w, i) => { for (let k = w.start; k <= w.end; k++) wordOf[k] = i; });
-    return { text, letters, words, tokens, wordEnds, wordOf };
+    return { text, letters, shown, words, tokens, wordEnds, wordOf };
   };
 
   /* ---------- shuffle-bag so phrases don't repeat until all are used ---------- */

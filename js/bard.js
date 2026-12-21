@@ -136,9 +136,52 @@
     cancel() {
       if (this.clip) { this.clip.pause(); this.clip = null; }
       if (this.finish) this.finish(false);
+      if (window.speechSynthesis) speechSynthesis.cancel();
     }
     stop() { this.token++; this.cancel(); this.setSpeaking(false); }
+
+    /* whose portrait hangs in the frame: Shakespeare, or La Fontaine for Baguettelle */
+    setPersona(p) {
+      if (this.persona === p.name) return;
+      this.persona = p.name;
+      const img = this.el.querySelector('.window img');
+      img.src = p.src; img.alt = p.alt; img.style.left = (p.left || -30) + 'px';
+      const t = this.el.querySelector('.frame-svg text'); if (t) t.textContent = p.plaque;
+    }
+
+    /* speak with the device's own voice (no recordings): Baguettelle's French lines.
+       lines: [text, ...]; resolves when done, interrupted, or when there is no such voice. */
+    speakTTS(lines, lang = 'fr-FR') {
+      const my = ++this.token;
+      this.cancel();
+      const synth = window.speechSynthesis;
+      if (!voiceOn || !synth || !lines.length) return Promise.resolve(false);
+      const voice = pickVoice(lang);
+      return new Promise(res => {
+        let i = 0;
+        const next = () => {
+          if (my !== this.token || i >= lines.length) { if (my === this.token) this.setSpeaking(false); return res(i > 0); }
+          const u = new SpeechSynthesisUtterance(lines[i++]);
+          u.lang = lang; if (voice) u.voice = voice; u.rate = 0.92;
+          u.onstart = () => { if (my === this.token) this.setSpeaking(true); };
+          u.onend = u.onerror = () => setTimeout(next, 150);
+          synth.speak(u);
+        };
+        next();
+      });
+    }
   }
+
+  /* the best French voice on this device: the natural ones first (Apple, Google, Microsoft), then any */
+  function pickVoice(lang) {
+    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+    const pre = lang.slice(0, 2);
+    const ok = vs.filter(v => (v.lang || '').toLowerCase().startsWith(pre));
+    const like = ['Thomas', 'Amélie', 'Amelie', 'Google français', 'Denise', 'Henri', 'Audrey', 'Aurélie'];
+    for (const n of like) { const v = ok.find(x => x.name.includes(n)); if (v) return v; }
+    return ok.find(v => (v.lang || '').toLowerCase() === lang.toLowerCase()) || ok[0] || null;
+  }
+  if (window.speechSynthesis) speechSynthesis.getVoices();   // some browsers load the list lazily
 
   SS.Bard = Bard;
   SS.setVoice = on => { voiceOn = on; };
