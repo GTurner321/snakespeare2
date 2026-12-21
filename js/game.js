@@ -12,12 +12,13 @@
   const FULL_MARKS_TIME = 15;      // all ten ducats if finished within this
   const MAX_COINS = 10;            // ducats on offer per phrase
   const TIDE_INTERVAL = 6;         // a sinking wave every 6 seconds
-  const FIRST_WAVE_SHARE = 0.02;   // share of shore squares taken by the first wave
-  const WAVE_SHARE = 0.03;         // ...and by each later wave
   const START_STEP = 0.4;          // the start square's land neighbours light in turn: right, down, left, up …
   const START_ORDER = [[1, 0], [0, 1], [-1, 0], [0, -1]];
   const START_ROUNDS = 4;          // … four times round (sea squares skipped); the tide's first wait begins after that
-  const FLASH_TIME = 1.1;          // a square darkens once, like water seeping in, then sinks
+  const FLASH_TIME = 1.2;          // a shore square turns to sea (sea-blue diagonals) over this long, then sinks
+  const HEAD_SINK_TIME = 2.0;      // a square beside the head goes under more slowly
+  const ERODE_SPARE = 60;          // the tide takes about all the spare squares by the time the glass runs out plus a minute
+  const TIME_MIN = 120, TIME_MAX = 240;   // the glass: 2 minutes for the shortest quotes, up to 4 for the longest
   const HINTS_ENABLED = false;     // hints are shelved for now (code kept; set true to bring them back)
   const HINT_COST = 1;             // ducats per hint (the first hint of each phrase is free)
   /* the phrase panel is a torn scrap of parchment: a ragged clip-path round its edge (stable for each quote) */
@@ -64,7 +65,14 @@
   const REVEALS = [null, [1, 2, 3], [1, 2, 3], [1, 2, 2], [1, 1, 2], [0, 1, 2], [0, 1, 2], [0, 1, 1], [0, 1, 1], [0, 1, 1], [0, 1, 1]];
   const START_SHOW_LEVEL = 1;               // up to this level, the first word's helpers show as play begins
   const COACH_NOTES = false;                // the step-by-step coach notes (kept, but resting: easy first rounds teach instead)
-  const IDLE_HINT = 5;                      // seconds without a tap before the next square starts to glow
+  // the title screen's self-playing examples (checked against the MIT Complete Works; none is in the quote bank)
+  const DEMO_LINES = [
+    ['Sweets to the sweet', 'Hamlet'], ['Love all, trust a few', "All's Well That Ends Well"], ['Cold comfort', 'King John'],
+    ['The game is up', 'Cymbeline'], ['It is the east', 'Romeo and Juliet'], ['Kill all the lawyers', 'Henry VI, Part 2'],
+    ["The world's mine oyster", 'The Merry Wives of Windsor'], ['Budge an inch', 'The Taming of the Shrew'],
+    ['Too much of a good thing', 'As You Like It']];
+  const DEMO_MAX_ROWS = 6;                  // the example island is no taller than this, if a low one can be found
+  const IDLE_HELP = 10;                     // seconds without a tap before a helper square appears (in the current word)
   const NUDGE_AFTER = 5;                    // first round: if the first square isn't tapped within 5 s, a note points to it
   const SPEAK_CHATTER = false;              // spoken reactions, questions and replies (off for a faster game; quote + retort only)
   // what a new rank takes away, said on promotion
@@ -231,14 +239,25 @@
       this.tutorial = this.stage === 1;                 // round 1: no glass, no ducats, no tide
       this.tutorial2 = this.stage === 2;                // round 2: the glass and ducats begin; round 3: the tide
       this.flashTime = FLASH_TIME;
-      this.phrase = this.pickPhrase();
-      (this.tried = this.tried || new Set()).add(String(this.phrase.Id));
+      if (this.demo) { this.stage = 999; this.tutorial = this.tutorial2 = false; }
+      this.phrase = this.demo ? this.demoPhrase() : this.pickPhrase();
+      if (!this.demo) (this.tried = this.tried || new Set()).add(String(this.phrase.Id));
       this.info = SS.analysePhrase(this.phrase.phrase);
       // a player's first two rounds are easy islands: 1 = just the line and a few side squares; 2 = modest
       // level 1 quotes are on easier islands, growing round by round to about 70% of full size by the end of
       // the level; from level 2, full islands
       const last = this.levelQuotes(1).length;
-      const pz = SS.buildPuzzle(this.info, (parseInt(this.phrase.level, 10) || 1) === 1 ? Math.min(this.stage, last) : 0, last);
+      let pz = SS.buildPuzzle(this.info, this.demo ? 3 : (parseInt(this.phrase.level, 10) || 1) === 1 ? Math.min(this.stage, last) : 0, last);
+      // the title screen's example prefers a low, wide island (no taller than 6 squares), so it can be shown large
+      if (this.demo) {
+        const tall = p => { let a = Infinity, b = -Infinity; for (const c of p.land.values()) { a = Math.min(a, c.y); b = Math.max(b, c.y); } return b - a + 1; };
+        let best = pz;
+        for (let i = 0; i < 40 && tall(best) > DEMO_MAX_ROWS; i++) { const t = SS.buildPuzzle(this.info, 3, last); if (tall(t) < tall(best)) best = t; }
+        pz = best;
+      }
+      // which word each letter belongs to (the traced line shades each word a little differently)
+      this.wordAt = []; this.info.words.forEach((w, wi) => { for (let i = w.start; i <= w.end; i++) this.wordAt[i] = wi; });
+      this.reach = null; this.reachSig = '';
       this.land = pz.land;
       this.everLand = new Set(pz.land.keys());
       this.seaDist = SS.Board.seaDistances(this.everLand);
@@ -250,10 +269,16 @@
       this.status = 'ready';
       const s0 = this.cellXY(this.startKey);
       this.startRing = START_ORDER.map(([dx, dy]) => key(s0.x + dx, s0.y + dy)).filter(k => pz.land.has(k));
-      this.startSeq = this.tutorial ? 0 : START_STEP * this.startRing.length * START_ROUNDS;   // the coach guides instead
-      // the glass: 45 s plus 4 s a letter, rounded to 5 s, between 1 and 2 minutes (the first, guided phrase gets the full 2)
-      this.timeLimit = this.tutorial ? TIME_LIMIT : Math.max(60, Math.min(TIME_LIMIT, Math.round((45 + 4 * this.info.letters.length) / 5) * 5));
-      this.elapsed = 0; this.nextWave = this.startSeq + TIDE_INTERVAL * (this.tutorial ? 3 : 1); this.waves = 0;
+      this.startSeq = 0;                                // (the circling start squares are retired)
+      // the glass: 2 minutes for the shortest quotes up to 4 for the longest, in steps of 5 s
+      if (!this.lenRange) { const ls = this.phrases.map(p => SS.analysePhrase(p.phrase).letters.length); this.lenRange = [Math.min(...ls), Math.max(...ls)]; }
+      const [l0, l1] = this.lenRange, f = l1 > l0 ? (this.info.letters.length - l0) / (l1 - l0) : 0;
+      this.timeLimit = Math.round((TIME_MIN + f * (TIME_MAX - TIME_MIN)) / 5) * 5;
+      this.elapsed = 0; this.nextWave = TIDE_INTERVAL; this.waves = 0;
+      // the tide's budget: about every square off the line gone by the end of the glass plus a minute
+      const spare = [...pz.land.values()].filter(c => !c.isPath).length;
+      this.erodePerWave = spare / Math.max(1, (this.timeLimit + ERODE_SPARE - TIDE_INTERVAL) / TIDE_INTERVAL);
+      this.erodeCarry = 0;
       this.sinking = []; this.hint = null; this.hintsUsed = 0;
       this.headAnim = null; this.spinning = true; this.lastAngle = 0;
       this.won = false; this.revealPath = false; this.startFlash = null;
@@ -262,9 +287,9 @@
       this.untimed = this.practice || this.tutorial;        // the guided first phrase has no glass and no tide either
       document.body.classList.toggle('practice', this.untimed);
       document.body.classList.toggle('tut-phrase', this.tutorial);   // first round: the phrase appears once its first word is traced
-      this.nudged = false; this.noteUp = false; this.lastTap = 0; this.idleFlash = null;
+      this.nudged = false; this.noteUp = false; this.lastTap = 0;
       this.wrongT = 0; this.retracting = false; this.retractT = 0; this.lastHeadTap = 0;
-      this.bard.preload(['quote-' + this.phrase.Id, 'retort-' + this.phrase.Id]);
+      if (!this.demo) this.bard.preload(['quote-' + this.phrase.Id, 'retort-' + this.phrase.Id]);
       this.coachN = 0; this.coachOver = false; this.coachHadReveal = false; this.coachFlash = null;
       $('#coach .coach-text').textContent = '';
       $('#coach').classList.remove('show');
@@ -329,25 +354,21 @@
         this.checkWrongPath(dt);
         this.updateHUD();
       }
-      const early = this.status === 'playing' || this.status === 'ready' || this.status === 'intro';
-      this.spinning = this.route.length === 1 && early;
-      // idle for a few seconds (in any round): the next square of the line starts to glow, until the next tap
-      if (this.status === 'playing') {
-        const idle = this.elapsed - (this.lastTap || 0) > IDLE_HINT && this.elapsed > (this.startSeq || 0) + IDLE_HINT;
-        if (idle) { const fw = this.firstWrong(), next = this.pathKeys[fw < 0 ? this.route.length : fw]; this.idleFlash = next ? new Set([next]) : null; }
-        else this.idleFlash = null;
-      }
-      // first round: no tap within a few seconds, so a note points to the first square, which glows
+      // the head spins while the island is shown and the view glides in; it stops as play begins
+      this.spinning = this.route.length === 1 && (this.status === 'ready' || this.status === 'intro');
+      this.startFlash = null;
+      if (this.status === 'demo') this.runDemo(dt);
+      // idle for 10 s: a helper square appears in the current word (then another after 10 s more, and so on)
+      if (this.status === 'playing' && this.elapsed - (this.lastTap || 0) > IDLE_HELP) { this.lastTap = this.elapsed; this.idleHelper(); }
+      // first round: no tap within 5 s of play beginning, so a note encourages the first move
       if (this.tutorial && !this.nudged && this.status === 'playing' && this.route.length === 1 && this.elapsed > NUDGE_AFTER) {
         this.nudged = true;
-        $('#coach .coach-text').textContent = 'Tap the glowing square beside thy snake\'s head to begin.';
+        $('#coach .coach-text').textContent = 'Tap a square beside thy snake\'s head to begin the line.';
         $('#coach').classList.add('show');
-        this.coachFlash = new Set([this.pathKeys[1]]);
       }
-      if (this.route.length === 1 && this.status === 'playing' && this.elapsed < this.startSeq && this.startRing.length) {
-        const k = this.startRing[Math.floor(this.elapsed / START_STEP) % this.startRing.length];
-        this.startFlash = new Set(this.land.has(k) ? [k] : []);
-      } else this.startFlash = null;
+      // squares out of reach for the current word are washed out (recomputed when the line or the island changes)
+      const sig = this.status + ':' + (this.route ? this.reachKey() : '') + ':' + (this.land ? this.land.size : 0);
+      if (sig !== this.reachSig) { this.reachSig = sig; this.reach = this.computeReach(); }
 
       if (this.status === 'intro') this.runIntro(dt);
       else if (!this.free && (this.settings.follow || now < (this.snapUntil || 0))) { const hc = this.board.headCell(this, now); this.board.follow(hc.x, hc.y, dt); }
@@ -379,17 +400,32 @@
         if (DIRS.some(([dx, dy]) => !this.land.has(key(c.x + dx, c.y + dy)))) shore.push(c);
       }
       SS.shuffle(shore);
-      const share = this.waves === 0 ? FIRST_WAVE_SHARE : WAVE_SHARE;
-      const n = shore.length ? Math.max(1, Math.round(shore.length * share)) : 0;
-      shore.slice(0, n).forEach(c => doom.add(c));
+      // as many as the budget allows this wave; now and then two or three joined squares go together
+      this.erodeCarry += this.erodePerWave;
+      let n = Math.floor(this.erodeCarry);
+      this.erodeCarry -= n;
+      const spareNext = c => DIRS.map(([dx, dy]) => this.land.get(key(c.x + dx, c.y + dy)))
+        .filter(o => o && !o.isPath && o.doomAt == null && !doom.has(o) && !this.routeIndex.has(o.key));
+      for (const c of shore) {
+        if (n <= 0) break;
+        if (doom.has(c)) continue;
+        doom.add(c); n--;
+        let last = c;
+        for (const p of [0.3, 0.35]) {                 // a double about 3 times in 10, a triple about 1 in 10
+          if (n <= 0 || Math.random() > p) break;
+          const nb = spareNext(last); if (!nb.length) break;
+          last = nb[pickI(nb)]; doom.add(last); n--;
+        }
+      }
+      shore.forEach(c => { if (doom.has(c)) c.doomDur = FLASH_TIME; });
       // b) one wrong square beside the head, only if the head has at least two unpicked neighbours
       const h = this.cellXY(this.route[this.route.length - 1]);
       const around = DIRS.map(([dx, dy]) => this.land.get(key(h.x + dx, h.y + dy))).filter(c => c && !this.routeIndex.has(c.key));
       if (around.length >= 2) {
         const removable = around.filter(c => !c.isPath && c.doomAt == null);
-        if (removable.length && !removable.some(c => doom.has(c))) doom.add(removable[pickI(removable)]);
+        if (removable.length && !removable.some(c => doom.has(c))) { const c = removable[pickI(removable)]; c.doomDur = HEAD_SINK_TIME; doom.add(c); }
       }
-      doom.forEach(c => (c.doomAt = this.elapsed + FLASH_TIME));
+      doom.forEach(c => { c.doomDur = c.doomDur || FLASH_TIME; c.doomAt = this.elapsed + c.doomDur; });
       this.waves++;
     },
 
@@ -417,7 +453,7 @@
 
     tap(x, y) {
       if (this.status !== 'playing') return;
-      this.lastTap = this.elapsed; this.idleFlash = null;
+      this.lastTap = this.elapsed;
       const k = key(x, y);
       const idx = this.route.indexOf(k);
       if (idx >= 0) {
@@ -465,7 +501,7 @@
     },
 
     checkAids() {
-      if (!this.aids || this.status !== 'playing') return;
+      if (!this.aids || (this.status !== 'playing' && this.status !== 'demo')) return;
       const fw = this.firstWrong();
       for (const a of this.aids) {
         // fires only as the head lands on the trigger letter (in the word just before), on the true route
@@ -559,7 +595,7 @@
       if (!justAdded) return;
       if (this.info.wordEnds.has(k)) {
         if (this.blockedWord >= 0) { SS.Audio.bad(); this.shakePanel(); }
-        else if (k === this.info.letters.length - 1) this.win();
+        else if (k === this.info.letters.length - 1) { if (!this.demo) this.win(); }
         else SS.Audio.good();
       }
     },
@@ -699,7 +735,8 @@
       el.innerHTML = '';
       // on phones the letters are as big as the line allows: shorter quotes get bigger letters
       const nL = this.info.letters.length;
-      el.style.fontSize = isPhone() ? (nL <= 16 ? '7vw' : nL <= 28 ? '6.3vw' : nL <= 42 ? '5.7vw' : '5.2vw') : '';
+      el.style.fontSize = this.demo ? (isPhone() ? '5.4vw' : '24px')                          // the title screen's example: smaller
+        : isPhone() ? (nL <= 16 ? '7vw' : nL <= 28 ? '6.3vw' : nL <= 42 ? '5.7vw' : '5.2vw') : '';
       this.tearSeed = 1 + ((+this.phrase.Id || 7) * 7919) % 2147483000;   // each quote gets its own torn edge
       requestAnimationFrame(() => tearPaper($('#phrasePanel'), this.tearSeed));
       $('#phrasePanel').className = '';
@@ -935,6 +972,117 @@
       const cost = this.hintsUsed === 1 ? 'free' : `−${HINT_COST} ducat`;
       this.toast(p === this.route.length ? `The gilded square is next (${cost})` : `Thou hast strayed: return to the gilded square (${cost})`);
       this.updateHUD(true);
+    },
+
+    /* the part of the island in play for the current word: every square a word of its length could reach from
+       the end of the word before (or from the start square). It stays the same while the word is traced, and
+       changes when the next word begins (or as squares sink). The rest is washed out on the board. */
+    reachKey() {
+      const wi = this.wordAt[this.route.length];
+      if (wi === undefined) return 'none';
+      const a = wi === 0 ? 0 : this.info.words[wi - 1].end;
+      return wi + ':' + (this.route[a] || '');
+    },
+    computeReach() {
+      if (this.status !== 'playing' && this.status !== 'demo') return null;
+      const wi = this.wordAt[this.route.length];
+      if (wi === undefined) return null;
+      const a = wi === 0 ? 0 : this.info.words[wi - 1].end;   // the square the word grows from
+      if (!this.route[a]) return null;
+      const steps = this.info.words[wi].end - a;
+      const before = new Set(this.route.slice(0, a + 1));       // the earlier words' squares are spoken for
+      const h = this.cellXY(this.route[a]);
+      const seen = new Set([key(h.x, h.y)]), reach = new Set();
+      let front = [[h.x, h.y]];
+      for (let d = 1; d <= steps && front.length; d++) {
+        const nxt = [];
+        for (const [x, y] of front) for (const [dx, dy] of DIRS) {
+          const k = key(x + dx, y + dy);
+          if (seen.has(k) || !this.land.has(k) || before.has(k)) continue;
+          seen.add(k); reach.add(k); nxt.push([x + dx, y + dy]);
+        }
+        front = nxt;
+      }
+      return reach;
+    },
+
+    /* ten seconds without a tap: one more letter of the current word is revealed, like the other helpers */
+    idleHelper() {
+      if (this.retracting) return;
+      const fw = this.firstWrong(), n = fw < 0 ? this.route.length : fw, wi = this.wordAt[n];
+      if (wi === undefined) return;
+      const w = this.info.words[wi];
+      for (let i = n; i <= w.end; i++) {
+        const c = this.land.get(this.pathKeys[i]);
+        if (!c || c.revealed || this.routeIndex.has(c.key)) continue;
+        c.revealed = true; c.revealedAt = performance.now() / 1000;
+        this.rings.push({ x: c.x, y: c.y, t0: c.revealedAt });
+        SS.Audio.good();
+        return;
+      }
+    },
+
+    /* ---------- the title screen's background: the game playing itself ----------
+       A real puzzle (a short quote on a modest island), built and drawn by the same code as the game; the
+       snake traces it a square at a time, helpers and all, then a new one begins. */
+    demoPhrase() {
+      // short, simple lines of Shakespeare that are not in the game itself (so nothing is given away),
+      // taken in a shuffled order so each one is different
+      if (!this.demoQueue || !this.demoQueue.length) this.demoQueue = SS.shuffle(DEMO_LINES.slice());
+      const [phrase, play] = this.demoQueue.shift();
+      return { Id: 'demo', phrase, level: '1', play, speaker: '' };
+    },
+    startDemo() {
+      // the demo is silent: its sound effects are set aside until it stops
+      if (!this._hushed) {
+        this._hushed = {};
+        ['step', 'good', 'bad', 'splash', 'coinLost', 'coin'].forEach(n => { this._hushed[n] = SS.Audio[n]; SS.Audio[n] = () => {}; });
+      }
+      this.demo = true;
+      this.newPuzzle();
+      this.status = 'demo'; this.demoT = -1.5; this.demoDone = 0;
+      $('#demoPlay').textContent = ''; $('#demoPlay').classList.remove('show');
+      document.body.classList.add('demo');
+      this.board.setZoom(0.5);
+      requestAnimationFrame(() => requestAnimationFrame(() => this.frameDemo()));   // once the phrase panel has its size
+    },
+    frameDemo() {
+      if (!this.demo) return;
+      // fit the island into the clear sky between the phrase panel and the title scroll
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const c of this.land.values()) { x0 = Math.min(x0, c.x); y0 = Math.min(y0, c.y); x1 = Math.max(x1, c.x); y1 = Math.max(y1, c.y); }
+      const top = $('#phrasePanel').getBoundingClientRect().bottom + 8;
+      const stage = $('#modal .stage'), bottom = (stage ? stage.getBoundingClientRect().top : innerHeight) - 8;
+      const h = Math.max(120, bottom - top);
+      const zoom = this.board.fitZoom(x1 - x0 + 1.4, y1 - y0 + 1.4, innerWidth - 16, h);
+      this.board.setZoom(zoom);
+      // aim the camera's focus at the middle of that band, and centre the island on it
+      this.board.setFocus(innerWidth / 2, top + h / 2);
+      this.board.snapTo((x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2);
+      this.free = true;
+    },
+    runDemo(dt) {
+      this.demoT += dt;
+      if (this.route.length >= this.pathKeys.length) {          // finished: name the play, admire it, then another
+        if (!this.demoDone) { $('#demoPlay').textContent = this.phrase.play; $('#demoPlay').classList.add('show'); }
+        this.demoDone += dt;
+        if (this.demoDone > 3.5) this.startDemo();
+        return;
+      }
+      if (this.demoT < 0.6) return;
+      this.demoT = 0;
+      this.extend(this.pathKeys[this.route.length]);
+      this.free = true;
+      this.frameDemo();                                  // keeps the island framed if anything moved
+    },
+    stopDemo() {
+      if (!this.demo) return;
+      this.demo = false;
+      if (this._hushed) { Object.assign(SS.Audio, this._hushed); this._hushed = null; }
+      document.body.classList.remove('demo');
+      $('#demoPlay').classList.remove('show');
+      this.status = 'ready';
+      this.measureFocus();
     },
 
     /* ---------- the coach: guides a player through their very first phrase ---------- */
@@ -1289,10 +1437,11 @@
         ? `<span class="tile jewel" style="--i:0"><i class="fa-solid fa-staff-snake" aria-label="S"></i></span>`
         : `<span class="tile" style="--i:${i};background:${SS.Board.landShade(i * 3 + 7, 41)}">${ch}</span>`).join('');
       this.scrollAdd(`
-        <div class="title-tiles big">${tiles}</div>
-        <p class="tagline">Trace a hidden line of Shakespeare across an island of letters, before the tide takes the shore.</p>
-        <div class="modes"><button class="btn primary enter" data-enter><i class="fa-solid fa-door-open"></i> Enter</button></div>`);
-      $('.sheet-inner [data-enter]').addEventListener('click', () => { SS.Audio.unlock(); this.bard.unlock(); this.showHome(); }, { once: true });
+        <div class="title-tiles">${tiles}</div>
+        <p class="tagline">Trace a hidden line of Shakespeare across an island of letters, before the tide takes the shore.
+          <button class="btn icon tool primary beckon enter-inline" data-enter aria-label="Enter" title="Enter"><i class="fa-solid fa-play"></i></button></p>`);
+      $('.sheet-inner [data-enter]').addEventListener('click', () => { SS.Audio.unlock(); this.bard.unlock(); this.stopDemo(); this.showHome(); }, { once: true });
+      this.startDemo();
     },
 
     showPlayChooser() {

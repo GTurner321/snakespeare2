@@ -1,4 +1,4 @@
-# Snakespeare (v29)
+# Snakespeare (v37)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -65,16 +65,22 @@ When the tide wins: the quote.
 ## Rules as implemented (constants at the top of `js/game.js`)
 
 - **Ducats**: 10 on offer per phrase, shown as a stack beside the hourglass. One slips away at 15 s, then the other nine at even
-  steps until the glass runs out. The glass is 45 s plus 4 s a letter, rounded to 5 s, between 1 and 2 minutes
+  steps until the glass runs out. The glass runs from 2 minutes for the shortest quotes to 4 for the longest, in steps of 5 s
   (the first, guided phrase always gets 2). The first hint each phrase is free; later hints cost 1 ducat each. Naming the play: +1.
   Won ducats fly one by one into the purse.
 - **Hourglass**: flashes gold in the last 20 s, red in the last 5 s. When it runs out, the player can carry on untimed for 1 ducat
   from the purse (no prize for that phrase, but the play bonus still counts), or see the line.
-- **Tide**: every 6 s (after the start squares have lit four times round), 2 % (first wave) then 3 % of shore squares sink,
-  plus one wrong square beside the head when it has two or more free neighbours. A square about to sink darkens once, like
-  water seeping in, then sinks. It keeps going if the player carries on untimed,
-  stopping by itself once only the route is left.
-- **Opening title**: the title and an Enter button (the tap lets the browser play sound).
+- **Tide**: every 6 s. Shore squares go under on a budget: about every square off the line gone by the time the glass runs out
+  plus a minute (`ERODE_SPARE`), so small islands lose fewer per wave; now and then two or three joined squares go together.
+  When the head has two or more free neighbours, one wrong square beside it also goes, more slowly (`HEAD_SINK_TIME`). A square
+  going under gets thin sea-blue diagonals drawn from bottom left to top right, then the diagonals between them drawn the other
+  way, until it is sea.
+- **Opening title**: a compact scroll in the bottom two fifths with the title and a line of explanation ending in a round play button
+  (the tap lets the browser play sound). Above it the game plays itself: a real puzzle, built and drawn by the same code as the
+  game, traced a square at a time (helpers, washed-out squares and all), then another (`startDemo` in `js/game.js`). The
+  examples are short, simple lines that are not in the quote bank (`DEMO_LINES`), each a different one in turn, on a low, wide
+  island no taller than 6 squares (`DEMO_MAX_ROWS`; taller ones are rebuilt) so it can be shown large. Once an example is traced,
+  its play is named under it in small gilt capitals. It is silent.
 - **Home screen**: the two modes one above the other, the level picker (not on phones), then round icon buttons:
   resume ▶, new phrase ⏭, reset ↺ (the first tap explains, the second does it), get the app, and full screen.
 - **Scroll buttons**: icons throughout (read the scene, home, next ⏩; show the line, carry on). Those that change things explain
@@ -97,18 +103,23 @@ When the tide wins: the quote.
   `js/puzzle.js`; about 17, 25 and 32 squares for rounds 1–3, then a slow climb to about 70% of full size, roughly 50
   squares, by the thirteenth round). Level 2 on: full islands. Round 1 is little more than the line itself (two or three side
   squares, never showing a letter of the line, no tight turns), with no glass, no ducats and no tide; the phrase box appears
-  once the first word is traced, and if the first square isn't tapped within 5 s a note points to it. Round 2 brings the glass
+  once the first word is traced, and if the first square isn't tapped within 5 s of play beginning, a note encourages it. Round 2 brings the glass
   and ducats, round 3 the tide, each with a note that goes at the first square chosen. Reset on the home scroll starts the
   rounds again (`snakespeare.rounds`). The step-by-step coach notes are still in the code but resting (`COACH_NOTES`).
-- **Idle glow**: in any round, 5 s without a tap (after the start squares' circling) makes the next square of the line glow
-  green until the next tap (`IDLE_HINT` in `js/game.js`).
+- **Idle help**: in any round, 10 s without a tap reveals one more letter of the current word as a helper square, then another
+  after 10 s more (`IDLE_HELP` in `js/game.js`).
+- **Squares in play**: once play begins (the head stops spinning), the part of the island in play for the current word is shown
+  in full colour: every square a word of that length could reach from the end of the word before (or from the start square).
+  The rest is washed out. It stays fixed while the word is traced and changes when the next word begins (or as squares sink).
+- **Traced line**: each word is shaded a slightly different yellow-green, so the finished words stand apart. The start square stays
+  emerald until the first word is traced, then takes the first word's colour.
 - **Promotion**: confetti, gold and a fanfare, and a note of what the new rank takes away (`PROMO_NOTES`).
 - **Levels and missed quotes**: a quote that runs out of time, is skipped with New phrase, or is left unfinished stays unmastered.
   Bard's Challenge offers the quotes you haven't tried yet first, then brings the missed ones round again; promotion needs every
   quote in your top level mastered. Quote Practice never counts towards rank.
 - **Islands**: a little bigger than before; now and then (6 in 10) one to three smaller islands lie nearby, never touching the main
   one, so the route never reaches them. Each square has its own earthy green; the start square is a bright, slightly earthy green; the traced route and revealed letters
-  are yellow-green. At the start the land squares beside the snake light in turn (right, down, left, up; sea skipped), four times round. The sea varies very slightly
+  are yellow-green. The sea varies very slightly
   square to square and darkens a little further from the island. About one island in three has a decoy mass of land on one side,
   grown the same way as the island, which the route never uses. Tight turns are possible but uncommon.
 - **Read the scene**: passages always begin and end on whole sentences.

@@ -513,3 +513,26 @@ body.tut-phrase #phrasePanel { opacity: 0; }
   html.phone .hourglass svg { width: 26px; height: 40px; }
   html.phone .chest { width: 34px; height: 28px; }
 }
+
+/* the title screen: the game plays itself behind, so the veil is clear and the scroll sits low */
+#modal.splash { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; align-items: flex-end;
+  padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+#modal.splash .bard-slot { display: none; }
+#modal.splash .stage { width: min(560px, 100%); max-height: 40vh; }   /* the bottom two fifths; the example plays above */
+#modal.splash .tagline { font-size: 17px; margin: 2px 4px; }
+#modal.splash .title-tiles { margin-bottom: 6px; }
+#modal.splash .sheet-inner { padding-top: 10px; padding-bottom: 10px; }
+#modal.splash .icon-row { margin-top: 8px; }
+html.phone #modal.splash .tagline { font-size: 17px; }
+body.demo #hud, body.demo #coach { display: none; }
+
+/* the title screen: the example's phrase box is smaller (no rank line), and the Enter arrow ends the sentence */
+body.demo #rankCaption { display: none; }
+body.demo #phrasePanel { padding: 8px 16px 10px; }
+.btn.icon.tool.enter-inline { width: 32px; height: 32px; min-height: 32px; font-size: 13px; vertical-align: middle; margin-left: 6px; }
+html.phone .btn.icon.tool.enter-inline { width: 35px; height: 35px; min-height: 35px; font-size: 14px; }
+
+/* the title screen's example: once traced, the play is named under it */
+#demoPlay { display: none; text-align: center; font-family: var(--cinzel); font-size: 12px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--gilt-dark); margin: 6px 0 0; animation: fadeIn .6s; }
+body.demo #demoPlay.show { display: block; }

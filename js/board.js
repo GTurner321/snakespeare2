@@ -13,6 +13,8 @@
     sand: '#F3E39A', sandEdge: '#d9c470',
     land: '#61E7A7', landLine: 'rgba(40, 150, 100, 0.35)', start: '#3f9f5c', revealed: '#d3d73a',
     picked: '#bcd23a', wrong: '#f4b6bd', flash: '#eafff4',
+    // the traced line: each word a slightly different yellow-green, so finished words stand apart
+    words: ['#bcd23a', '#d6d64e', '#a8c84a', '#cfcc3c'],
     letter: '#0b4a3b',
     snake: '#5f8799', snakeEdge: '#23394a', scale: 'rgba(28, 52, 66, 0.42)',
     gold: '#f0c24b'
@@ -196,23 +198,24 @@
         const n = !land.has(key(c.x, c.y - 1)), e = !land.has(key(c.x + 1, c.y)), s = !land.has(key(c.x, c.y + 1)), w = !land.has(key(c.x - 1, c.y));
         let fill = landShade(c.x, c.y), jewel = null;
         const ri = routeIdx.get(c.key);
-        if (c.pathIdx === 0) fill = C.start;                          // the start square, always
-        else if (ri !== undefined) fill = (wrong && ri >= wrong[0] && ri <= wrong[1]) ? C.wrong : C.picked;
+        if (c.pathIdx === 0) {                                        // the start square: emerald until the first word is traced,
+          const w0 = g.info && g.info.words[0], fw = g.firstWrong ? g.firstWrong() : -1;   // then the first word's colour
+          fill = (w0 && g.route.length > w0.end && (fw < 0 || fw > w0.end)) ? C.words[0] : C.start;
+        }
+        else if (ri !== undefined) fill = (wrong && ri >= wrong[0] && ri <= wrong[1]) ? C.wrong : C.words[(g.wordAt ? g.wordAt[ri] : 0) % C.words.length];
         else if (c.revealed) { fill = (now - (c.revealedAt || 0) < 0.22) ? '#ffffff' : C.revealed; }   // a quick white flash, then yellow
         if (g.won && ri !== undefined) { fill = '#fbe7a1'; jewel = null; }
         if (g.revealPath && c.isPath && ri === undefined) { fill = '#fbe7a1'; jewel = null; }
-        // start-of-game: head's neighbours flash to the start green
-        if (g.startFlash && g.startFlash.has(c.key)) fill = C.start;
-        // the first-game coach: squares to try glow slowly
-        if (((g.coachFlash && g.coachFlash.has(c.key)) || (g.idleFlash && g.idleFlash.has(c.key))) && ri === undefined && (Math.sin(now * Math.PI * 1.3) > -0.2)) fill = C.start;
-        // a doomed square darkens once, like water seeping in, then sinks
-        const sinkT = c.doomAt != null ? 1 - (c.doomAt - g.elapsed) / (g.flashTime || 1.1) : -1;
+        // the first-game coach (resting): squares to try glow slowly
+        if (g.coachFlash && g.coachFlash.has(c.key) && ri === undefined && (Math.sin(now * Math.PI * 1.3) > -0.2)) fill = C.start;
+        // squares the current word can't reach are washed out, so the player sees which are in play
+        const faint = g.reach && !g.reach.has(c.key) && ri === undefined && !g.won && !g.revealPath;
         const lx = c.x * S + (w ? bd : 0), ly = c.y * S + (n ? bd : 0);
         const lw = S - (w ? bd : 0) - (e ? bd : 0), lh = S - (n ? bd : 0) - (s ? bd : 0);
         ctx.fillStyle = jewel ? jewelFill(ctx, lx, ly, lw, lh, jewel) : fill;
         roundRectPartial(ctx, lx, ly, lw, lh, S * 0.22, n && w, n && e, s && e, s && w);
         ctx.fill();
-        if (sinkT >= 0 && sinkT <= 1) { ctx.fillStyle = `rgba(38, 96, 128, ${(0.62 * Math.sin(Math.PI * Math.min(1, sinkT * 1.15))).toFixed(3)})`; ctx.fill(); }
+        if (faint) { ctx.fillStyle = 'rgba(214, 232, 238, 0.55)'; ctx.fill(); }
         if (jewel) drawFacets(ctx, lx, ly, lw, lh, S);
         if (c.revealed && ri === undefined && !g.won && fill === C.revealed) {    // a white rim makes revealed letters stand out
           const m = S * 0.07;
@@ -235,14 +238,7 @@
         const s = g.sinking[i], t = (now - s.t0) / 0.7;
         if (t >= 1.6) { g.sinking.splice(i, 1); continue; }
         const cx = (s.x + 0.5) * S, cy = (s.y + 0.5) * S;
-        if (t < 1) {
-          const k = 1 - easeOut(t), sz = S * 0.86 * k;
-          ctx.globalAlpha = k;
-          ctx.fillStyle = landShade(s.x, s.y); roundRect(ctx, cx - sz / 2, cy - sz / 2, sz, sz, sz * 0.22); ctx.fill();
-          ctx.fillStyle = C.letter; ctx.font = `700 ${Math.round(S * 0.46 * k)}px Cinzel, Georgia, serif`;
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.letter, cx, cy + S * 0.03);
-          ctx.globalAlpha = 1;
-        }
+        // the square has already turned to sea (the diagonals); just a ripple as it goes
         const rt = Math.min(1, t / 1.6);
         ctx.strokeStyle = `rgba(255,255,255,${0.6 * (1 - rt)})`; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(cx, cy, S * (0.2 + rt * 0.6), 0, Math.PI * 2); ctx.stroke();
@@ -293,9 +289,40 @@
           ctx.fillStyle = g.won ? '#fff6cf' : '#ffffff';
           ctx.fillText(c.letter, cx, cy);
         } else {
+          const faint = g.reach && !g.reach.has(c.key) && !g.won && !g.revealPath;
+          ctx.globalAlpha = faint ? 0.4 : 1;
           ctx.fillStyle = c.pathIdx === 0 ? '#ffffff' : C.letter;
           ctx.fillText(c.letter, cx, cy);
+          ctx.globalAlpha = 1;
         }
+      }
+      /* ---- squares going under: thin sea-blue diagonals draw themselves from bottom left to top right, then the
+         diagonals in between draw in the other way, thicker, until the square has become sea ---- */
+      const seaCol = `rgb(${C.sea[0]}, ${C.sea[1]}, ${C.sea[2]})`;
+      for (const c of visible) {
+        if (c.doomAt == null || !c.doomDur) continue;
+        const t = Math.max(0, Math.min(1, 1 - (c.doomAt - g.elapsed) / c.doomDur));
+        const x = c.x * S, y = c.y * S, N = 5, gap = (2 * S) / N;
+        // the "/" line with x' + y' = d inside the square, from its bottom-left end to its top-right end
+        const ends = d => d <= S ? [[0, d], [d, 0]] : [[d - S, S], [S, d - S]];
+        const seg = (d, from, to, p) => {
+          const [A, B] = ends(d), P = from === 'bl' ? A : B, Q = from === 'bl' ? B : A;
+          ctx.beginPath(); ctx.moveTo(x + P[0], y + P[1]); ctx.lineTo(x + P[0] + (Q[0] - P[0]) * p, y + P[1] + (Q[1] - P[1]) * p); ctx.stroke();
+        };
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x, y, S, S); ctx.clip();
+        ctx.strokeStyle = seaCol; ctx.lineCap = 'round';
+        ctx.lineWidth = gap * 0.4;
+        for (let k = 0; k < N; k++) {                     // first half: thin lines, bottom left to top right
+          const p = Math.max(0, Math.min(1, t * 2.4 - k * 0.12));
+          if (p > 0) seg((k + 0.5) * gap, 'bl', 'tr', p);
+        }
+        ctx.lineWidth = gap * 0.75 + 2;
+        for (let k = 0; k <= N; k++) {                    // second half: the gaps fill in, top right to bottom left
+          const p = Math.max(0, Math.min(1, (t - 0.5) * 2.6 - (N - k) * 0.08));
+          if (p > 0) seg(k * gap, 'tr', 'bl', p);
+        }
+        ctx.restore();
       }
       ctx.restore();
     }
