@@ -352,7 +352,7 @@ button { font: inherit; color: inherit; }
 }
 #soundPop.open { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; }
 .pop-title { font-family: var(--cinzel); font-weight: 900; letter-spacing: .16em; text-align: center; color: var(--green-dark); padding-bottom: 6px; }
-.sound-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sound-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .snd {
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 2px 7px; min-width: 0; cursor: pointer;
   border: 1px solid rgba(141, 106, 22, .45); border-radius: 12px; background: linear-gradient(#fffaf0, #efe0b8); font-size: 12px;
@@ -410,7 +410,7 @@ html.phone #phrase .line { column-gap: .45em; }
 html.phone #rankCaption { font-size: 11.5px; letter-spacing: .06em; margin: -2px 0 4px; }
 
 html.phone #hud { gap: 8px; padding: 6px 12px; bottom: max(10px, env(safe-area-inset-bottom)); max-width: calc(100vw - 16px); }
-html.phone .round { width: 52px; height: 52px; font-size: 22px; }
+html.phone .round { width: 48px; height: 48px; font-size: 21px; }
 html.phone #coins { display: none; }
 html.phone .hourglass svg { width: 30px; height: 46px; }
 html.phone .chest { width: 40px; height: 33px; }
@@ -507,9 +507,13 @@ body.tut-phrase #phrasePanel { opacity: 0; }
   86% { transform: scale(1.12); box-shadow: 0 3px 0 #236b3a, 0 0 0 7px rgba(243, 227, 154, .75); }
 }
 /* the narrowest phones: the bar's buttons shrink a little so it all fits */
-@media (max-width: 359px) {
+@media (max-width: 409px) {
   html.phone .round { width: 44px; height: 44px; font-size: 19px; }
-  html.phone #hud { gap: 5px; padding: 5px 9px; }
+  html.phone #hud { gap: 6px; padding: 5px 10px; }
+}
+@media (max-width: 359px) {
+  html.phone .round { width: 40px; height: 40px; font-size: 17px; }
+  html.phone #hud { gap: 4px; padding: 5px 8px; }
   html.phone .hourglass svg { width: 26px; height: 40px; }
   html.phone .chest { width: 34px; height: 28px; }
 }
@@ -548,12 +552,12 @@ body.quiz-open #hud { z-index: 60; }
 body.quiz-open #modal { padding-bottom: calc(max(12px, env(safe-area-inset-bottom)) + 74px); }
 
 /* ---------- Baguettelle ---------- */
-.title-tiles .tile.fr0 { background: #1f4aa8; color: #fdf8e8; }
-.title-tiles .tile.fr1 { background: #f8f5ec; color: #1f2a44; }
-.title-tiles .tile.fr2 { background: #c8273a; color: #fdf8e8; }
+.title-tiles .tile.fr0 { background: #7088b4; color: #fdf8e8; }   /* softened: dusty blue, cream, faded rose-red */
+.title-tiles .tile.fr1 { background: #f6f0e0; color: #4a5470; }
+.title-tiles .tile.fr2 { background: #c26d6a; color: #fdf8e8; }
 .btn.fr-btn small { font-size: .72em; opacity: .75; font-style: italic; }
 .tricolore { display: inline-block; width: 22px; height: 15px; border-radius: 2px; vertical-align: -2px; margin-right: 4px;
-  background: linear-gradient(90deg, #1f4aa8 0 33.3%, #f8f5ec 33.3% 66.6%, #c8273a 66.6%); box-shadow: 0 0 0 1px rgba(0, 0, 0, .2); }
+  background: linear-gradient(90deg, #7088b4 0 33.3%, #f6f0e0 33.3% 66.6%, #c26d6a 66.6%); box-shadow: 0 0 0 1px rgba(0, 0, 0, .2); }
 .fr-quote { font-size: clamp(20px, 2.8vw, 24px); }
 .ask small { display: block; font-size: .65em; font-style: italic; opacity: .75; }
 .gloss .literal { display: block; font-size: .78em; font-style: italic; opacity: .75; margin-top: 2px; }
@@ -582,3 +586,19 @@ html.phone .fr-opts .chip { font-size: 16px; padding: 8px 13px; }
 .fr-score { text-align: center; font-size: 40px; font-weight: 700; color: var(--green-dark); margin: 4px 0; }
 .fr-aside { text-align: center; font-size: 14px; color: var(--ink-soft); margin: 6px 0 0; }
 .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--green-dark); text-decoration: underline; cursor: pointer; }
+
+/* the H button: a helper square (yellow, white rim, white letter); off = faded and crossed, with "×2" for double ducats */
+#helpBtn { position: relative; }
+#helpBtn .h-tile { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 5px; background: #d3d73a;
+  box-shadow: inset 0 0 0 2px #fffcee, 0 1px 0 rgba(0,0,0,.18); color: #fffcee; font: 700 1em/1 Georgia, serif; text-shadow: 0 1px 0 rgba(90,80,0,.45); }
+#helpBtn .x2 { display: none; position: absolute; right: -4px; top: -5px; background: #3f9f5c; color: #fcf4d6; font: 700 10px/1 system-ui, sans-serif;
+  padding: 3px 4px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+#helpBtn.off .h-tile { background: #e8e2cf; color: #b3aa8f; text-shadow: none;
+  background-image: linear-gradient(135deg, transparent 45%, #b0563f 45%, #b0563f 55%, transparent 55%); }
+#helpBtn.off .x2 { display: block; }
+html.phone #helpBtn .x2 { font-size: 11px; }
+
+/* Baguettelle's home: eight levels in two rows of four; the way back to Snakespeare */
+.levels.fr-levels { grid-template-columns: repeat(4, 1fr); }
+.btn.snake-btn i { color: #3f9f5c; }
+.btn.snake-btn small, .modes .btn small { font-size: .72em; opacity: .75; font-style: italic; }

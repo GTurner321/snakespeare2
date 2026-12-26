@@ -1,4 +1,4 @@
-# Snakespeare (v41)
+# Snakespeare (v42)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -8,7 +8,7 @@ Trace a hidden line of Shakespeare across an island of letters before the tide t
 index.html               page shell
 css/snakespeare.css      all styles
 js/quotes.js             embedded copy of the quote bank (fallback when opened from disk)
-js/french.js             Baguettelle: the 50 French sayings (meanings, wrong meanings, scenes) and Madame's reactions
+js/french.js             Baguettelle: the 80 French sayings in 8 levels (meanings, wrong meanings, scenes) and Madame's reactions
 js/data.js               CSV loader + phrase analysis
 js/puzzle.js             path + island generator and the one-route-only solver
 js/board.js              canvas renderer: endless sea grid, island, snake, camera
@@ -176,3 +176,22 @@ Tap a neighbouring square to grow the snake (with auto-centring on, the view rec
 (or Backspace) to step back. Drag anywhere else to look around; pinch (or ctrl + scroll / trackpad pinch, or + and −) to zoom.
 The crosshairs on the bar glide the view back to the snake's head; a second tap soon after turns auto-centring on or off. Arrow keys / WASD also move. On a scroll, ↓ unrolls the next part.
 
+
+
+## v42
+
+- **H on the bar** (both games): helper squares on or off. Off (from the next phrase) doubles the ducats/écus — each coin in
+  the stack is worth two, and the result says "no helpers, double". Turning helpers back on mid-phrase brings them at once
+  and that phrase earns ordinary coins. (The Helpers button left the sound panel.)
+- **Baguettelle has its own home** (reached from Snakespeare's home; it has a Snakespeare button back). The last game
+  played is the one the title screen's play button opens. Each game keeps its own purse (`total` ducats, `frTotal` écus)
+  and progress (`progress`, `frProgress`).
+- **Le Défi**: eight levels of ten sayings (`SS.FRENCH_RANKS`: Touriste, Flâneur, Apprenti, Habitué, Bon vivant,
+  Connaisseur, Bel esprit, Académicien; levels set in `LEVELS` in `js/french.js`). Glass, tide and écus as in
+  Snakespeare's challenge; a saying is learnt when traced; promotion when all ten of the top level are learnt.
+- **Practice**: all sayings or one level; no glass, no écus.
+- **Rounds of 8** (`FR_QUIZ_EVERY`): at least one saying in each round is one met before (from an earlier round if
+  possible, else earlier in this round; never one set aside), marked "encore une fois". Then a quiz on the round's
+  sayings, three choices each — an écu per right answer in Le Défi.
+- Time-up scroll in French; the bar stays live over the time-up scroll as well as the results and quiz.
+- Softer blue, cream and rose tiles for BAGUETTELLE. 80 sayings. "Kill all the lawyers" left the title-screen examples.

@@ -1,6 +1,6 @@
 /* ==========================================================================
    BAGUETTELLE — french.js
-   The French sayings for Baguettelle (phrase practice) and Madame's reactions.
+   The 80 French sayings for Baguettelle (eight levels of ten, see LEVELS) and Madame's reactions.
    Each saying has:
      phrase   the French, as traced (accents are shown in the phrase box; the island uses plain letters)
      literal  word for word, for the explanation
@@ -265,6 +265,174 @@
       [["Si tu penses que je vais faire la vaisselle…", "If you think I'm doing the washing-up…"], ["Tu te mets le doigt dans l'œil.", "You're very much mistaken."]]])
   ];
 
+  // v42: thirty more (fr51 – fr80)
+  SS.FRENCH.push(
+    S(51, "Ça roule", "It rolls", "It's going fine; all good",
+      ["Let's get moving", "It's going downhill", "Time is flying"], [
+      [["Ça va, le nouveau travail ?", "How's the new job?"], ["Ça roule ! Le café est gratuit.", "All good! The coffee is free."]],
+      [["On se voit à huit heures ?", "See you at eight?"], ["Ça roule.", "Sounds good."]],
+      [["Et ton vélo neuf ?", "And your new bike?"], ["Ça roule… enfin, quand je pédale.", "It's going fine… well, when I pedal."]]]),
+    S(52, "Avoir la flemme", "To have the phlegm", "To not be bothered; to feel lazy",
+      ["To have a sore throat", "To be in a temper", "To feel very cold"], [
+      [["Tu viens courir avec moi ?", "Coming running with me?"], ["Non, j'ai la flemme. Il y a un film à la télé.", "No, can't be bothered. There's a film on TV."]],
+      [["Pourquoi tu n'as pas fait la vaisselle ?", "Why haven't you done the washing-up?"], ["J'avais la flemme. Demain, promis.", "I couldn't be bothered. Tomorrow, promise."]],
+      [["On va à la plage à pied ?", "Shall we walk to the beach?"], ["J'ai la flemme. Prenons le bus.", "Can't be bothered. Let's take the bus."]]]),
+    S(53, "Donner un coup de main", "To give a blow of the hand", "To lend a hand",
+      ["To slap someone", "To shake hands on a deal", "To wave goodbye"], [
+      [["Tu peux me donner un coup de main avec ce carton ?", "Can you give me a hand with this box?"], ["Bien sûr. Qu'est-ce qu'il y a dedans ? Des briques ?", "Of course. What's in it? Bricks?"]],
+      [["Les voisins nous ont donné un coup de main pour déménager.", "The neighbours gave us a hand moving house."], ["On leur doit un gâteau. Un grand.", "We owe them a cake. A big one."]],
+      [["Papa, tu me donnes un coup de main pour mes devoirs ?", "Dad, can you give me a hand with my homework?"], ["Bien sûr. Ah… c'est des maths. Demande à Maman.", "Of course. Ah… it's maths. Ask Mum."]]]),
+    S(54, "Se creuser la tête", "To dig your head", "To rack your brains",
+      ["To have a headache", "To worry about nothing", "To bury a secret"], [
+      [["Comment s'appelle cet acteur ?", "What's that actor called?"], ["Je me creuse la tête… ça commence par un B.", "I'm racking my brains… it starts with a B."]],
+      [["Où ai-je mis mes lunettes ?", "Where did I put my glasses?"], ["Inutile de te creuser la tête, elles sont sur ton nez.", "No need to rack your brains, they're on your nose."]],
+      [["Je me creuse la tête pour le cadeau de Maman.", "I'm racking my brains for Mum's present."], ["Des fleurs. Comme chaque année.", "Flowers. Like every year."]]]),
+    S(55, "Avoir le trac", "To have the track", "To have stage fright",
+      ["To be on the right path", "To be in a hurry", "To be well prepared"], [
+      [["Tu chantes devant toute l'école ce soir ?", "You're singing in front of the whole school tonight?"], ["Oui, et j'ai le trac !", "Yes, and I've got stage fright!"]],
+      [["Même les grands acteurs ont le trac.", "Even great actors get stage fright."], ["Ça me rassure. Un peu.", "That reassures me. A little."]],
+      [["Pourquoi tu trembles ?", "Why are you shaking?"], ["J'ai le trac. C'est mon premier discours.", "Stage fright. It's my first speech."]]]),
+    S(56, "Être têtu comme une mule", "To be stubborn as a mule", "To be very stubborn",
+      ["To work very hard", "To be very strong", "To eat a lot"], [
+      [["Il ne veut pas mettre de manteau, même sous la neige.", "He won't wear a coat, even in the snow."], ["Il est têtu comme une mule.", "He's as stubborn as a mule."]],
+      [["Ma fille refuse de manger des carottes.", "My daughter refuses to eat carrots."], ["Têtue comme une mule… comme sa mère.", "Stubborn as a mule… like her mother."]],
+      [["Grand-père ne veut pas demander son chemin.", "Grandpa won't ask for directions."], ["Il est têtu comme une mule. On est perdus depuis une heure.", "He's as stubborn as a mule. We've been lost for an hour."]]]),
+    S(57, "Avoir la chair de poule", "To have hen's flesh", "To have goosebumps",
+      ["To be a coward", "To be very hungry", "To feel very hot"], [
+      [["Cette histoire de fantômes me donne la chair de poule.", "This ghost story gives me goosebumps."], ["Et moi, je dors avec la lumière.", "And I'm sleeping with the light on."]],
+      [["Quand elle chante, j'ai la chair de poule.", "When she sings, I get goosebumps."], ["Moi aussi. Mais pas pour la même raison.", "Me too. But not for the same reason."]],
+      [["Il fait froid ici, j'ai la chair de poule.", "It's cold in here, I've got goosebumps."], ["Ferme la fenêtre, alors !", "Then close the window!"]]]),
+    S(58, "Avoir les yeux plus gros que le ventre", "To have eyes bigger than your stomach", "To take on more than you can manage",
+      ["To be very nosy", "To be very greedy for money", "To see the funny side"], [
+      [["J'ai commandé trois desserts.", "I've ordered three puddings."], ["Tu as les yeux plus gros que le ventre.", "Your eyes are bigger than your stomach."]],
+      [["J'ai promis de repeindre toute la maison ce week-end.", "I promised to repaint the whole house this weekend."], ["Tu as eu les yeux plus gros que le ventre.", "You've bitten off more than you can chew."]],
+      [["Tu ne finis pas ton assiette ?", "Aren't you finishing your plate?"], ["J'ai eu les yeux plus gros que le ventre.", "My eyes were bigger than my stomach."]]]),
+    S(59, "Tirer les vers du nez", "To pull the worms from someone's nose", "To worm information out of someone",
+      ["To tell someone off", "To make someone sneeze", "To tease someone"], [
+      [["Comment as-tu appris le secret ?", "How did you find out the secret?"], ["J'ai tiré les vers du nez à ma sœur. Avec du chocolat.", "I wormed it out of my sister. With chocolate."]],
+      [["Il ne veut pas dire où il était hier soir.", "He won't say where he was last night."], ["Laisse-moi faire, je vais lui tirer les vers du nez.", "Leave it to me, I'll worm it out of him."]],
+      [["L'inspecteur tire les vers du nez au suspect.", "The inspector is worming the truth out of the suspect."], ["Le suspect, c'est le chat. Il ne dira rien.", "The suspect is the cat. He won't say a word."]]]),
+    S(60, "Avoir le cœur sur la main", "To have your heart on your hand", "To be very generous",
+      ["To wear your heart on your sleeve", "To be in love", "To be very honest"], [
+      [["Elle a donné son manteau à un inconnu.", "She gave her coat to a stranger."], ["Elle a le cœur sur la main.", "She's so generous."]],
+      [["Mon voisin m'a prêté sa voiture pour un mois.", "My neighbour lent me his car for a month."], ["Il a le cœur sur la main !", "He's very generous!"]],
+      [["Grand-mère donne des bonbons à tous les enfants du quartier.", "Granny gives sweets to every child on the street."], ["Elle a le cœur sur la main. Et le dentiste est content.", "She's very generous. And the dentist is happy."]]]),
+    S(61, "Couper la poire en deux", "To cut the pear in two", "To split the difference",
+      ["To share your lunch", "To end a friendship", "To do half the work"], [
+      [["Tu veux cent euros, moi cinquante.", "You want a hundred euros, I want fifty."], ["Coupons la poire en deux : soixante-quinze.", "Let's split the difference: seventy-five."]],
+      [["Toi, tu veux la mer, moi la montagne.", "You want the sea, I want the mountains."], ["Coupons la poire en deux : un lac !", "Let's split the difference: a lake!"]],
+      [["Je veux partir à six heures, toi à huit.", "I want to leave at six, you at eight."], ["On coupe la poire en deux : sept heures.", "We'll split the difference: seven."]]]),
+    S(62, "Faire la sourde oreille", "To do the deaf ear", "To turn a deaf ear",
+      ["To listen very carefully", "To whisper a secret", "To have an earache"], [
+      [["Les enfants, au lit !", "Children, bed!"], ["Ils font la sourde oreille. Comme d'habitude.", "They're turning a deaf ear. As usual."]],
+      [["J'ai demandé une augmentation au patron.", "I asked the boss for a pay rise."], ["Et il a fait la sourde oreille ?", "And he turned a deaf ear?"]],
+      [["Le chat fait la sourde oreille quand je l'appelle.", "The cat ignores me when I call him."], ["Sauf quand tu ouvres une boîte de thon.", "Except when you open a tin of tuna."]]]),
+    S(63, "Avoir le bras long", "To have a long arm", "To have friends in high places",
+      ["To be very tall", "To be a good thief", "To be good at sport"], [
+      [["Comment a-t-il eu des billets pour la finale ?", "How did he get tickets for the final?"], ["Il a le bras long. Son oncle connaît tout le monde.", "He's well connected. His uncle knows everyone."]],
+      [["Elle a trouvé un travail en une semaine.", "She found a job in a week."], ["Son père a le bras long.", "Her father has friends in high places."]],
+      [["Tu peux m'avoir une table au restaurant ce soir ?", "Can you get me a table at the restaurant tonight?"], ["Je n'ai pas le bras si long que ça !", "I'm not that well connected!"]]]),
+    S(64, "Mettre la charrue avant les bœufs", "To put the plough before the oxen", "To put the cart before the horse",
+      ["To work far too hard", "To start a new job", "To be cruel to animals"], [
+      [["On a choisi le nom du bébé, mais on n'est pas encore mariés.", "We've chosen the baby's name, but we're not married yet."], ["Vous mettez la charrue avant les bœufs.", "You're putting the cart before the horse."]],
+      [["J'ai acheté le cadre avant de peindre le tableau.", "I bought the frame before painting the picture."], ["La charrue avant les bœufs !", "The cart before the horse!"]],
+      [["Il a fêté sa victoire avant la course.", "He celebrated his win before the race."], ["Il a mis la charrue avant les bœufs… et il a perdu.", "He put the cart before the horse… and lost."]]]),
+    S(65, "Ne pas avoir la langue dans sa poche", "Not to have your tongue in your pocket", "To be outspoken; never lost for words",
+      ["To keep a secret", "To be very shy", "To speak several languages"], [
+      [["Ta grand-mère a dit au maire qu'il était ennuyeux.", "Your granny told the mayor he was boring."], ["Elle n'a pas la langue dans sa poche.", "She's never lost for words."]],
+      [["Le petit a demandé au prêtre pourquoi il portait une robe.", "The little one asked the priest why he wore a dress."], ["Il n'a pas la langue dans sa poche, celui-là.", "He's certainly not shy, that one."]],
+      [["Pourquoi tout le monde a peur d'elle ?", "Why is everyone afraid of her?"], ["Elle n'a pas la langue dans sa poche.", "She says exactly what she thinks."]]]),
+    S(66, "Tourner autour du pot", "To turn around the pot", "To beat about the bush",
+      ["To stir the soup", "To go round in circles", "To waste money"], [
+      [["Euh… alors… la voiture… tu sais… le mur…", "Er… so… the car… you know… the wall…"], ["Arrête de tourner autour du pot. Tu as eu un accident ?", "Stop beating about the bush. Did you have an accident?"]],
+      [["Il tourne autour du pot depuis une heure.", "He's been beating about the bush for an hour."], ["Il veut te demander en mariage.", "He wants to ask you to marry him."]],
+      [["Sans tourner autour du pot : ta soupe est mauvaise.", "Without beating about the bush: your soup is bad."], ["Merci pour ta franchise.", "Thank you for your honesty."]]]),
+    S(67, "Avoir une araignée au plafond", "To have a spider on the ceiling", "To have a screw loose",
+      ["To have a messy house", "To have a nagging worry", "To be scared of nothing"], [
+      [["Mon voisin parle à ses tomates.", "My neighbour talks to his tomatoes."], ["Il a une araignée au plafond. Mais ses tomates sont belles.", "He's got a screw loose. But his tomatoes are lovely."]],
+      [["Il veut traverser la Manche à la nage. En janvier.", "He wants to swim the Channel. In January."], ["Il a une araignée au plafond.", "He's got a screw loose."]],
+      [["Tu as mis ton pyjama pour aller au bureau ?", "You wore your pyjamas to the office?"], ["Tu crois que j'ai une araignée au plafond ? C'est vendredi décontracté.", "You think I've got a screw loose? It's dress-down Friday."]]]),
+    S(68, "Les murs ont des oreilles", "The walls have ears", "Be careful, someone may be listening",
+      ["The house is very old", "Walls should be thicker", "Gossip spreads quickly"], [
+      [["Chut ! Les murs ont des oreilles.", "Shh! The walls have ears."], ["Surtout dans ce bureau.", "Especially in this office."]],
+      [["Je peux te dire un secret sur le patron ?", "Can I tell you a secret about the boss?"], ["Pas ici. Les murs ont des oreilles.", "Not here. Someone might be listening."]],
+      [["Comment Maman sait pour la fête ?", "How does Mum know about the party?"], ["Les murs ont des oreilles. Et ta sœur aussi.", "The walls have ears. And so does your sister."]]]),
+    S(69, "Prendre ses jambes à son cou", "To take your legs to your neck", "To take to your heels; run for it",
+      ["To do some exercise", "To fall over badly", "To stretch after sleep"], [
+      [["Quand il a vu le chien, il a pris ses jambes à son cou.", "When he saw the dog, he ran for it."], ["C'était un caniche.", "It was a poodle."]],
+      [["Le voleur a pris ses jambes à son cou.", "The thief took to his heels."], ["Mais il a oublié son portefeuille.", "But he forgot his wallet."]],
+      [["Il pleut ! Prends tes jambes à ton cou !", "It's raining! Run for it!"], ["Trop tard. Je suis trempé.", "Too late. I'm soaked."]]]),
+    S(70, "Se noyer dans un verre d'eau", "To drown in a glass of water", "To be overwhelmed by the smallest problem",
+      ["To be very thirsty", "To make a big splash", "To be terrible at swimming"], [
+      [["Je dois envoyer un e-mail, c'est l'horreur !", "I have to send an email, it's a nightmare!"], ["Tu te noies dans un verre d'eau.", "You're making a mountain out of a molehill."]],
+      [["Il a paniqué parce que le bus avait deux minutes de retard.", "He panicked because the bus was two minutes late."], ["Il se noie dans un verre d'eau.", "He's floored by the slightest thing."]],
+      [["Il manque une cuillère ! Le dîner est fichu !", "There's a spoon missing! Dinner is ruined!"], ["Ne te noie pas dans un verre d'eau.", "Don't make a drama out of nothing."]]]),
+    S(71, "Qui sème le vent récolte la tempête", "Who sows the wind reaps the storm", "Cause trouble and you'll get worse back",
+      ["Bad weather follows a calm", "Hard work brings rewards", "Every cloud has a silver lining"], [
+      [["J'ai caché les chaussures de mon frère.", "I hid my brother's shoes."], ["Qui sème le vent récolte la tempête. Où sont tes clés ?", "Sow the wind, reap the storm. Where are your keys?"]],
+      [["Il s'est moqué de tout le monde et maintenant personne ne lui parle.", "He mocked everyone and now no one speaks to him."], ["Qui sème le vent récolte la tempête.", "You reap what you sow."]],
+      [["Le chat a griffé le chien.", "The cat scratched the dog."], ["Qui sème le vent récolte la tempête. Regarde le chat courir !", "Sow the wind, reap the storm. Look at the cat run!"]]]),
+    S(72, "Il ne faut pas vendre la peau de l'ours avant de l'avoir tué", "Don't sell the bear's skin before you've killed it", "Don't count your chickens before they hatch",
+      ["Don't take foolish risks", "Always finish what you start", "Never trust a stranger"], [
+      [["Quand j'aurai gagné au loto, j'achèterai un château.", "When I've won the lottery, I'll buy a castle."], ["Il ne faut pas vendre la peau de l'ours avant de l'avoir tué.", "Don't count your chickens before they hatch."]],
+      [["On a gagné le match ! — Il reste dix minutes.", "We've won the match! — There are ten minutes left."], ["Ne vends pas la peau de l'ours avant de l'avoir tué.", "Don't count your chickens."]],
+      [["J'ai déjà dépensé mon augmentation.", "I've already spent my pay rise."], ["Tu l'as eue ? — Pas encore. — Ah, la peau de l'ours…", "Did you get it? — Not yet. — Ah, the bear's skin…"]]]),
+    S(73, "Pierre qui roule n'amasse pas mousse", "A rolling stone gathers no moss", "Keep moving and you put down no roots",
+      ["Hard work keeps you healthy", "Old habits are hard to break", "Nothing stays clean for long"], [
+      [["Il change de travail tous les six mois.", "He changes jobs every six months."], ["Pierre qui roule n'amasse pas mousse.", "A rolling stone gathers no moss."]],
+      [["Elle a habité dans dix pays !", "She's lived in ten countries!"], ["Pierre qui roule n'amasse pas mousse. Mais elle a des histoires !", "A rolling stone gathers no moss. But she has stories!"]],
+      [["Tu ne veux jamais rester au même endroit ?", "You never want to stay in one place?"], ["Pierre qui roule n'amasse pas mousse… et je n'aime pas la mousse.", "A rolling stone gathers no moss… and I don't like moss."]]]),
+    S(74, "La nuit porte conseil", "The night brings advice", "Sleep on it",
+      ["Bad news travels at night", "Dreams come true", "Never go out after dark"], [
+      [["Je dois accepter ce travail ?", "Should I accept this job?"], ["La nuit porte conseil. Réponds demain.", "Sleep on it. Answer tomorrow."]],
+      [["Rouge ou bleu pour la cuisine ?", "Red or blue for the kitchen?"], ["La nuit porte conseil.", "Sleep on it."]],
+      [["Il veut acheter un bateau. Ce soir.", "He wants to buy a boat. Tonight."], ["Dis-lui que la nuit porte conseil.", "Tell him to sleep on it."]]]),
+    S(75, "Mieux vaut tard que jamais", "Better late than never", "Better late than never",
+      ["Slow and steady wins the race", "There's no rush", "Never put off till tomorrow"], [
+      [["Tu arrives enfin ! Le dîner est froid.", "Here you are at last! Dinner's cold."], ["Mieux vaut tard que jamais !", "Better late than never!"]],
+      [["Mon grand-père apprend à nager à quatre-vingts ans.", "My grandpa is learning to swim at eighty."], ["Mieux vaut tard que jamais.", "Better late than never."]],
+      [["Je te rends le livre que tu m'as prêté en 2015.", "I'm returning the book you lent me in 2015."], ["Mieux vaut tard que jamais.", "Better late than never."]]]),
+    S(76, "Après la pluie, le beau temps", "After the rain, fine weather", "Every cloud has a silver lining",
+      ["Always carry an umbrella", "Good weather never lasts", "Rain is good for the garden"], [
+      [["J'ai raté mon examen.", "I failed my exam."], ["Courage. Après la pluie, le beau temps.", "Chin up. Things will get better."]],
+      [["Quelle semaine horrible !", "What a horrible week!"], ["Après la pluie, le beau temps. C'est le week-end !", "Every cloud has a silver lining. It's the weekend!"]],
+      [["On s'est disputés, mais on est réconciliés.", "We argued, but we've made up."], ["Après la pluie, le beau temps.", "After the rain comes sunshine."]]]),
+    S(77, "L'appétit vient en mangeant", "Appetite comes with eating", "The more you have, the more you want",
+      ["Never skip breakfast", "Hunger is the best sauce", "Eat slowly to enjoy your food"], [
+      [["Tu voulais juste une part de pizza…", "You only wanted one slice of pizza…"], ["L'appétit vient en mangeant.", "Appetite comes with eating."]],
+      [["Au début, je lisais un livre par an. Maintenant, un par semaine !", "At first I read one book a year. Now, one a week!"], ["L'appétit vient en mangeant.", "The more you have, the more you want."]],
+      [["Il voulait une petite maison. Maintenant, il veut un château.", "He wanted a little house. Now he wants a castle."], ["L'appétit vient en mangeant.", "The more you have, the more you want."]]]),
+    S(78, "Rira bien qui rira le dernier", "He laughs well who laughs last", "He who laughs last laughs longest",
+      ["Laughter is the best medicine", "A good joke is worth repeating", "Never laugh at others"], [
+      [["Ils se moquent de mon vieux vélo.", "They're making fun of my old bike."], ["Rira bien qui rira le dernier. Leur voiture est en panne.", "He who laughs last… Their car has broken down."]],
+      [["Tu as perdu la première partie !", "You lost the first game!"], ["Rira bien qui rira le dernier.", "He who laughs last laughs longest."]],
+      [["Mon frère a ri quand je suis tombé dans la piscine.", "My brother laughed when I fell in the pool."], ["Et puis il est tombé aussi. Rira bien qui rira le dernier.", "And then he fell in too. He who laughs last…"]]]),
+    S(79, "C'est en forgeant qu'on devient forgeron", "It's by forging that you become a blacksmith", "Practice makes perfect",
+      ["You get what you pay for", "Hard work never hurt anyone", "Strike while the iron is hot"], [
+      [["Mon pain est encore raté.", "My bread has gone wrong again."], ["C'est en forgeant qu'on devient forgeron.", "Practice makes perfect."]],
+      [["Je fais toujours des fautes en français.", "I still make mistakes in French."], ["C'est en forgeant qu'on devient forgeron. Encore une phrase !", "Practice makes perfect. Another phrase!"]],
+      [["Ma première crêpe est au plafond.", "My first pancake is on the ceiling."], ["C'est en forgeant qu'on devient forgeron.", "Practice makes perfect."]]]),
+    S(80, "Tout vient à point à qui sait attendre", "Everything comes in time to who knows how to wait", "Good things come to those who wait",
+      ["Always arrive on time", "Waiting is a waste of time", "First come, first served"], [
+      [["Ça fait une heure qu'on attend la pizza.", "We've been waiting an hour for the pizza."], ["Tout vient à point à qui sait attendre.", "Good things come to those who wait."]],
+      [["Il a attendu dix ans pour ouvrir son restaurant.", "He waited ten years to open his restaurant."], ["Tout vient à point à qui sait attendre.", "Good things come to those who wait."]],
+      [["Le pêcheur n'a rien attrapé depuis le matin.", "The fisherman hasn't caught a thing since morning."], ["Tout vient à point à qui sait attendre… ou pas.", "Good things come to those who wait… or not."]]])
+  );
+
+  // eight levels of ten, easiest first: short, common and guessable at level 1; long proverbs at level 8
+  SS.FRENCH_RANKS = ['Touriste', 'Flâneur', 'Apprenti', 'Habitué', 'Bon vivant', 'Connaisseur', 'Bel esprit', 'Académicien'];
+  const LEVELS = {
+    1: [49, 22, 27, 3, 2, 1, 18, 19, 31, 33],
+    2: [5, 8, 13, 41, 38, 15, 23, 16, 51, 52],
+    3: [4, 6, 28, 29, 35, 43, 25, 53, 54, 55],
+    4: [7, 9, 14, 17, 11, 12, 21, 26, 56, 57],
+    5: [24, 30, 32, 34, 36, 37, 39, 58, 59, 60],
+    6: [10, 40, 42, 44, 47, 48, 50, 61, 62, 63],
+    7: [45, 46, 20, 64, 65, 66, 67, 68, 69, 70],
+    8: [71, 72, 73, 74, 75, 76, 77, 78, 79, 80]
+  };
+  Object.entries(LEVELS).forEach(([lv, ids]) => ids.forEach(n => { const p = SS.FRENCH.find(x => x.Id === 'fr' + n); if (p) p.level = +lv; }));
+
   // Madame's reactions on finishing a line: shown, and spoken in a French voice
   SS.FRENCH_QUIPS = [
     'Pas mal… for a tourist.',
@@ -306,6 +474,9 @@
     'Très bon. Next, the subjunctive. I joke.',
     'Voilà. Another crumb of French.'
   ];
+  // when the sea wins: Madame is kind, mostly
+  SS.FRENCH_LOST = ['Hélas… the sea was quicker. Voilà the saying.', 'Oh là là, the tide! Never mind. Regardez.', 'Dommage ! Here it is, all the same.',
+    'The sea has eaten your baguette. Here is the saying.', 'Tant pis. Next time, a little faster.'];
   // after a choice: right, and wrong (spoken too)
   SS.FRENCH_RIGHT = ['Exactement !', 'Parfait !', 'Voilà !', 'C’est ça !', 'Bien joué !', 'Impeccable !', 'Tout à fait !', 'Bravo !'];
   SS.FRENCH_WRONG = ['Hélas, non.', 'Raté !', 'Pas du tout…', 'Oh là là, non.', 'Presque… mais non.', 'Mais non, voyons !', 'Ah, non non non.'];
