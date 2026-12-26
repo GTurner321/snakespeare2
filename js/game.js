@@ -75,8 +75,11 @@
   // whose portrait hangs in the frame
   const PERSONA = {
     en: { name: 'shakespeare', src: 'assets/shakespeare.jpg', alt: 'William Shakespeare', plaque: 'W. SHAKESPEARE', left: -30 },
-    fr: { name: 'lafontaine', src: 'assets/lafontaine.jpg', alt: 'Jean de La Fontaine', plaque: 'J. DE LA FONTAINE', left: -6 }
+    fr: { name: 'lafontaine', src: 'assets/lafontaine.jpg', alt: 'Jean de La Fontaine', plaque: 'J. DE LA FONTAINE', left: -6 },
+    // Baguettelle's hostess: used once assets/madame.jpg exists (until then La Fontaine stands in)
+    frLady: { name: 'madame', src: 'assets/madame.jpg', alt: 'Madame de Sévigné', plaque: 'MME DE SÉVIGNÉ', left: -6 }
   };
+  const FR_QUIZ_EVERY = 5;                  // Baguettelle: after every 5 sayings, a quick quiz on those 5
   const FR_GAP = 5;                         // Baguettelle: a saying doesn't come round again within 5 phrases
   const IDLE_HELP = 10;                     // seconds without a tap before a helper square appears (in the current word)
   const NUDGE_AFTER = 5;                    // first round: if the first square isn't tapped within 5 s, a note points to it
@@ -164,6 +167,7 @@
   const Game = {
     /* ===================================================================== */
     async init() {
+      { const im = new Image(); im.onload = () => { this.madameOK = true; }; im.src = PERSONA.frLady.src; }   // is Madame's portrait here?
       this.board = new SS.Board($('#board'));
       this.bard = new SS.Bard($('.bard-slot'), 'assets/shakespeare.jpg');
       this.settings = Object.assign({ mode: 'challenge', play: 'all', music: true, voice: true, sfx: true, mute: false, level: 1, follow: false }, store.get('settings', {}));
@@ -256,7 +260,7 @@
       // level 1 quotes are on easier islands, growing round by round to about 70% of full size by the end of
       // the level; from level 2, full islands
       const last = this.levelQuotes(1).length;
-      let pz = SS.buildPuzzle(this.info, this.demo ? 3 : this.french ? 8 : (parseInt(this.phrase.level, 10) || 1) === 1 ? Math.min(this.stage, last) : 0, last, this.french ? 'fr' : 'en');
+      let pz = SS.buildPuzzle(this.info, this.demo ? 3 : this.french ? Math.min(8, 2 + store.get('frRounds', 0)) : (parseInt(this.phrase.level, 10) || 1) === 1 ? Math.min(this.stage, last) : 0, last, this.french ? 'fr' : 'en');
       // the title screen's example prefers a low, wide island (no taller than 6 squares), so it can be shown large
       if (this.demo) {
         const tall = p => { let a = Infinity, b = -Infinity; for (const c of p.land.values()) { a = Math.min(a, c.y); b = Math.max(b, c.y); } return b - a + 1; };
@@ -363,11 +367,11 @@
         this.checkWrongPath(dt);
         this.updateHUD();
       }
-      // the head spins while the island is shown and the view glides in; it stops as play begins
-      this.spinning = this.route.length === 1 && (this.status === 'ready' || this.status === 'intro');
+      // the head (or the baguette) spins until the first square of the line is chosen
+      this.spinning = this.route.length === 1 && (this.status === 'ready' || this.status === 'intro' || this.status === 'playing');
       this.startFlash = null;
       if (this.status === 'demo') this.runDemo(dt);
-      // idle for 10 s: a helper square appears in the current word (then another after 10 s more, and so on)
+      // idle for 10 s: the next letter to trace is shown (just that one: no more until it is traced)
       if (this.status === 'playing' && this.elapsed - (this.lastTap || 0) > IDLE_HELP) { this.lastTap = this.elapsed; this.idleHelper(); }
       // first round: no tap within 5 s of play beginning, so a note encourages the first move
       if (this.tutorial && !this.nudged && this.status === 'playing' && this.route.length === 1 && this.elapsed > NUDGE_AFTER) {
@@ -482,6 +486,7 @@
        emerald. A phrase with no such word still gets one, on a 4-letter word, or failing that a 3-letter word. */
     planAids() {
       const W = this.info.words, aids = [], used = new Set();
+      if (!this.helpersOn()) return aids;              // helpers switched off (in the sound & help panel)
       const n = this.info.letters.length, cap = Math.floor(n * 0.5);
       const len = w => w.end - w.start + 1;
       const lvl = parseInt(this.phrase && this.phrase.level, 10) || 1;
@@ -626,6 +631,10 @@
     win() {
       this.status = 'won'; this.won = true;
       this.roundDone();
+      if (this.french) {                          // Baguettelle: count the rounds (islands grow) and note the saying for the quiz
+        store.set('frRounds', store.get('frRounds', 0) + 1);
+        (this.frBatch = this.frBatch || []).push(this.phrase.Id);
+      }
       if (this.practice || this.french) {
         this.points = 0; this.promoted = 0;
         this.land.forEach(c => (c.doomAt = null));
@@ -1016,21 +1025,19 @@
       return reach;
     },
 
-    /* ten seconds without a tap: one more letter of the current word is revealed, like the other helpers */
+    /* ten seconds without a tap: the very next letter to trace is revealed (if it isn't already) — never any
+       further along, so nothing more appears until that letter is traced and the wait begins again */
     idleHelper() {
-      if (this.retracting) return;
-      const fw = this.firstWrong(), n = fw < 0 ? this.route.length : fw, wi = this.wordAt[n];
-      if (wi === undefined) return;
-      const w = this.info.words[wi];
-      for (let i = n; i <= w.end; i++) {
-        const c = this.land.get(this.pathKeys[i]);
-        if (!c || c.revealed || this.routeIndex.has(c.key)) continue;
-        c.revealed = true; c.revealedAt = performance.now() / 1000;
-        this.rings.push({ x: c.x, y: c.y, t0: c.revealedAt });
-        SS.Audio.good();
-        return;
-      }
+      if (this.retracting || !this.helpersOn()) return;
+      const fw = this.firstWrong(), n = fw < 0 ? this.route.length : fw;
+      if (this.wordAt[n] === undefined) return;
+      const c = this.land.get(this.pathKeys[n]);
+      if (!c || c.revealed || this.routeIndex.has(c.key)) return;
+      c.revealed = true; c.revealedAt = performance.now() / 1000;
+      this.rings.push({ x: c.x, y: c.y, t0: c.revealedAt });
+      SS.Audio.good();
     },
+    helpersOn() { return this.demo || this.settings.helpers !== false; },
 
     /* ---------- the title screen's background: the game playing itself ----------
        A real puzzle (a short quote on a modest island), built and drawn by the same code as the game; the
@@ -1223,6 +1230,11 @@
         const b = e.target.closest('[data-snd]'); if (!b) return;
         SS.Audio.unlock();
         const S = this.settings, k = b.dataset.snd;
+        if (k === 'help') {                                  // helper squares on or off (from the next phrase)
+          S.helpers = S.helpers === false; this.saveSettings(); this.refreshSound();
+          this.toast(S.helpers ? 'Helper squares on' : 'Helper squares off, from the next phrase');
+          return;
+        }
         if (k === 'mute') { S.mute = !S.mute; SS.Audio.setMute(S.mute); if (S.mute) this.bard.stop(); }
         else {
           if (S.mute) { S.mute = false; SS.Audio.setMute(false); }       // any other button turns sound back on
@@ -1240,7 +1252,7 @@
     refreshSound() {
       const S = this.settings, pop = $('#soundPop');
       const set = (k, on) => pop.querySelector(`[data-snd="${k}"]`).classList.toggle('off', !on);
-      set('music', S.music && !S.mute); set('sfx', S.sfx && !S.mute); set('voice', S.voice && !S.mute);
+      set('music', S.music && !S.mute); set('sfx', S.sfx && !S.mute); set('voice', S.voice && !S.mute); set('help', S.helpers !== false);
       pop.querySelector('[data-snd="mute"]').classList.toggle('on', S.mute);
       pop.querySelector('[data-snd="mute"] span').textContent = S.mute ? 'Sound on' : 'All off';
       pop.querySelector('[data-snd="mute"] i').className = S.mute ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
@@ -1446,63 +1458,161 @@
     },
 
     /* ---------- Baguettelle: French sayings ---------- */
-    // its title, opening in a scroll with tricolour tiles; La Fontaine in the frame
+    // Madame in the frame (La Fontaine stands in until her portrait is in assets/)
+    frPersona() { return this.madameOK ? PERSONA.frLady : PERSONA.fr; },
+    frKnown() { return store.get('frKnown', []); },
+    // its title, opening in a scroll with tricolour tiles
     showFrenchTitle() {
       this.scrollOpen();
-      this.bard.setPersona(PERSONA.fr);
+      this.bard.setPersona(this.frPersona());
       const tiles = 'BAGUETTELLE'.split('').map((ch, i) => `<span class="tile fr${i % 3}">${ch}</span>`).join('');
+      const known = this.frKnown().length;
       this.scrollAdd(`
         <div class="title-tiles">${tiles}</div>
         <div class="tagline-row">
           <p class="tagline">Trace a French saying across the island, then guess what it means. <i>Bonne chance !</i></p>
           <div class="splash-btns"><button class="btn icon tool primary beckon enter-inline" data-fr-go aria-label="Play" title="Play"><i class="fa-solid fa-play"></i></button></div>
-        </div>`);
+        </div>
+        ${known ? `<p class="fr-aside">${known} saying${known > 1 ? 's' : ''} set aside as known · <button class="linkish" data-fr-back>bring ${known > 1 ? 'them' : 'it'} back</button></p>` : ''}`);
       $('.sheet-inner [data-fr-go]').addEventListener('click', () => this.begin('french'), { once: true });
+      const back = $('.sheet-inner [data-fr-back]');
+      if (back) back.addEventListener('click', () => { store.set('frKnown', []); back.parentNode.textContent = 'All the sayings are back in the mix.'; });
     },
-    // the next saying: any not among the last few, at random
+    // the next saying: any not among the last few and not set aside as known, at random
     frenchPick() {
       this.frRecent = this.frRecent || [];
-      let pool = SS.FRENCH.filter(p => !this.frRecent.includes(p.Id));
-      if (!pool.length) pool = SS.FRENCH;
+      const known = this.frKnown();
+      let pool = SS.FRENCH.filter(p => !known.includes(p.Id));
+      if (!pool.length) pool = SS.FRENCH;                           // all known? then all of them again
+      const fresh = pool.filter(p => !this.frRecent.includes(p.Id));
+      if (fresh.length) pool = fresh;
       const p = pool[pickI(pool)];
       this.frRecent.push(p.Id); while (this.frRecent.length > FR_GAP) this.frRecent.shift();
       return Object.assign({ level: '1', play: '', speaker: '' }, p);
     },
-    // after a saying: La Fontaine's quip, then what does it mean? (the meaning or a plausible other), then the saying in use
+    // one of a saying's scenes, not the same as last time
+    frScene(p) {
+      this.frSceneLast = this.frSceneLast || {};
+      let i = pickI(p.scenes);
+      if (p.scenes.length > 1 && i === this.frSceneLast[p.Id]) i = (i + 1 + pickI(p.scenes.slice(1))) % p.scenes.length;
+      this.frSceneLast[p.Id] = i;
+      return p.scenes[i];
+    },
+    frSay(lines) { return this.bard.speakTTS(lines); },
+    // after a saying: Madame's quip, then what does it mean? (the meaning or one of several plausible others), then the saying in use
     showFrenchResult() {
       const p = this.phrase, rid = this.resultId = (this.resultId || 0) + 1;
       this.scrollOpen();
       document.body.classList.add('quiz-open');
-      this.bard.setPersona(PERSONA.fr);
+      this.bard.setPersona(this.frPersona());
       const Q = SS.FRENCH_QUIPS;
-      let qi = pickI(Q); if (Q.length > 1 && qi === this.lastQuip) qi = (qi + 1) % Q.length;
-      this.lastQuip = qi;
-      const opts = SS.shuffle([{ t: p.meaning, ok: true }, { t: p.alt, ok: false }]);
+      this.quipBag = (this.quipBag && this.quipBag.length) ? this.quipBag : SS.shuffle(Q.map((_, i) => i));
+      const quip = Q[this.quipBag.pop()];                       // every quip once before any comes round again
+      const opts = SS.shuffle([{ t: p.meaning, ok: true }, { t: p.alts[pickI(p.alts)], ok: false }]);
       this.scrollAdd(`
         <p class="quote fr-quote">« ${esc(p.phrase)} »</p>
-        <p class="retort">${esc(Q[qi])}</p>
+        <p class="retort">${esc(quip)}</p>
         <p class="ask">Qu'est-ce que ça veut dire ? <small>What does it mean?</small></p>
         <div class="choices">${opts.map((o, i) => `<button class="btn" data-opt="${i}">${esc(o.t)}</button>`).join('')}</div>`);
-      this.bard.speakTTS([p.phrase, Q[qi]]);                    // the device's French voice
+      this.frSay([p.phrase, quip]);
       const part = $('.sheet-inner');
       part.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => {
         if (rid !== this.resultId) return;
         const o = opts[+b.dataset.opt];
         part.querySelectorAll('[data-opt]').forEach(x => { x.disabled = true; const ox = opts[+x.dataset.opt]; if (ox.ok) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
         o.ok ? SS.Audio.good() : SS.Audio.bad();
-        const lines = p.context.map(([fr, en]) => `<p class="fr-line">${esc(fr)}<span class="en">${esc(en)}</span></p>`).join('');
+        const verdict = o.ok ? SS.FRENCH_RIGHT[pickI(SS.FRENCH_RIGHT)] : SS.FRENCH_WRONG[pickI(SS.FRENCH_WRONG)];
+        const scene = this.frScene(p);
         const end = this.scrollAdd(`
-          <p class="verdict">${o.ok ? 'Exactement !' : 'Hélas, non.'}</p>
-          <p class="gloss"><b>${esc(p.meaning)}</b><span class="literal">word for word: “${esc(p.literal)}”</span></p>
-          <div class="fr-context">${lines}</div>
+          <p class="verdict">${esc(verdict)}</p>
+          <p class="gloss"><span class="fr-again">« ${esc(p.phrase)} »</span><b>${esc(p.meaning)}</b><span class="literal">word for word: “${esc(p.literal)}”</span></p>
+          <div class="fr-context">${scene.map(([fr, en]) => `<p class="fr-line"><span class="fr">${esc(fr)}</span><span class="en">${esc(en)}</span></p>`).join('')}</div>
+          <div class="fr-opts">
+            <button class="chip" data-scene-lang><i class="fa-solid fa-language"></i><span></span></button>
+            <button class="chip" data-keep><i class="fa-solid"></i><span></span></button>
+          </div>
           <div class="icon-row">${this.iconBtn('home', 'fa-house', 'Home')}${this.iconBtn('next', 'fa-forward', 'Next phrase', 'primary beckon')}</div>`);
+        // the scene in French (Madame) or in English (an English voice): the choice is remembered
+        const ctx = end.querySelector('.fr-context'), langBtn = end.querySelector('[data-scene-lang]');
+        const speakScene = first => {
+          const en = this.settings.sceneLang === 'en';
+          ctx.classList.toggle('english', en);
+          langBtn.querySelector('span').textContent = en ? 'Hear it in French' : 'Hear it in English';
+          const lines = scene.map(([fr, e]) => en ? [e, 'en-GB'] : [fr, 'fr-FR']);
+          this.frSay(first ? [verdict, ...lines] : lines);
+        };
+        langBtn.addEventListener('click', () => { this.settings.sceneLang = this.settings.sceneLang === 'en' ? 'fr' : 'en'; this.saveSettings(); speakScene(false); });
+        // keep this saying coming round, or set it aside as known
+        const keepBtn = end.querySelector('[data-keep]');
+        const showKeep = () => {
+          const k = this.frKnown().includes(p.Id);
+          keepBtn.classList.toggle('on', !k);
+          keepBtn.querySelector('i').className = 'fa-solid ' + (k ? 'fa-check' : 'fa-rotate');
+          keepBtn.querySelector('span').textContent = k ? 'Set aside: I know this one' : 'Keep it coming round';
+        };
+        keepBtn.addEventListener('click', () => {
+          const list = this.frKnown(), i = list.indexOf(p.Id);
+          if (i >= 0) list.splice(i, 1); else list.push(p.Id);
+          store.set('frKnown', list); showKeep();
+        });
+        showKeep(); speakScene(true);
+        let leaving = false;
+        this.armIcons(end, {
+          home: { tip: 'Tap again to go back to the start.', act: () => { leaving = true; this.goHome(); } },
+          next: { act: () => {
+            if (leaving) return; leaving = true;
+            if ((this.frBatch || []).length >= FR_QUIZ_EVERY) this.showFrenchQuiz();
+            else this.nextPhrase();
+          } }
+        });
+      }, { once: true }));
+    },
+    // after every five sayings: a quick quiz on those five, three choices each
+    showFrenchQuiz() {
+      const batch = SS.shuffle(this.frBatch.slice(0, FR_QUIZ_EVERY));
+      this.frBatch = [];
+      const rid = this.resultId = (this.resultId || 0) + 1;
+      let round = 0, score = 0;
+      const ask = () => {
+        if (rid !== this.resultId) return;
+        const sheet = $('.sheet-inner'); sheet.innerHTML = '';
+        if (round >= batch.length) return finish();
+        const p = SS.FRENCH.find(x => x.Id === batch[round]);
+        const opts = SS.shuffle([{ t: p.meaning, ok: true }, ...SS.shuffle(p.alts.slice()).slice(0, 2).map(t => ({ t, ok: false }))]);
+        this.scrollAdd(`
+          <p class="lead fr-quiz-head"><b>Petit quiz !</b> <span class="fr-dots">${batch.map((_, i) => `<i class="${i < round ? 'done' : i === round ? 'now' : ''}"></i>`).join('')}</span></p>
+          <p class="quote fr-quote">« ${esc(p.phrase)} »</p>
+          <div class="choices three">${opts.map((o, i) => `<button class="btn" data-q="${i}">${esc(o.t)}</button>`).join('')}</div>`);
+        this.frSay([p.phrase]);
+        sheet.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+          const o = opts[+b.dataset.q];
+          sheet.querySelectorAll('[data-q]').forEach(x => { x.disabled = true; const ox = opts[+x.dataset.q]; if (ox.ok) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+          if (o.ok) { score++; SS.Audio.good(); } else SS.Audio.bad();
+          round++;
+          setTimeout(ask, o.ok ? 1100 : 2000);
+        }, { once: true }));
+      };
+      const finish = () => {
+        const say = score === 5 ? 'Parfait ! Five out of five. I am almost jealous.'
+          : score >= 4 ? 'Très bien ! Nearly perfect.'
+          : score >= 3 ? 'Pas mal. The rest will come, petit à petit.'
+          : 'Bof… we shall practise again. Courage !';
+        const end = this.scrollAdd(`
+          <p class="lead"><b>Petit quiz</b></p>
+          <p class="fr-score">${score} / ${batch.length}</p>
+          <p class="retort">${esc(say)}</p>
+          <div class="icon-row">${this.iconBtn('home', 'fa-house', 'Home')}${this.iconBtn('next', 'fa-forward', 'Next phrase', 'primary beckon')}</div>`);
+        if (score >= 4) this.celebrate && this.celebrate();
+        this.frSay([say]);
         let leaving = false;
         this.armIcons(end, {
           home: { tip: 'Tap again to go back to the start.', act: () => { leaving = true; this.goHome(); } },
           next: { act: () => { if (!leaving) { leaving = true; this.nextPhrase(); } } }
         });
-        this.bard.speakTTS(p.context.map(c => c[0]));            // the little scene, read aloud
-      }, { once: true }));
+      };
+      this.scrollOpen();
+      document.body.classList.add('quiz-open');
+      ask();
     },
 
     /* the opening title: one tap lets the browser play sound, so the instructions can then be spoken */

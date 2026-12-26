@@ -1,4 +1,4 @@
-# Snakespeare (v39)
+# Snakespeare (v41)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -8,7 +8,7 @@ Trace a hidden line of Shakespeare across an island of letters before the tide t
 index.html               page shell
 css/snakespeare.css      all styles
 js/quotes.js             embedded copy of the quote bank (fallback when opened from disk)
-js/french.js             Baguettelle: the French sayings and La Fontaine's quips
+js/french.js             Baguettelle: the 50 French sayings (meanings, wrong meanings, scenes) and Madame's reactions
 js/data.js               CSV loader + phrase analysis
 js/puzzle.js             path + island generator and the one-route-only solver
 js/board.js              canvas renderer: endless sea grid, island, snake, camera
@@ -18,7 +18,8 @@ js/game.js               game state, input, tide, scoring, home screen, the unwi
 assets/quotes.csv        the quote bank (125 quotes from 21 plays; edit this)
 assets/passages.json     the lines around each quote, from the play (also js/passages.js)
 assets/shakespeare.jpg   the portrait
-assets/lafontaine.jpg    La Fontaine's portrait (Baguettelle)
+assets/lafontaine.jpg    La Fontaine's portrait (stands in for Madame if her portrait is missing)
+assets/madame.jpg        Madame de Sévigné's portrait (Baguettelle; plaque text in PERSONA.frLady)
 assets/voice/lines.csv   the clips Shakespeare can speak (retorts + short prompts), with file names (voice is on hold)
 assets/sfx/               optional recorded sound effects (see the README inside)
 assets/icons/            app icons
@@ -139,7 +140,19 @@ ducats; a saying never comes round again within 5 phrases, then joins the random
 a quip from La Fontaine ("Pas mal… for a tourist."), then "What does it mean?" between the real meaning and a plausible other;
 then the meaning, the word-for-word, and a short scene showing it in use. The device's own French voice reads the saying,
 the quip and the scene (no recordings). The music is French traditional songs (Frère Jacques, Au clair de la lune,
-Ah ! vous dirai-je, maman, Alouette) on accordion or guitar. The sayings are in `js/french.js` (20 to start).
+Ah ! vous dirai-je, maman, Alouette) on accordion or guitar. The sayings are in `js/french.js`.
+
+v40: 50 sayings, each with three wrong meanings (one offered at random) and three scenes (one shown at random, not the same
+twice running); 38 reactions taken in a shuffled order, and varied right/wrong verdicts. The saying is shown again above its
+meaning. Under the scene: "Hear it in English" (the scene read by an English woman's voice; the choice is remembered) and
+"Keep it coming round" / "Set aside: I know this one" (set-aside sayings leave the mix; the title scroll can bring them
+back). After every 5 sayings (`FR_QUIZ_EVERY`), a quick quiz on those 5 with three choices each. The first Baguettelle
+islands are thin and grow over the first rounds (`frRounds`). Madame (a French lady's portrait) replaces La Fontaine once
+`assets/madame.jpg` is added; the French voice prefers a woman's voice.
+
+Both games (v40): the head (or baguette) keeps spinning until the first square is chosen. Idle helper: after 10 s without
+a tap, only the very next letter to trace is revealed, and nothing further until it is traced. Helper squares can be turned
+off with "Helpers" in the sound & help panel (from the next phrase).
 
 ## The app
 

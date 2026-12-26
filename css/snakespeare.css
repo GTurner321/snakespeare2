@@ -352,7 +352,7 @@ button { font: inherit; color: inherit; }
 }
 #soundPop.open { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; }
 .pop-title { font-family: var(--cinzel); font-weight: 900; letter-spacing: .16em; text-align: center; color: var(--green-dark); padding-bottom: 6px; }
-.sound-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.sound-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .snd {
   display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 2px 7px; min-width: 0; cursor: pointer;
   border: 1px solid rgba(141, 106, 22, .45); border-radius: 12px; background: linear-gradient(#fffaf0, #efe0b8); font-size: 12px;
@@ -561,3 +561,24 @@ body.quiz-open #modal { padding-bottom: calc(max(12px, env(safe-area-inset-botto
 .fr-line { margin: 0 0 8px; font-size: 18px; line-height: 1.35; }
 .fr-line .en { display: block; font-size: .85em; font-style: italic; color: var(--ink-soft); }
 html.phone .fr-line { font-size: 19px; }
+/* Baguettelle v40: the saying again above its meaning, scene language and keep/set-aside chips, the quiz */
+.gloss .fr-again { display: block; font-style: normal; font-size: .9em; color: var(--ink-soft); }
+.gloss .fr-again + b { display: block; }
+.fr-line .fr { display: block; }
+.fr-context.english .fr-line .fr { font-size: .85em; font-style: italic; color: var(--ink-soft); }
+.fr-context.english .fr-line .en { font-size: 1em; font-style: normal; color: inherit; }
+.fr-context.english .fr-line { display: flex; flex-direction: column-reverse; }
+.fr-opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 2px; }
+.fr-opts .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.fr-opts .chip i { color: var(--green-dark); }
+.fr-opts .chip.on i { color: #fcf4d6; }
+html.phone .fr-opts .chip { font-size: 16px; padding: 8px 13px; }
+.choices.three { grid-template-columns: 1fr; max-width: 30em; margin-left: auto; margin-right: auto; }
+.fr-quiz-head { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.fr-dots { display: inline-flex; gap: 5px; }
+.fr-dots i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--gilt-dark); background: #fffaf0; }
+.fr-dots i.done { background: var(--gilt); }
+.fr-dots i.now { background: #3f9f5c; border-color: #3f9f5c; }
+.fr-score { text-align: center; font-size: 40px; font-weight: 700; color: var(--green-dark); margin: 4px 0; }
+.fr-aside { text-align: center; font-size: 14px; color: var(--ink-soft); margin: 6px 0 0; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--green-dark); text-decoration: underline; cursor: pointer; }

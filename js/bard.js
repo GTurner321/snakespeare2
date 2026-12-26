@@ -149,20 +149,21 @@
       const t = this.el.querySelector('.frame-svg text'); if (t) t.textContent = p.plaque;
     }
 
-    /* speak with the device's own voice (no recordings): Baguettelle's French lines.
-       lines: [text, ...]; resolves when done, interrupted, or when there is no such voice. */
+    /* speak with the device's own voice (no recordings): Baguettelle's lines, in a woman's voice.
+       lines: [text, ...] or [[text, lang], ...] (a scene can be read in English); resolves when done,
+       interrupted, or when there is no such voice. */
     speakTTS(lines, lang = 'fr-FR') {
       const my = ++this.token;
       this.cancel();
       const synth = window.speechSynthesis;
       if (!voiceOn || !synth || !lines.length) return Promise.resolve(false);
-      const voice = pickVoice(lang);
       return new Promise(res => {
         let i = 0;
         const next = () => {
           if (my !== this.token || i >= lines.length) { if (my === this.token) this.setSpeaking(false); return res(i > 0); }
-          const u = new SpeechSynthesisUtterance(lines[i++]);
-          u.lang = lang; if (voice) u.voice = voice; u.rate = 0.92;
+          const item = lines[i++], text = Array.isArray(item) ? item[0] : item, lg = Array.isArray(item) ? item[1] : lang;
+          const u = new SpeechSynthesisUtterance(text), voice = pickVoice(lg);
+          u.lang = lg; if (voice) u.voice = voice; u.rate = lg.startsWith('fr') ? 0.92 : 0.98;
           u.onstart = () => { if (my === this.token) this.setSpeaking(true); };
           u.onend = u.onerror = () => setTimeout(next, 150);
           synth.speak(u);
@@ -172,14 +173,19 @@
     }
   }
 
-  /* the best French voice on this device: the natural ones first (Apple, Google, Microsoft), then any */
+  /* the best woman's voice on this device for the language: the natural ones first (Apple, Google,
+     Microsoft), then any of that language. French for Madame; English (British first) for a scene in English. */
+  const WOMEN = {
+    fr: ['Amélie', 'Amelie', 'Audrey', 'Aurélie', 'Aurelie', 'Marie', 'Julie', 'Denise', 'Eloise', 'Vivienne', 'Google français', 'Thomas'],
+    en: ['Serena', 'Kate', 'Stephanie', 'Martha', 'Google UK English Female', 'Libby', 'Sonia', 'Hazel', 'Susan', 'Maisie', 'Fiona', 'Moira', 'Karen', 'Samantha', 'Zira']
+  };
   function pickVoice(lang) {
     const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
-    const pre = lang.slice(0, 2);
-    const ok = vs.filter(v => (v.lang || '').toLowerCase().startsWith(pre));
-    const like = ['Thomas', 'Amélie', 'Amelie', 'Google français', 'Denise', 'Henri', 'Audrey', 'Aurélie'];
-    for (const n of like) { const v = ok.find(x => x.name.includes(n)); if (v) return v; }
-    return ok.find(v => (v.lang || '').toLowerCase() === lang.toLowerCase()) || ok[0] || null;
+    const pre = lang.slice(0, 2).toLowerCase();
+    const ok = vs.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(pre));
+    const exact = ok.filter(v => (v.lang || '').toLowerCase().replace('_', '-') === lang.toLowerCase());
+    for (const pool of [exact, ok]) for (const n of WOMEN[pre] || []) { const v = pool.find(x => x.name.includes(n)); if (v) return v; }
+    return exact[0] || ok[0] || null;
   }
   if (window.speechSynthesis) speechSynthesis.getVoices();   // some browsers load the list lazily
 
