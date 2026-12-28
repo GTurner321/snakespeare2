@@ -1,4 +1,4 @@
-# Snakespeare (v44)
+# Phrase Islands (v46) — Snakespeare & Baguettelle
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -215,3 +215,25 @@ The crosshairs on the bar glide the view back to the snake's head; a second tap 
 - **No helper bonus** (both games' timed modes): win a phrase without tapping any sea helper and the coins are doubled.
   The coins fly to the purse once, the stack refills and flies a second time, with a quiet "no helper bonus" label just
   above the bar; the result says "no helper bonus ×2". (`payCoins`, `this.bonus`, `this.surfUsed`.)
+
+## v45
+
+- **Fraser Island Games**: the opening title is now the collection's (FRASER / ISLAND tiles, "games"), with a button for
+  each game — Snakespeare and Baguettelle — opening that game's home (Bard's Challenge / Quote Practice, or Le Défi /
+  Practice). The game played last glows. Both homes have a beach-umbrella icon back to this title. The Snakespeare
+  example still plays behind it, no wider than 11 squares (`DEMO_MAX_COLS`) and no taller than 6. App name, page title and
+  home-screen name are now Fraser Island Games.
+- **Sea helpers**: fade in 2 s, stay 2 s, fade out 2 s (tappable for all 6 s); the first at 10 s, then every 8–20 s.
+  Never on a square touching the island (not even corner to corner): 2–3 squares out, further only if those are off
+  screen, and always fully on screen (none if no sea is in view).
+- **No automatic helper letters** (`AUTO_HELPERS = false`): letters are revealed only by tapping a sea helper. The
+  promotion notes about fewer helpers are gone.
+
+## v46
+
+- The collection is now **Phrase Islands** (PHRASE / ISLANDS tiles; page title, app name and home-screen name).
+- Baguettelle, on finishing a saying: a short praise (`SS.FRENCH_QUIPS`: Pas mal ! · Oh là là, c'est bon ! · Formidable !
+  · Super ! · Voilà ! · Très bien ! · Ça va ! · Magnifique ! · Bravo ! · Chapeau ! · Superbe ! · Bien joué ! · Parfait !
+  · Bon ! · Excellent ! · Très bon !), then the saying, then its word-for-word English — all spoken by Madame's French
+  voice, and the word-for-word line shown under the saying. The 38 longer quips are gone. The verdict for a right meaning
+  never repeats the praise just given.

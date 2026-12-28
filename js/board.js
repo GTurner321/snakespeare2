@@ -275,10 +275,10 @@
 
       /* ---- helper squares surfacing in the sea: fade in, stay, fade out, rocking gently like something afloat ---- */
       if (g.surf && g.surf.length) for (const h of g.surf) {
-        const t = g.elapsed - h.t0;
-        const a = t < 1 ? t : t < 2 ? 1 : Math.max(0, 3 - t);
+        const t = g.elapsed - h.t0, [ti, th, to] = g.surfTimes || [2, 2, 2];
+        const a = t < ti ? t / ti : t < ti + th ? 1 : Math.max(0, (ti + th + to - t) / to);
         if (a <= 0) continue;
-        const cx = (h.x + 0.5) * S, cy = (h.y + 0.5) * S, rise = t < 1 ? 0.86 + 0.14 * easeOut(t) : 1;
+        const cx = (h.x + 0.5) * S, cy = (h.y + 0.5) * S, rise = t < ti ? 0.86 + 0.14 * easeOut(t / ti) : 1;
         // a ring of water round it
         ctx.strokeStyle = `rgba(255,255,255,${0.35 * a})`; ctx.lineWidth = 2;
         const rr = S * (0.5 + 0.06 * Math.sin(g.elapsed * 3 + h.seed));

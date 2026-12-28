@@ -433,47 +433,9 @@
   };
   Object.entries(LEVELS).forEach(([lv, ids]) => ids.forEach(n => { const p = SS.FRENCH.find(x => x.Id === 'fr' + n); if (p) p.level = +lv; }));
 
-  // Madame's reactions on finishing a line: shown, and spoken in a French voice
-  SS.FRENCH_QUIPS = [
-    'Pas mal… for a tourist.',
-    'Oh là là… nearly French.',
-    'Bof. I have seen worse.',
-    'Formidable. Now, a croissant?',
-    'Voilà. Even my grandmother would nod.',
-    'Très bien. The snails are impressed.',
-    'Ça va, ça va… do not get excited.',
-    'Magnifique… for a Monday.',
-    'Bravo. I shall tell no one.',
-    'Not bad. My cat is still quicker.',
-    'Mon Dieu, you are learning.',
-    'Chapeau ! A small chapeau.',
-    'Ah, oui… the fox would approve.',
-    'C’est pas terrible… but it is something.',
-    'Superbe. Your accent, less superbe.',
-    'Voilà ! Paris trembles.',
-    'Oh, you surprise me. A little.',
-    'Bien. Now say it with a shrug.',
-    'Hmm. The baguette did most of the work.',
-    'Parfait… almost. Nothing is parfait.',
-    'Ooh, très chic.',
-    'Not bad. Not good. But not bad.',
-    'Encore ! I am beginning to enjoy this.',
-    'Bon. You may have a small cheese.',
-    'Délicieux. Like a warm pain au chocolat.',
-    'Oh là là, look at you go.',
-    'Bravo. Shall I tell the Académie?',
-    'Bof… I was busy with my coffee.',
-    'Ah ! Now you are speaking my language.',
-    'Incroyable. I nearly spilt my wine.',
-    'Très bien. Do not let it go to your head.',
-    'Mmm… you have the patience of a monk.',
-    'Bien joué. The pigeons applaud.',
-    'Excellent. You may now wear a beret.',
-    'Ah, a little French blooms in you.',
-    'Comme ci, comme ça. Mostly ci.',
-    'Très bon. Next, the subjunctive. I joke.',
-    'Voilà. Another crumb of French.'
-  ];
+  // Madame's praise on finishing a saying: shown and spoken (then the saying, then its word-for-word English)
+  SS.FRENCH_QUIPS = ['Pas mal !', 'Oh là là, c’est bon !', 'Formidable !', 'Super !', 'Voilà !', 'Très bien !', 'Ça va !',
+    'Magnifique !', 'Bravo !', 'Chapeau !', 'Superbe !', 'Bien joué !', 'Parfait !', 'Bon !', 'Excellent !', 'Très bon !'];
   // when the sea wins: Madame is kind, mostly
   SS.FRENCH_LOST = ['Hélas… the sea was quicker. Voilà the saying.', 'Oh là là, the tide! Never mind. Regardez.', 'Dommage ! Here it is, all the same.',
     'The sea has eaten your baguette. Here is the saying.', 'Tant pis. Next time, a little faster.'];

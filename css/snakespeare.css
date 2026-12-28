@@ -609,3 +609,26 @@ html.phone body.demo #demoPlay { font-size: calc(13px * var(--sp-ph, 1)); }
   background: rgba(60, 40, 15, .55); text-shadow: 0 1px 1px rgba(30, 20, 5, .7); animation: bonusTag 2.6s ease-out forwards; }
 html.phone .bonus-tag { font-size: 13px; }
 @keyframes bonusTag { 0% { opacity: 0; margin-top: 6px; } 15% { opacity: .92; margin-top: 0; } 75% { opacity: .92; } 100% { opacity: 0; margin-top: -8px; } }
+
+/* Phrase Islands: the title (two rows of island tiles), then a choice of game */
+#modal.splash .fig-row { margin-bottom: 3px; }
+.fig-sub { text-align: center; margin: 2px 0 4px; font-family: var(--cinzel); font-weight: 700; letter-spacing: .32em; text-transform: uppercase;
+  font-size: 13px; color: #8a6a2a; }
+html.phone #modal.splash .fig-sub { font-size: calc(13px * var(--sp-k, 1)); }
+#modal.splash .tagline { text-align: center; }
+.game-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.btn.game-btn { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 8px 10px; min-height: 0; text-align: left; }
+.btn.game-btn b { display: block; font-size: 1.02em; }
+.btn.game-btn small { display: block; font-size: .72em; opacity: .78; font-style: italic; font-weight: 400; }
+.btn.game-btn .tile.mini { width: 28px; height: 30px; border-radius: 6px; display: grid; place-items: center; flex: none; font-size: 16px; color: #fffcee; background: #3f9f5c;
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,.12), 0 0 0 2px #F3E39A; }
+.tricolore.big { width: 30px; height: 21px; flex: none; margin: 0; }
+html.phone #modal.splash .btn.game-btn { font-size: min(calc(15px * var(--sp-k, 1)), 4.1vw); padding: calc(8px * var(--sp-k, 1)) 6px; gap: 6px; }
+.game-pick > .btn { min-width: 0; }
+.btn.game-btn > span:last-child { min-width: 0; }
+.btn.game-btn small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fig-fs { justify-content: center; margin-top: 6px; }
+/* Baguettelle: praise above the saying, its word-for-word English below */
+.retort.fr-praise { text-align: center; margin-bottom: 2px; }
+.fr-literal { text-align: center; font-style: italic; color: var(--ink-soft); margin: -4px 0 8px; font-size: 1.02em; }
+html.phone .fr-literal { font-size: 18px; }

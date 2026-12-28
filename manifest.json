@@ -1,6 +1,6 @@
 {
-  "name": "Snakespeare",
-  "short_name": "Snakespeare",
+  "name": "Phrase Islands",
+  "short_name": "Phrase Islands",
   "description": "Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.",
   "id": "./",
   "start_url": "./",
