@@ -1,4 +1,4 @@
-# Phrase Islands (v47) — Snakespeare & Baguettelle
+# Phrase Islands (v48) — Snakespeare & Baguettelle
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -260,3 +260,20 @@ The crosshairs on the bar glide the view back to the snake's head; a second tap 
 - Title screen: full screen is a small round button at the top right; the game buttons are stacked; the scroll keeps
   a margin from the screen's edges; the phone sizes follow the screen's height (not just what the browser bars leave),
   so they're about the same in and out of full screen.
+
+## v48
+
+- **Sea helpers**: fade in 4 s, stay 8 s, fade out 2 s; 2 or 3 afloat at once (chosen per phrase), each 1.5–6 s after
+  the one before; at most 5 can be used in a phrase. Each reveals a hidden letter of the current word (the next word if
+  this one is all showing), any of them but more often a later one.
+- **Bonuses** (timed play, both games): +5 for using no helpers, one less for each used (`HELPER_BONUS`); +1 for a path
+  with no wrong turns (`CLEAN_BONUS`). Each flies to the purse on its own after the time coins; the result lists them.
+- **Islands**: only the first phrase of each game is small; every phrase after is a full island (`ISLAND_GROWTH` rests).
+- **The tide and the glass**: the last spare square goes just as the glass runs out (`ERODE_SPARE = 0`). A square beside
+  the head goes on fewer waves (`HEAD_SINK_CHANCE`), and comes out of the same budget.
+- **Baguettelle**: "Keep it coming round" and the set-aside line are gone; an **Origin** button (book) shows where each
+  saying comes from and the nearest English saying (`origin`, `english` in french.js).
+- Homes: Practice is an icon (open book) beside the umbrella. The home icon is hidden on any scroll shown with the bar.
+- Title: game names centred and larger, explanation on the line below ("Shakespeare's quotes"), bigger snake tile.
+  Choosing a game switches to full screen where the phone allows (full screen is the standard).
+- Phone scrolls keep a clear margin from both edges in every mode (`--scroll-w`).

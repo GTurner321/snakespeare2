@@ -648,9 +648,26 @@ html.phone body.demo #demoPlay, html.phone body.demo #phrasePanel { max-width: c
 .btn.game-btn { justify-content: flex-start; padding-left: 16px; }
 .btn.game-btn > span:last-child { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .btn.game-btn small { display: inline; }
-html.phone #modal.splash .scroll { width: calc(100vw - 2 * var(--sp-side, 14px)); }   /* a clear margin either side, rollers included */
 /* Baguettelle v47: ten levels (two rows of five) and the Grand Tour; the choices after a level's quiz */
 .levels.fr-levels { grid-template-columns: repeat(5, 1fr); }
 .levels.fr-levels .lvl.tour { grid-column: 1 / -1; flex-direction: row; gap: 8px; justify-content: center; }
 .fr-next { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0 4px; }
 .fr-next .btn { min-width: 0; }
+
+/* v48: phone scrolls always keep a margin from the edges (in or out of full screen, scaled pages too) */
+html.phone #modal .scroll { width: var(--scroll-w, calc(100vw - 40px)) !important; max-width: none; }
+html.phone #modal .stage { width: auto; max-width: 100%; }
+/* the bar is showing (results, quiz, time-up): its home button does the job, so none on the scroll */
+body.quiz-open .sheet-inner [data-tool="home"] { display: none; }
+/* the title's game buttons: centred, a bigger snake, bigger names, the explanation on the line below */
+.btn.game-btn { justify-content: center; padding-left: 10px; gap: 10px; }
+.btn.game-btn > span:last-child { display: block; text-align: center; }
+.btn.game-btn b { font-size: 1.22em; line-height: 1.1; }
+.btn.game-btn small { display: block; margin-top: 2px; }
+.btn.game-btn .tile.mini { width: 38px; height: 40px; font-size: 22px; border-radius: 8px; }
+.tricolore.big { width: 38px; height: 26px; }
+/* expand and compress icons drawn the same size */
+.fa-compress { transform: scale(1.12); }
+.fr-origin { margin: 6px auto 2px; max-width: 34em; padding: 8px 12px; border-left: 3px solid var(--gilt, #c9a24a); background: rgba(255, 250, 235, .6); border-radius: 4px; font-size: .95em; }
+.fr-origin p { margin: 3px 0; }
+.fr-origin b { display: block; font-size: .78em; letter-spacing: .06em; text-transform: uppercase; color: #8a6a2a; }

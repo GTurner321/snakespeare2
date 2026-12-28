@@ -17,7 +17,9 @@
   const START_ROUNDS = 4;          // … four times round (sea squares skipped); the tide's first wait begins after that
   const FLASH_TIME = 1.2;          // a shore square turns to sea (sea-blue diagonals) over this long, then sinks
   const HEAD_SINK_TIME = 2.0;      // a square beside the head goes under more slowly
-  const ERODE_SPARE = 60;          // the tide takes about all the spare squares by the time the glass runs out plus a minute
+  const ERODE_SPARE = 0;           // the tide takes the last spare square just as the glass runs out
+  const ISLAND_GROWTH = false;     // resting: islands that grew slowly over the early rounds (now only the first phrase is small)
+  const HEAD_SINK_CHANCE = 0.45;   // how often a wave also takes a square beside the head (else only shore squares anywhere)
   const TIME_MIN = 120, TIME_MAX = 240;   // the glass: 2 minutes for the shortest quotes, up to 4 for the longest
   const HINTS_ENABLED = false;     // hints are shelved for now (code kept; set true to bring them back)
   const HINT_COST = 1;             // ducats per hint (the first hint of each phrase is free)
@@ -56,6 +58,9 @@
     h.classList.toggle('scaled', k > 1);
     h.style.setProperty('--ui', k.toFixed(3));
     h.style.setProperty('--stage-w', ((innerWidth - 8) / k).toFixed(1) + 'px');   // the scroll's width before enlarging
+    // phone scrolls keep a clear margin from both edges (rollers included), whatever the mode
+    const side = Math.round(Math.min(30, Math.max(18, (innerWidth / k) * 0.055)));
+    h.style.setProperty('--scroll-w', (innerWidth / k - 2 * side).toFixed(1) + 'px');
   };
   setPhone();
   const WRONG_PATH_TIME = 2;       // seconds on a wrong path before the snake slides back
@@ -84,8 +89,11 @@
   const FR_QUIZ_EVERY = 8;                  // Baguettelle: after every 8 sayings, a quick quiz on those 8 (one of them met before)
   const FR_GAP = 5;                         // Baguettelle: a saying doesn't come round again within 5 phrases
   // helper squares that surface in the sea: tap one (or leave it) to reveal a letter of the current word
-  const SURF_FIRST = 10, SURF_GAP = [5, 20]; // the first surfaces 10 s into play, the next 5–20 s after the one before appeared
-  const SURF_IN = 4, SURF_HOLD = 4, SURF_OUT = 2;   // fade in, stay, fade out (seconds); tappable throughout (they may overlap)
+  const SURF_FIRST = 10;                     // the first surfaces 10 s into play
+  const SURF_IN = 4, SURF_HOLD = 8, SURF_OUT = 2;   // fade in, stay, fade out (seconds); tappable throughout
+  const SURF_MAX = 5;                        // at most 5 helpers can be used in a phrase
+  const SURF_STAGGER = [1.5, 6];             // 2 or 3 afloat at once, each a random 1.5–6 s after the one before
+  const HELPER_BONUS = 5, CLEAN_BONUS = 1;   // +5 for using no helpers (one less for each used); +1 for no wrong turns
   const NUDGE_AFTER = 5;                    // first round: if the first square isn't tapped within 5 s, a note points to it
   const SPEAK_CHATTER = false;              // spoken reactions, questions and replies (off for a faster game; quote + retort only)
   // what a new rank takes away, said on promotion
@@ -274,7 +282,13 @@
       // level 1 quotes are on easier islands, growing round by round to about 70% of full size by the end of
       // the level; from level 2, full islands
       const last = this.levelQuotes(1).length;
-      let pz = SS.buildPuzzle(this.info, this.demo ? 3 : this.french ? Math.min(8, 2 + store.get('frRounds', 0)) : (parseInt(this.phrase.level, 10) || 1) === 1 ? Math.min(this.stage, last) : 0, last, this.french ? 'fr' : 'en');
+      // island size: the very first phrase of each game gets the tiny island; after that, full islands
+      // (the slowly growing islands of the early rounds are resting: ISLAND_GROWTH)
+      const growEn = (parseInt(this.phrase.level, 10) || 1) === 1 ? Math.min(this.stage, last) : 0, frN = store.get('frRounds', 0);
+      const easy = this.demo ? 3
+        : this.french ? (ISLAND_GROWTH ? Math.min(8, 2 + frN) : frN === 0 ? 1 : 0)
+        : (ISLAND_GROWTH ? growEn : this.stage === 1 ? 1 : 0);
+      let pz = SS.buildPuzzle(this.info, easy, last, this.french ? 'fr' : 'en');
       // the title screen's example prefers a low, wide island (no taller than 6 squares), so it can be shown large
       if (this.demo) {
         const span = (p, ax) => { let a = Infinity, b = -Infinity; for (const c of p.land.values()) { a = Math.min(a, c[ax]); b = Math.max(b, c[ax]); } return b - a + 1; };
@@ -304,7 +318,7 @@
       const [l0, l1] = this.lenRanges[rk], f = l1 > l0 ? (this.info.letters.length - l0) / (l1 - l0) : 0;
       this.timeLimit = Math.round((TIME_MIN + f * (TIME_MAX - TIME_MIN)) / 5) * 5;
       this.elapsed = 0; this.nextWave = TIDE_INTERVAL; this.waves = 0;
-      // the tide's budget: about every square off the line gone by the end of the glass plus a minute
+      // the tide's budget: every square off the line gone just as the glass runs out
       const spare = [...pz.land.values()].filter(c => !c.isPath).length;
       this.erodePerWave = spare / Math.max(1, (this.timeLimit + ERODE_SPARE - TIDE_INTERVAL) / TIDE_INTERVAL);
       this.erodeCarry = 0;
@@ -324,7 +338,8 @@
       $('#coach .coach-text').textContent = '';
       $('#coach').classList.remove('show');
       this.noHelp = false;
-      this.surf = []; this.nextSurf = SURF_FIRST; this.surfTaps = {}; this.surfUsed = false; this.bonus = false;   // sea helpers: none yet; first at 8 s
+      this.surf = []; this.nextSurf = SURF_FIRST; this.surfTaps = {}; this.surfUsed = false; this.bonus = false;   // sea helpers: none yet; first at 10 s
+      this.surfCount = 0; this.surfConc = Math.random() < 0.5 ? 2 : 3; this.wrongTurns = 0; this.bonusHelp = 0; this.bonusClean = 0;
       this.rings = []; this.aids = this.planAids();
       $('#pauseVeil')?.classList.remove('open');
       this.caption();
@@ -450,12 +465,13 @@
         }
       }
       shore.forEach(c => { if (doom.has(c)) c.doomDur = FLASH_TIME; });
-      // b) one wrong square beside the head, only if the head has at least two unpicked neighbours
+      // b) sometimes, one wrong square beside the head (only if it has at least two unpicked neighbours);
+      //    it comes out of the same budget, so the island is still gone as the glass runs out
       const h = this.cellXY(this.route[this.route.length - 1]);
       const around = DIRS.map(([dx, dy]) => this.land.get(key(h.x + dx, h.y + dy))).filter(c => c && !this.routeIndex.has(c.key));
-      if (around.length >= 2) {
+      if (around.length >= 2 && Math.random() < HEAD_SINK_CHANCE) {
         const removable = around.filter(c => !c.isPath && c.doomAt == null);
-        if (removable.length && !removable.some(c => doom.has(c))) { const c = removable[pickI(removable)]; c.doomDur = HEAD_SINK_TIME; doom.add(c); }
+        if (removable.length && !removable.some(c => doom.has(c))) { const c = removable[pickI(removable)]; c.doomDur = HEAD_SINK_TIME; doom.add(c); this.erodeCarry -= 1; }
       }
       doom.forEach(c => { c.doomDur = c.doomDur || FLASH_TIME; c.doomAt = this.elapsed + c.doomDur; });
       this.waves++;
@@ -560,7 +576,8 @@
     /* two seconds after first stepping off the true path, the snake slides back to the last good square */
     checkWrongPath(dt) {
       const fw = this.firstWrong();
-      if (fw < 0) { this.wrongT = 0; this.retracting = false; return; }
+      if (fw < 0) { this.wrongT = 0; this.retracting = false; this.wrongNow = false; return; }
+      if (!this.wrongNow) { this.wrongNow = true; this.wrongTurns++; }   // a wrong turn: no clean-path bonus this phrase
       if (!this.retracting) {
         this.wrongT += dt;
         if (this.wrongT >= WRONG_PATH_TIME) { this.retracting = true; this.retractT = 0; this.toast('Back to the last true square'); }
@@ -666,8 +683,7 @@
         return;
       }
       this.points = this.tutorial ? 0 : this.coinsNow();   // the guided first phrase wins no ducats
-      this.bonus = this.points > 0 && !this.surfUsed;      // no sea helper tapped: one ducat more, flown in on its own
-      if (this.bonus) this.points += 1;
+      this.addBonuses();
       this.counting = true;                       // the purse display counts up as coins arrive
       this.total += this.points;
       this.saveTotal();
@@ -699,8 +715,7 @@
     /* Le Défi: écus by time (doubled if no sea helper was tapped), the saying learnt, promotion when a level is all learnt */
     frWin() {
       this.points = this.coinsNow();
-      this.bonus = this.points > 0 && !this.surfUsed;
-      if (this.bonus) this.points += 1;
+      this.addBonuses();
       this.counting = true;
       this.total += this.points; this.saveTotal();
       this.promoted = 0;                                   // (levels are passed by their quiz now)
@@ -722,17 +737,35 @@
     },
 
     /* coins travel one after another, like a line of carts, into the purse, which counts up as each lands */
-    /* the coins fly to the purse; with no sea helper tapped, one more coin follows on its own (the result says why) */
+    /* bonuses on a won phrase (timed and earning): +5 for no sea helpers, one less for each used; +1 for no wrong turns */
+    addBonuses() {
+      this.bonusHelp = this.bonusClean = 0;
+      if (this.points > 0) {
+        this.bonusHelp = Math.max(0, HELPER_BONUS - this.surfCount);
+        this.bonusClean = this.wrongTurns === 0 ? CLEAN_BONUS : 0;
+      }
+      this.bonus = this.bonusHelp + this.bonusClean > 0;
+      this.points += this.bonusHelp + this.bonusClean;
+    },
+    bonusNote() {
+      const h = this.bonusHelp, c = this.bonusClean, out = [];
+      if (h) out.push(this.surfCount ? `+${h} helper bonus (${this.surfCount} used)` : `+${h} no helpers`);
+      if (c) out.push('+1 no wrong turns');
+      return out.length ? ' · ' + out.join(' · ') : '';
+    },
+    /* the coins fly to the purse: first the coins for time, then the helper bonus, then the clean-path coin, each on its own */
     payCoins(coins) {
-      const purse = $('#total');
-      return this.flyCoins(coins, purse, this.total - this.points).then(() => {
-        if (!this.bonus || !coins.length) return;
-        return new Promise(r => setTimeout(r, 320)).then(() => {
-          const one = coins[coins.length - 1];
-          one.classList.remove('gone');                                   // a single coin reappears …
-          return this.flyCoins([one], purse, this.total - 1);             // … and flies in: the no-helper bonus
-        });
-      });
+      const purse = $('#total'), base = this.points - this.bonusHelp - this.bonusClean;
+      let shown = this.total - this.points;
+      const again = n => {                                                // n coins of the stack reappear and fly in
+        const set = coins.slice(-Math.min(n, coins.length)); set.forEach(c => c.classList.remove('gone'));
+        const per = n / set.length;
+        return new Promise(r => setTimeout(r, 320)).then(() => this.flyCoins(set, purse, shown, per)).then(() => { shown += n; });
+      };
+      return this.flyCoins(coins, purse, shown, coins.length ? base / coins.length : 1).then(() => { shown += base; })
+        .then(() => coins.length && this.bonusHelp ? again(this.bonusHelp) : null)
+        .then(() => coins.length && this.bonusClean ? again(this.bonusClean) : null)
+        .then(() => { purse.textContent = this.total.toLocaleString(); });
     },
     flyCoins(els, target, startTotal, per = 1) {
       return new Promise(res => {
@@ -756,7 +789,7 @@
           const a = f.animate(frames, { duration: 560, delay: i * gap, easing: 'ease-in', fill: 'forwards' });
           a.onfinish = () => {
             f.remove();
-            target.textContent = (shown += per).toLocaleString();
+            target.textContent = Math.round(shown += per).toLocaleString();
             target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump');
             SS.Audio.coin(1 + landed * 0.03);
             if (++landed === els.length) res();
@@ -1097,14 +1130,17 @@
        out (1 s), rocking gently, and can be tapped at any point. Tapping one reveals a letter of the current word:
        first a later letter, then the next letter, then any other; ignore them and the phrase is all your own work. */
     surfaceTick() {
-      const t = this.elapsed;
+      const t = this.elapsed, n0 = this.surf.length;
       this.surf = this.surf.filter(h => t - h.t0 < SURF_IN + SURF_HOLD + SURF_OUT);
-      if (t < this.nextSurf) return;
-      this.nextSurf = t + SURF_GAP[0] + Math.random() * (SURF_GAP[1] - SURF_GAP[0]);
+      if (this.surf.length < n0) this.surfGap(t);                    // one has sunk: the next comes a little later
+      if (t < this.nextSurf || this.surf.length >= this.surfConc) return;
+      if (this.surfCount + this.surf.length >= SURF_MAX) return;       // no more than 5 to use in a phrase
       if (!this.helperTargets().length) return;                       // nothing left to reveal
       const spot = this.surfSpot(); if (!spot) return;
       this.surf.push({ x: spot.x, y: spot.y, key: key(spot.x, spot.y), t0: t, seed: Math.random() * 6.28 });
+      this.surfGap(t);
     },
+    surfGap(t) { this.nextSurf = Math.max(this.nextSurf, t + SURF_STAGGER[0] + Math.random() * (SURF_STAGGER[1] - SURF_STAGGER[0])); },
     // a sea square that never touches the island (not even corner to corner) and is fully on screen: as close as can
     // be (2–3 squares out), further only if those are off screen; none at all if no sea is in view
     surfSpot() {
@@ -1136,17 +1172,18 @@
       return [];
     },
     // a sea helper tapped: reveal by the rule (later letter, then next letter, then any), with the usual sound
+    // a helper tapped: a hidden letter of the current word (the next word if this one is all showing), any of them
+    // but more often a later one
     takeSurfacer(h) {
       this.surf = this.surf.filter(x => x !== h);
-      this.surfUsed = true;                                            // no "no helper bonus" for this phrase
+      this.surfUsed = true; this.surfCount++;                          // each one used takes a point off the helper bonus
+      this.surfGap(this.elapsed);
       const now = performance.now() / 1000;
       this.rings.push({ x: h.x, y: h.y, t0: now });
       const T = this.helperTargets(); if (!T.length) return;
-      const wi = T[0].wi, nth = this.surfTaps[wi] = (this.surfTaps[wi] || 0) + 1;
-      const later = T.filter(t => !t.next), nxt = T.find(t => t.next);
-      const pick = nth === 1 ? (later.length ? later[pickI(later)] : T[0])
-        : nth === 2 ? (nxt || T[pickI(T)])
-        : T[pickI(T)];
+      const w = T.map((_, k) => Math.pow(k + 1, 1.6));                 // later letters weigh more
+      let r = Math.random() * w.reduce((a, b) => a + b, 0), pick = T[T.length - 1];
+      for (let k = 0; k < T.length; k++) { r -= w[k]; if (r <= 0) { pick = T[k]; break; } }
       const c = this.land.get(this.pathKeys[pick.i]);
       c.revealed = true; c.revealedAt = now;
       this.rings.push({ x: c.x, y: c.y, t0: now });
@@ -1522,10 +1559,10 @@
         <div class="levels">${levels}</div>
         <div class="modes">
           <button class="btn primary" data-go="challenge"><i class="fa-solid fa-feather-pointed"></i> Bard's Challenge</button>
-          <button class="btn" data-go="practice"><i class="fa-solid fa-book-open"></i> Quote Practice</button>
         </div>
         <div class="home-tools">
           ${tool('games', 'fa-umbrella-beach', 'Phrase Islands')}
+          ${tool('practice', 'fa-book-open', 'Practice')}
           ${resumable ? tool('resume', 'fa-play', 'Resume') : ''}
           ${midGame ? tool('new', 'fa-forward', 'New phrase') : ''}
           ${tool('reset', 'fa-rotate-left', 'Reset ducats and rank')}
@@ -1580,6 +1617,7 @@
         new: { tip: 'Tap again for a new phrase. This one stays unmastered and will come round again.',
           act: () => { if (this.settings.music) SS.Audio.setMusic(true); this.nextPhrase(); } },
         games: { tip: 'Tap again for the Phrase Islands title, to choose a game.', act: () => this.toGames() },
+        practice: { tip: 'Tap again for Quote Practice: no glass, no ducats.', act: () => { SS.Audio.unlock(); this.showPlayChooser(); } },
         reset: { tip: 'Tap again to start afresh: empty purse, Scullion, level 1, and the easy rounds again.', warn: true, act: () => {
           this.total = 0; this.saveTotal();
           this.progress = { max: 1, done: [] }; this.saveProgress();
@@ -1601,7 +1639,7 @@
     /* ---------- Baguettelle: French sayings ---------- */
     // Madame in the frame (La Fontaine stands in if her portrait is missing)
     frPersona() { return this.madameOK ? PERSONA.frLady : PERSONA.fr; },
-    frKnown() { return store.get('frKnown', []); },
+    frKnown() { return []; },                     // (setting sayings aside is resting; store 'frKnown' is left alone)
     frSeen() { return store.get('frSeen', []); },
     frLevelSayings(lv) { return SS.FRENCH.filter(p => p.level === lv); },
     frIsDone(p) { return this.frProgress.done.includes(p.Id); },
@@ -1639,11 +1677,10 @@
         <div class="levels fr-levels">${levels}</div>
         <div class="modes">
           <button class="btn primary" data-go="frchallenge"><span class="tricolore" aria-hidden="true"></span> Le Défi <small>· the challenge</small></button>
-          <button class="btn" data-go="frpractice"><i class="fa-solid fa-book-open"></i> Practice</button>
         </div>
-        ${known ? `<p class="fr-aside">${known} saying${known > 1 ? 's' : ''} set aside as known · <button class="linkish" data-fr-back>bring ${known > 1 ? 'them' : 'it'} back</button></p>` : ''}
         <div class="home-tools">
           ${tool('games', 'fa-umbrella-beach', 'Phrase Islands')}
+          ${tool('practice', 'fa-book-open', 'Practice')}
           ${resumable ? tool('resume', 'fa-play', 'Resume') : ''}
           ${midGame ? tool('new', 'fa-forward', 'New phrase') : ''}
           ${tool('reset', 'fa-rotate-left', 'Reset écus and rank')}
@@ -1656,6 +1693,7 @@
         new: { tip: 'Tap again for a new saying. This one will come round again.',
           act: () => { if (this.settings.music) SS.Audio.setMusic(true); this.nextPhrase(); } },
         games: { tip: 'Tap again for the Phrase Islands title, to choose a game.', act: () => this.toGames() },
+        practice: { tip: 'Tap again for Practice: no glass, no écus.', act: () => { SS.Audio.unlock(); this.showFrPracticeChooser(); } },
         reset: { tip: 'Tap again to start Baguettelle afresh: no écus, Touriste, level 1.', warn: true, act: () => {
           this.total = 0; this.saveTotal();
           this.frProgress = { max: 1, done: [] }; store.set('frProgress', this.frProgress);
@@ -1898,7 +1936,7 @@
       const opts = SS.shuffle([{ t: p.meaning, ok: true }, { t: p.alts[pickI(p.alts)], ok: false }]);
       const R = SS.FRENCH_RANKS;
       const score = !this.frChallenge ? '' : won
-        ? `<div class="score-line"><span class="plus">+${this.points}</span> écus <small>${this.overtime ? 'untimed' : Math.round(this.elapsed) + ' s'}${this.bonus ? ' · +1 no helper bonus' : ''} · purse ${this.total.toLocaleString()}</small></div>`
+        ? `<div class="score-line"><span class="plus">+${this.points}</span> écus <small>${this.overtime ? 'untimed' : Math.round(this.elapsed) + ' s'}${this.bonusNote()} · purse ${this.total.toLocaleString()}</small></div>`
         : `<div class="score-line lost"><span class="plus">0</span> écus <small>The tide came in · purse ${this.total.toLocaleString()}</small></div>`;
       const promo = this.promoted ? `<div class="promo">
           <div class="promo-crown"><i class="fa-solid fa-crown"></i></div>
@@ -1931,8 +1969,9 @@
           <div class="fr-context">${scene.map(([fr, en]) => `<p class="fr-line"><span class="fr">${esc(fr)}</span><span class="en">${esc(en)}</span></p>`).join('')}</div>
           <div class="fr-opts">
             <button class="chip" data-scene-lang><i class="fa-solid fa-language"></i><span></span></button>
-            <button class="chip" data-keep><i class="fa-solid"></i><span></span></button>
+            ${p.origin ? '<button class="chip" data-origin><i class="fa-solid fa-book"></i><span>Origin</span></button>' : ''}
           </div>
+          ${p.origin ? `<div class="fr-origin" hidden><p><b>Where it comes from</b> ${esc(p.origin)}</p>${p.english ? `<p><b>In English</b> <i>${esc(p.english)}</i></p>` : ''}</div>` : ''}
           <div class="icon-row">${this.iconBtn('home', 'fa-house', 'Home')}${this.iconBtn('next', 'fa-forward', 'Next phrase', 'primary beckon')}</div>`);
         // the scene in French (Madame) or in English (an English voice): the choice is remembered
         const ctx = end.querySelector('.fr-context'), langBtn = end.querySelector('[data-scene-lang]');
@@ -1944,20 +1983,13 @@
           this.frSay(first ? [verdict, ...lines] : lines);
         };
         langBtn.addEventListener('click', () => { this.settings.sceneLang = this.settings.sceneLang === 'en' ? 'fr' : 'en'; this.saveSettings(); speakScene(false); });
-        // keep this saying coming round, or set it aside as known
-        const keepBtn = end.querySelector('[data-keep]');
-        const showKeep = () => {
-          const k = this.frKnown().includes(p.Id);
-          keepBtn.classList.toggle('on', !k);
-          keepBtn.querySelector('i').className = 'fa-solid ' + (k ? 'fa-check' : 'fa-rotate');
-          keepBtn.querySelector('span').textContent = k ? 'Set aside: I know this one' : 'Keep it coming round';
-        };
-        keepBtn.addEventListener('click', () => {
-          const list = this.frKnown(), i = list.indexOf(p.Id);
-          if (i >= 0) list.splice(i, 1); else list.push(p.Id);
-          store.set('frKnown', list); showKeep();
+        // the saying's origin, and the nearest English saying
+        const oBtn = end.querySelector('[data-origin]'), oBox = end.querySelector('.fr-origin');
+        if (oBtn) oBtn.addEventListener('click', () => {
+          oBox.hidden = !oBox.hidden; oBtn.classList.toggle('on', !oBox.hidden);
+          if (!oBox.hidden) oBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         });
-        showKeep(); speakScene(true);
+        speakScene(true);
         let leaving = false;
         this.armIcons(end, {
           home: { tip: 'Tap again to go back to the start.', act: () => { leaving = true; this.goHome(); } },
@@ -1984,7 +2016,7 @@
         <p class="tagline">Phrases hidden in islands of letters: trace them before the tide takes the shore.</p>
         <div class="game-pick">
           <button class="btn game-btn" data-game="en"><span class="tile jewel mini"><i class="fa-solid fa-staff-snake"></i></span>
-            <span><b>Snakespeare</b><small>Shakespeare's lines</small></span></button>
+            <span><b>Snakespeare</b><small>Shakespeare's quotes</small></span></button>
           <button class="btn game-btn" data-game="fr"><span class="tricolore big" aria-hidden="true"></span>
             <span><b>Baguettelle</b><small>French sayings</small></span></button>
         </div>
@@ -1996,6 +2028,8 @@
       $('.sheet-inner').querySelectorAll('[data-game]').forEach(b => {
         if (b.dataset.game === last) b.classList.add('primary', 'beckon');      // the game played last glows
         b.addEventListener('click', () => {
+          // full screen is the standard: choosing a game switches to it where the phone allows (not iPhone Safari)
+          if (this.fsOK && !(document.fullscreenElement || document.webkitFullscreenElement)) { try { this.toggleFullscreen(); } catch (e) {} }
           SS.Audio.unlock(); this.bard.unlock(); this.stopDemo();
           b.dataset.game === 'fr' ? this.showFrHome() : this.showHome();
         }, { once: true });
@@ -2110,7 +2144,7 @@
         ? `<p class="practice-time">Traced in ${Math.round(this.elapsed)} seconds</p>`
         : this.tutorial ? `<p class="practice-time">Thy first line, traced! From the next, the glass runneth and ducats are won.</p>`
         : `<div class="score-line"><span class="plus">+${this.points}</span> ducat${this.points === 1 ? '' : 's'}
-            <small>${this.overtime ? 'untimed' : this.elapsed.toFixed(1) + ' s'}${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''}${this.bonus ? ' · +1 no helper bonus' : ''} · purse ${this.total.toLocaleString()}</small></div>`;
+            <small>${this.overtime ? 'untimed' : this.elapsed.toFixed(1) + ' s'}${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''}${this.bonusNote()} · purse ${this.total.toLocaleString()}</small></div>`;
       const voiceHeard = this.settings.voice && !this.settings.mute;
       this.scrollAdd(`
         ${promo}
