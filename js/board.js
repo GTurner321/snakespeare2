@@ -99,6 +99,12 @@
 
     worldAt(sx, sy) { return { x: (sx - this.focus.x) / this.S + this.cam.x, y: (sy - this.focus.y) / this.S + this.cam.y }; }
     cellAt(sx, sy) { const w = this.worldAt(sx, sy); return { x: Math.floor(w.x), y: Math.floor(w.y) }; }
+    // is the square (mostly) on screen? margin in cells
+    cellOnScreen(x, y, m = 0) {
+      const S = this.S, camX = this.cam.x * S - this.focus.x, camY = this.cam.y * S - this.focus.y;
+      const sx = x * S - camX, sy = y * S - camY;
+      return sx >= -m * S && sy >= -m * S && sx + S <= this.W + m * S && sy + S <= this.H + m * S;
+    }
 
     /* camera positions are in cell units */
     snapTo(cx, cy) { this.cam.x = cx; this.cam.y = cy; }
@@ -265,6 +271,33 @@
           ctx.strokeStyle = `rgba(240, 194, 75, ${0.95 * (1 - u)})`; ctx.lineWidth = w;
           ctx.beginPath(); ctx.arc(cx, cy, S * (0.35 + easeOut(u) * 0.75), 0, Math.PI * 2); ctx.stroke();
         }
+      }
+
+      /* ---- helper squares surfacing in the sea: fade in, stay, fade out, rocking gently like something afloat ---- */
+      if (g.surf && g.surf.length) for (const h of g.surf) {
+        const t = g.elapsed - h.t0;
+        const a = t < 1 ? t : t < 2 ? 1 : Math.max(0, 3 - t);
+        if (a <= 0) continue;
+        const cx = (h.x + 0.5) * S, cy = (h.y + 0.5) * S, rise = t < 1 ? 0.86 + 0.14 * easeOut(t) : 1;
+        // a ring of water round it
+        ctx.strokeStyle = `rgba(255,255,255,${0.35 * a})`; ctx.lineWidth = 2;
+        const rr = S * (0.5 + 0.06 * Math.sin(g.elapsed * 3 + h.seed));
+        ctx.beginPath(); ctx.ellipse(cx, cy + S * 0.06, rr, rr * 0.9, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.translate(cx, cy + S * 0.04 * Math.sin(g.elapsed * 2.1 + h.seed));
+        ctx.rotate(0.13 * Math.sin(g.elapsed * 2.3 + h.seed));
+        ctx.scale(rise, rise);
+        const m = S * 0.1, w = S - 2 * m;
+        ctx.shadowColor = 'rgba(10, 40, 70, 0.35)'; ctx.shadowBlur = S * 0.12; ctx.shadowOffsetY = S * 0.05;
+        ctx.fillStyle = C.revealed; roundRect(ctx, -w / 2, -w / 2, w, w, S * 0.2); ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.lineWidth = S * 0.07; ctx.strokeStyle = '#ffffff';
+        roundRect(ctx, -w / 2 + S * 0.05, -w / 2 + S * 0.05, w - S * 0.1, w - S * 0.1, S * 0.16); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `700 ${Math.round(S * 0.5)}px Cinzel, Georgia, serif`;
+        ctx.fillText('H', 0, S * 0.03);
+        ctx.restore();
       }
 
       /* ---- hint ring ---- */

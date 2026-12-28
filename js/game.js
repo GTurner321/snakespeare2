@@ -81,7 +81,9 @@
   };
   const FR_QUIZ_EVERY = 8;                  // Baguettelle: after every 8 sayings, a quick quiz on those 8 (one of them met before)
   const FR_GAP = 5;                         // Baguettelle: a saying doesn't come round again within 5 phrases
-  const IDLE_HELP = 10;                     // seconds without a tap before a helper square appears (in the current word)
+  // helper squares that surface in the sea: tap one (or leave it) to reveal a letter of the current word
+  const SURF_FIRST = 8, SURF_GAP = [5, 15];  // the first surfaces 8 s into play, then every 5–15 s
+  const SURF_IN = 1, SURF_HOLD = 1, SURF_OUT = 1;   // fade in, stay, fade out (seconds); tappable throughout
   const NUDGE_AFTER = 5;                    // first round: if the first square isn't tapped within 5 s, a note points to it
   const SPEAK_CHATTER = false;              // spoken reactions, questions and replies (off for a faster game; quote + retort only)
   // what a new rank takes away, said on promotion
@@ -316,7 +318,8 @@
       this.coachN = 0; this.coachOver = false; this.coachHadReveal = false; this.coachFlash = null;
       $('#coach .coach-text').textContent = '';
       $('#coach').classList.remove('show');
-      this.noHelp = !this.demo && this.settings.helpers === false;   // helpers off for this phrase: double ducats
+      this.noHelp = false;
+      this.surf = []; this.nextSurf = SURF_FIRST; this.surfTaps = {}; this.surfUsed = false; this.bonus = false;   // sea helpers: none yet; first at 8 s
       this.rings = []; this.aids = this.planAids();
       $('#pauseVeil')?.classList.remove('open');
       this.caption();
@@ -382,8 +385,8 @@
       this.spinning = this.route.length === 1 && (this.status === 'ready' || this.status === 'intro' || this.status === 'playing');
       this.startFlash = null;
       if (this.status === 'demo') this.runDemo(dt);
-      // idle for 10 s: the next letter to trace is shown (just that one: no more until it is traced)
-      if (this.status === 'playing' && this.elapsed - (this.lastTap || 0) > IDLE_HELP) { this.lastTap = this.elapsed; this.idleHelper(); }
+      // a helper square surfaces in the sea now and then
+      if (this.status === 'playing' && !this.demo) this.surfaceTick();
       // first round: no tap within 5 s of play beginning, so a note encourages the first move
       if (this.tutorial && !this.nudged && this.status === 'playing' && this.route.length === 1 && this.elapsed > NUDGE_AFTER) {
         this.nudged = true;
@@ -479,6 +482,8 @@
       if (this.status !== 'playing') return;
       this.lastTap = this.elapsed;
       const k = key(x, y);
+      const h = this.surf && this.surf.find(s => s.key === k);
+      if (h) return this.takeSurfacer(h);
       const idx = this.route.indexOf(k);
       if (idx >= 0) {
         if (idx < this.route.length - 1) this.truncate(idx);
@@ -497,7 +502,6 @@
        emerald. A phrase with no such word still gets one, on a 4-letter word, or failing that a 3-letter word. */
     planAids() {
       const W = this.info.words, aids = [], used = new Set();
-      if (!this.helpersOn()) return aids;              // helpers switched off (in the sound & help panel)
       const n = this.info.letters.length, cap = Math.floor(n * 0.5);
       const len = w => w.end - w.start + 1;
       const lvl = parseInt(this.phrase && this.phrase.level, 10) || 1;
@@ -635,7 +639,7 @@
     coinsNow() {
       if (this.overtime) return 0;
       const t = this.status === 'ready' || this.status === 'intro' ? 0 : this.elapsed;
-      return Math.max(0, this.coinsByTime(t) - Math.max(0, this.hintsUsed - 1) * HINT_COST) * (this.noHelp ? 2 : 1);
+      return Math.max(0, this.coinsByTime(t) - Math.max(0, this.hintsUsed - 1) * HINT_COST);
     },
 
     /* ---------- end of game ---------- */
@@ -656,6 +660,8 @@
         return;
       }
       this.points = this.tutorial ? 0 : this.coinsNow();   // the guided first phrase wins no ducats
+      this.bonus = this.points > 0 && !this.surfUsed;      // no sea helper tapped: the ducats are doubled
+      if (this.bonus) this.points *= 2;
       this.counting = true;                       // the purse display counts up as coins arrive
       this.total += this.points;
       this.saveTotal();
@@ -677,16 +683,18 @@
       this.updateHUD(true);
       const coins = this.tutorial ? [] : [...document.querySelectorAll('#coins .coin:not(.gone)')].reverse();   // top of the stack first
       setTimeout(() => {
-        this.flyCoins(coins, $('#total'), this.total - this.points, this.noHelp ? 2 : 1).then(() => {
+        this.payCoins(coins).then(() => {
           this.counting = false; this.updateHUD(true);
           setTimeout(() => { if (this.status === 'won') this.showResult(true); }, 450);
         });
       }, 500);
     },
 
-    /* Le Défi: écus by time (double with helpers off), the saying learnt, promotion when a level is all learnt */
+    /* Le Défi: écus by time (doubled if no sea helper was tapped), the saying learnt, promotion when a level is all learnt */
     frWin() {
       this.points = this.coinsNow();
+      this.bonus = this.points > 0 && !this.surfUsed;
+      if (this.bonus) this.points *= 2;
       this.counting = true;
       this.total += this.points; this.saveTotal();
       this.promoted = 0;
@@ -702,7 +710,7 @@
       SS.Audio.fanfare(); this.panelState('won'); this.updateHUD(true);
       const coins = [...document.querySelectorAll('#coins .coin:not(.gone)')].reverse();
       setTimeout(() => {
-        this.flyCoins(coins, $('#total'), this.total - this.points, this.noHelp ? 2 : 1).then(() => {
+        this.payCoins(coins).then(() => {
           this.counting = false; this.updateHUD(true);
           setTimeout(() => { if (this.status === 'won') this.showResult(true); }, 450);
         });
@@ -710,6 +718,24 @@
     },
 
     /* coins travel one after another, like a line of carts, into the purse, which counts up as each lands */
+    /* the coins fly to the purse; with no sea helper tapped they fly a second time, labelled (quietly) as the bonus */
+    payCoins(coins) {
+      const base = this.bonus ? this.points / 2 : this.points, purse = $('#total');
+      return this.flyCoins(coins, purse, this.total - this.points).then(() => {
+        if (!this.bonus || !coins.length) return;
+        return new Promise(r => setTimeout(r, 260)).then(() => {
+          coins.forEach(c => c.classList.remove('gone'));                // the stack fills again …
+          const tag = document.createElement('div');
+          tag.className = 'bonus-tag'; tag.textContent = 'no helper bonus';
+          const pr = purse.getBoundingClientRect();
+          const barTop = $('#hud').getBoundingClientRect().top;                // just above the bar, over the purse
+          tag.style.left = Math.max(70, Math.min(innerWidth - 70, pr.left + pr.width / 2)) + 'px'; tag.style.top = (barTop - 8) + 'px';
+          document.body.appendChild(tag);
+          setTimeout(() => tag.remove(), 2600);
+          return this.flyCoins(coins, purse, this.total - base);          // … and flies again
+        });
+      });
+    },
     flyCoins(els, target, startTotal, per = 1) {
       return new Promise(res => {
         if (!els.length) return res();
@@ -795,7 +821,7 @@
       el.innerHTML = '';
       // on phones the letters are as big as the line allows: shorter quotes get bigger letters
       const nL = this.info.letters.length;
-      el.style.fontSize = this.demo ? (isPhone() ? '5.4vw' : '24px')                          // the title screen's example: smaller
+      el.style.fontSize = this.demo ? (isPhone() ? 'calc(5.4vw * var(--sp-ph, 1))' : '24px')   // the title screen's example (sized by fitSplash)
         : isPhone() ? (nL <= 16 ? '7vw' : nL <= 28 ? '6.3vw' : nL <= 42 ? '5.7vw' : '5.2vw') : '';
       this.tearSeed = 1 + ((+this.phrase.Id || 7) * 7919) % 2147483000;   // each quote gets its own torn edge
       requestAnimationFrame(() => tearPaper($('#phrasePanel'), this.tearSeed));
@@ -822,7 +848,7 @@
       const widths = nodes.map(n => n.getBoundingClientRect().width);
       const gap = parseFloat(getComputedStyle(meas).columnGap) || 12;
       const panelCS = getComputedStyle(el.parentElement);
-      const maxPanel = isPhone() ? innerWidth - 12 : Math.min(innerWidth - 24, 920);
+      const maxPanel = isPhone() ? innerWidth - 20 - 6 : Math.min(innerWidth - 24, 920);   // the panel's max-width, less a margin
       const avail = maxPanel - 2 * parseFloat(panelCS.paddingLeft || 0) - 2;
       const linesFor = maxW => {
         let lines = 1, cur = -1;
@@ -905,7 +931,6 @@
       $('#hintBtn').hidden = ended || !HINTS_ENABLED;
       $('#hintBtn').disabled = this.status !== 'playing';
       $('#followBtn').classList.toggle('on', !!this.settings.follow);
-      $('#helpBtn').classList.toggle('off', this.settings.helpers === false);
     },
 
     /* ======================= input ======================= */
@@ -926,7 +951,7 @@
         if (pts.size === 2) { pinch = mid(); drag = null; return; }
         if (pts.size > 2) return;
         const cell = B.cellAt(e.clientX, e.clientY);
-        if (this.isNextChoice(cell.x, cell.y)) { this.tap(cell.x, cell.y); drag = null; return; }
+        if (this.isNextChoice(cell.x, cell.y) || (this.surf && this.surf.some(h => h.key === key(cell.x, cell.y)))) { this.tap(cell.x, cell.y); drag = null; return; }
         drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, cell };
       });
       cv.addEventListener('pointermove', e => {
@@ -1003,19 +1028,6 @@
       document.addEventListener('fullscreenchange', fsIcon);
       document.addEventListener('webkitfullscreenchange', fsIcon);
       $('#hintBtn').addEventListener('click', () => this.useHint());
-      // H: helper squares on or off. Off (from the next phrase) doubles the ducats; turning them back on
-      // brings them at once and the phrase earns ordinary ducats.
-      $('#helpBtn').addEventListener('click', () => {
-        const S = this.settings, fr = this.settings.mode === 'french';
-        S.helpers = S.helpers === false; this.saveSettings();
-        if (S.helpers) {
-          if (this.noHelp && (this.status === 'playing' || this.status === 'ready' || this.status === 'intro')) {
-            this.noHelp = false; this.aids = this.planAids(); this.checkAids();
-          }
-          this.toast(fr ? 'Helper squares on' : 'Helper squares on');
-        } else this.toast(fr ? `Helper squares off from the next phrase: double ${this.coinName()}!` : 'Helper squares off from the next phrase: double ducats!');
-        this.updateHUD(true);
-      });
       // the crosshairs: one tap glides the view back to the snake's head; a second tap soon after
       // switches keeping the view on the snake on or off
       $('#followBtn').addEventListener('click', () => {
@@ -1033,7 +1045,7 @@
       });
       this.toggleFullscreen = () => fsBtn.click();
       this.fsOK = !!fsOK;
-      window.addEventListener('resize', () => { setPhone(); this.renderPhrase(); if ($('#modal').classList.contains('open')) this.fit(); });
+      window.addEventListener('resize', () => { setPhone(); this.renderPhrase(); if ($('#modal').classList.contains('open')) this.fit(); this.fitSplash(); });
     },
 
     useHint() {
@@ -1082,19 +1094,63 @@
       return reach;
     },
 
-    /* ten seconds without a tap: the very next letter to trace is revealed (if it isn't already) — never any
-       further along, so nothing more appears until that letter is traced and the wait begins again */
-    idleHelper() {
-      if (this.retracting || !this.helpersOn()) return;
+    /* ---- helper squares surfacing in the sea ----
+       One surfaces 8 s into play, then another 5–15 s after the one before. Each fades in (1 s), stays (1 s) and fades
+       out (1 s), rocking gently, and can be tapped at any point. Tapping one reveals a letter of the current word:
+       first a later letter, then the next letter, then any other; ignore them and the phrase is all your own work. */
+    surfaceTick() {
+      const t = this.elapsed;
+      this.surf = this.surf.filter(h => t - h.t0 < SURF_IN + SURF_HOLD + SURF_OUT);
+      if (t < this.nextSurf) return;
+      this.nextSurf = t + SURF_GAP[0] + Math.random() * (SURF_GAP[1] - SURF_GAP[0]);
+      if (!this.helperTargets().length) return;                       // nothing left to reveal
+      const spot = this.surfSpot(); if (!spot) return;
+      this.surf.push({ x: spot.x, y: spot.y, key: key(spot.x, spot.y), t0: t, seed: Math.random() * 6.28 });
+    },
+    // a sea square close to the island (1–2 squares out), on screen, not right beside the head, not under another helper
+    surfSpot() {
+      const B = this.board, head = this.cellXY(this.route[this.route.length - 1]), opts = [];
+      const near = new Set();
+      this.land.forEach(c => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) near.add(key(c.x + dx, c.y + dy)); });
+      near.forEach(k => {
+        if (this.land.has(k) || this.surf.some(h => h.key === k)) return;
+        const p = this.cellXY(k);
+        if (Math.abs(p.x - head.x) + Math.abs(p.y - head.y) < 2) return;
+        if (!B.cellOnScreen(p.x, p.y, 0.6)) return;
+        opts.push(p);
+      });
+      return opts.length ? opts[pickI(opts)] : null;
+    },
+    // the path positions still hidden in the current word (or the next word with any, if this one is all shown)
+    helperTargets() {
       const fw = this.firstWrong(), n = fw < 0 ? this.route.length : fw;
-      if (this.wordAt[n] === undefined) return;
-      const c = this.land.get(this.pathKeys[n]);
-      if (!c || c.revealed || this.routeIndex.has(c.key)) return;
-      c.revealed = true; c.revealedAt = performance.now() / 1000;
-      this.rings.push({ x: c.x, y: c.y, t0: c.revealedAt });
+      let wi = this.wordAt[n];
+      while (wi !== undefined && wi < this.info.words.length) {
+        const w = this.info.words[wi], from = wi === this.wordAt[n] ? n : w.start, out = [];
+        for (let i = from; i <= w.end; i++) { const c = this.land.get(this.pathKeys[i]); if (c && !c.revealed && !this.routeIndex.has(c.key)) out.push(i); }
+        if (out.length) return out.map(i => ({ i, wi, next: i === out[0] && (i === n || wi !== this.wordAt[n]) }));
+        wi++;
+      }
+      return [];
+    },
+    // a sea helper tapped: reveal by the rule (later letter, then next letter, then any), with the usual sound
+    takeSurfacer(h) {
+      this.surf = this.surf.filter(x => x !== h);
+      this.surfUsed = true;                                            // no "no helper bonus" for this phrase
+      const now = performance.now() / 1000;
+      this.rings.push({ x: h.x, y: h.y, t0: now });
+      const T = this.helperTargets(); if (!T.length) return;
+      const wi = T[0].wi, nth = this.surfTaps[wi] = (this.surfTaps[wi] || 0) + 1;
+      const later = T.filter(t => !t.next), nxt = T.find(t => t.next);
+      const pick = nth === 1 ? (later.length ? later[pickI(later)] : T[0])
+        : nth === 2 ? (nxt || T[pickI(T)])
+        : T[pickI(T)];
+      const c = this.land.get(this.pathKeys[pick.i]);
+      c.revealed = true; c.revealedAt = now;
+      this.rings.push({ x: c.x, y: c.y, t0: now });
       SS.Audio.good();
     },
-    helpersOn() { return this.demo || !this.noHelp; },
+    helpersOn() { return true; },
     coinName() { return this.settings.mode === 'french' ? 'écus' : 'ducats'; },
 
     /* ---------- the title screen's background: the game playing itself ----------
@@ -1120,6 +1176,29 @@
       document.body.classList.add('demo');
       this.board.setZoom(0.5);
       requestAnimationFrame(() => requestAnimationFrame(() => this.frameDemo()));   // once the phrase panel has its size
+    },
+    /* phone title screen: space round the edges, then the biggest text that leaves room for a six-row island */
+    fitSplash() {
+      const root = document.documentElement.style;
+      if (!isPhone() || !$('#modal').classList.contains('splash')) return;
+      const vh = innerHeight, vw = innerWidth;
+      const edge = Math.round(Math.min(30, Math.max(16, vh * 0.035)));
+      root.setProperty('--sp-top', `max(${edge}px, env(safe-area-inset-top))`);
+      root.setProperty('--sp-bot', `max(${edge}px, env(safe-area-inset-bottom))`);
+      root.setProperty('--sp-side', Math.round(Math.min(34, Math.max(20, vw * 0.07))) + 'px');
+      // the island: six rows of squares as big as a nine-wide island allows, with a little sea round it
+      const cell = Math.min(44, (vw - 32) / 9), need = 6 * cell + cell * 1.4 + 28;   // + the play's name under the box
+      const stage = $('#modal .stage');
+      for (const k of [1.26, 1.18, 1.1, 1.04, 1, 0.94, 0.88]) {
+        root.setProperty('--sp-k', k); root.setProperty('--sp-ph', Math.min(k, 1.12));
+        // where the scroll's top will be once unrolled (it may still be opening): its rollers plus its text at this size
+        const sheet = $('.sheet'), chrome = stage.offsetHeight - sheet.offsetHeight;
+        const padB = parseFloat(getComputedStyle($('#modal')).paddingBottom) || 0;
+        const top = vh - padB - chrome - $('.sheet-inner').scrollHeight;
+        const band = top - $('#phrasePanel').getBoundingClientRect().bottom;
+        if (band >= need) break;
+      }
+      requestAnimationFrame(() => { tearPaper($('#phrasePanel'), this.tearSeed); this.frameDemo(); });
     },
     frameDemo() {
       if (!this.demo) return;
@@ -1665,7 +1744,7 @@
       const opts = SS.shuffle([{ t: p.meaning, ok: true }, { t: p.alts[pickI(p.alts)], ok: false }]);
       const R = SS.FRENCH_RANKS;
       const score = !this.frChallenge ? '' : won
-        ? `<div class="score-line"><span class="plus">+${this.points}</span> écus <small>${this.overtime ? 'untimed' : Math.round(this.elapsed) + ' s'}${this.noHelp ? ' · no helpers, double écus' : ''} · purse ${this.total.toLocaleString()}</small></div>`
+        ? `<div class="score-line"><span class="plus">+${this.points}</span> écus <small>${this.overtime ? 'untimed' : Math.round(this.elapsed) + ' s'}${this.bonus ? ' · no helper bonus ×2' : ''} · purse ${this.total.toLocaleString()}</small></div>`
         : `<div class="score-line lost"><span class="plus">0</span> écus <small>The tide came in · purse ${this.total.toLocaleString()}</small></div>`;
       const promo = this.promoted ? `<div class="promo">
           <div class="promo-crown"><i class="fa-solid fa-crown"></i></div>
@@ -1804,6 +1883,7 @@
       if (sfs) sfs.addEventListener('click', () => this.toggleFullscreen());
       $('.sheet-inner [data-enter]').addEventListener('click', () => { SS.Audio.unlock(); this.bard.unlock(); this.stopDemo(); this.settings.game === 'fr' ? this.showFrHome() : this.showHome(); }, { once: true });
       this.startDemo();
+      this.fitSplash();
     },
 
     showPlayChooser() {
@@ -1912,7 +1992,7 @@
         ? `<p class="practice-time">Traced in ${Math.round(this.elapsed)} seconds</p>`
         : this.tutorial ? `<p class="practice-time">Thy first line, traced! From the next, the glass runneth and ducats are won.</p>`
         : `<div class="score-line"><span class="plus">+${this.points}</span> ducat${this.points === 1 ? '' : 's'}
-            <small>${this.overtime ? 'untimed' : this.elapsed.toFixed(1) + ' s'}${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''}${this.noHelp ? ' · no helpers, double ducats' : ''} · purse ${this.total.toLocaleString()}</small></div>`;
+            <small>${this.overtime ? 'untimed' : this.elapsed.toFixed(1) + ' s'}${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''}${this.bonus ? ' · no helper bonus ×2' : ''} · purse ${this.total.toLocaleString()}</small></div>`;
       const voiceHeard = this.settings.voice && !this.settings.mute;
       this.scrollAdd(`
         ${promo}

@@ -1,4 +1,4 @@
-# Snakespeare (v42)
+# Snakespeare (v44)
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -195,3 +195,23 @@ The crosshairs on the bar glide the view back to the snake's head; a second tap 
   sayings, three choices each — an écu per right answer in Le Défi.
 - Time-up scroll in French; the bar stays live over the time-up scroll as well as the results and quiz.
 - Softer blue, cream and rose tiles for BAGUETTELLE. 80 sayings. "Kill all the lawyers" left the title-screen examples.
+
+
+## v43
+
+- **Helper squares surface in the sea** (both games), replacing the H button and the 10-second idle helper. One surfaces
+  8 s into play (`SURF_FIRST`), then another 5–15 s after the one before (`SURF_GAP`), on a sea square 1–2 squares from
+  the island and on screen. Each fades in over 1 s, stays 1 s, fades out over 1 s (`SURF_IN/HOLD/OUT`), rocking gently;
+  tappable throughout. Tapping one reveals a letter of the current word: first a later letter, then the next letter,
+  then any other (counted per word; if the word is all shown, the next word). Ignore them and the phrase is all your
+  own. The planned helpers at each next word stay. No coin cost and no doubling (the ×2 scheme is gone).
+  Code: `surfaceTick`, `surfSpot`, `helperTargets`, `takeSurfacer` in game.js; drawn in board.js.
+- **Phone title screen fits itself** (`fitSplash`): margins at top, bottom (about 3.5% of the height) and sides (about 7%
+  of the width), then the largest phrase and scroll text (`--sp-k`, `--sp-ph`) that still leaves room for a six-row
+  island between them. The phrase's line-breaking now allows for the panel's real width, so nothing spills out.
+
+## v44
+
+- **No helper bonus** (both games' timed modes): win a phrase without tapping any sea helper and the coins are doubled.
+  The coins fly to the purse once, the stack refills and flies a second time, with a quiet "no helper bonus" label just
+  above the bar; the result says "no helper bonus ×2". (`payCoins`, `this.bonus`, `this.surfUsed`.)
