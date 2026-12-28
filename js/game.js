@@ -80,11 +80,12 @@
     // Baguettelle's hostess: used once assets/madame.jpg exists (until then La Fontaine stands in)
     frLady: { name: 'madame', src: 'assets/madame.jpg', alt: 'Madame de Sévigné', plaque: 'MME DE SÉVIGNÉ', left: -6 }
   };
+  const FR_LEVELS = 10, FR_PER_LEVEL = 8, FR_REVIEW = 3, FR_TOUR = 8;   // Le Défi: 10 levels of 8; reviews of 3; Grand Tour laps of 8
   const FR_QUIZ_EVERY = 8;                  // Baguettelle: after every 8 sayings, a quick quiz on those 8 (one of them met before)
   const FR_GAP = 5;                         // Baguettelle: a saying doesn't come round again within 5 phrases
   // helper squares that surface in the sea: tap one (or leave it) to reveal a letter of the current word
-  const SURF_FIRST = 10, SURF_GAP = [8, 20]; // the first surfaces 10 s into play, then every 8–20 s
-  const SURF_IN = 2, SURF_HOLD = 2, SURF_OUT = 2;   // fade in, stay, fade out (seconds); tappable throughout
+  const SURF_FIRST = 10, SURF_GAP = [5, 20]; // the first surfaces 10 s into play, the next 5–20 s after the one before appeared
+  const SURF_IN = 4, SURF_HOLD = 4, SURF_OUT = 2;   // fade in, stay, fade out (seconds); tappable throughout (they may overlap)
   const NUDGE_AFTER = 5;                    // first round: if the first square isn't tapped within 5 s, a note points to it
   const SPEAK_CHATTER = false;              // spoken reactions, questions and replies (off for a faster game; quote + retort only)
   // what a new rank takes away, said on promotion
@@ -171,6 +172,10 @@
       this.settings = Object.assign({ mode: 'challenge', play: 'all', music: true, voice: true, sfx: true, mute: false, level: 1, follow: false,
         game: 'en', frMode: 'challenge', frLevel: 1, frPractice: 'all' }, store.get('settings', {}));
       this.frProgress = Object.assign({ max: 1, done: [] }, store.get('frProgress', {}));
+      if (!store.get('frV47')) {                      // v47: levels of 8 now — restart the old level progress (purse kept)
+        this.frProgress = { max: 1, done: this.frProgress.done || [] }; store.set('frProgress', this.frProgress);
+        this.settings.frLevel = 1; store.set('frRound', null); store.set('frV47', 1);
+      }
       this.progress = Object.assign({ max: 1, done: [] }, store.get('progress', {}));
       if (!store.get('followV2', false)) { this.settings.follow = false; store.set('followV2', true); store.set('settings', this.settings); }
       this.total = store.get('total', 0);
@@ -233,8 +238,11 @@
       if (this.settings.mode === 'french') {
         const again = this.phrase && this.phrase.isRepeat ? ' · encore une fois' : '';
         if (!this.frChallengeOn()) { const sc = this.settings.frPractice; c.textContent = `Baguettelle practice · ${sc === 'all' ? 'all sayings' : 'level ' + sc}${again}`; return; }
-        const lv = this.settings.frLevel, n = this.frLevelSayings(lv).filter(p => this.frIsDone(p)).length;
-        c.textContent = `Niveau ${lv} · ${SS.FRENCH_RANKS[lv - 1]} · ${n} of 10 learnt${again}`; return;
+        const r = this.frRound() || {}, n = (r.done || []).length;
+        if (r.kind === 'review') { c.textContent = `Révision · ${n + 1} of ${r.ids.length}`; return; }
+        if (r.kind === 'endless') { c.textContent = `Grand Tour · ${n + 1} of ${FR_TOUR}`; return; }
+        const lv = r.level || this.settings.frLevel;
+        c.textContent = `Niveau ${lv} · ${SS.FRENCH_RANKS[lv - 1]} · ${Math.min(n + 1, FR_PER_LEVEL)} of ${FR_PER_LEVEL}`; return;
       }
       if (this.settings.mode === 'practice') { c.textContent = `Quote Practice · ${this.settings.play === 'all' ? 'all plays' : this.settings.play}`; return; }
       const lv = this.settings.level, all = this.levelQuotes(lv), n = all.filter(p => this.isDone(p)).length;
@@ -658,8 +666,8 @@
         return;
       }
       this.points = this.tutorial ? 0 : this.coinsNow();   // the guided first phrase wins no ducats
-      this.bonus = this.points > 0 && !this.surfUsed;      // no sea helper tapped: the ducats are doubled
-      if (this.bonus) this.points *= 2;
+      this.bonus = this.points > 0 && !this.surfUsed;      // no sea helper tapped: one ducat more, flown in on its own
+      if (this.bonus) this.points += 1;
       this.counting = true;                       // the purse display counts up as coins arrive
       this.total += this.points;
       this.saveTotal();
@@ -692,17 +700,15 @@
     frWin() {
       this.points = this.coinsNow();
       this.bonus = this.points > 0 && !this.surfUsed;
-      if (this.bonus) this.points *= 2;
+      if (this.bonus) this.points += 1;
       this.counting = true;
       this.total += this.points; this.saveTotal();
-      this.promoted = 0;
+      this.promoted = 0;                                   // (levels are passed by their quiz now)
       const id = this.phrase.Id;
       if (!this.frProgress.done.includes(id)) this.frProgress.done.push(id);
-      const lv = this.phrase.level;
-      if (lv === this.frProgress.max && lv < 8 && lv === this.settings.frLevel && this.frLevelSayings(lv).every(p => this.frIsDone(p))) {
-        this.frProgress.max = lv + 1; this.settings.frLevel = lv + 1; this.promoted = lv + 1; this.saveSettings();
-      }
       store.set('frProgress', this.frProgress);
+      const r = this.frRound();
+      if (r && !r.done.includes(id)) { r.done.push(id); this.frSetRound(r); }
       this.caption();
       this.land.forEach(c => (c.doomAt = null));
       SS.Audio.fanfare(); this.panelState('won'); this.updateHUD(true);
@@ -716,21 +722,15 @@
     },
 
     /* coins travel one after another, like a line of carts, into the purse, which counts up as each lands */
-    /* the coins fly to the purse; with no sea helper tapped they fly a second time, labelled (quietly) as the bonus */
+    /* the coins fly to the purse; with no sea helper tapped, one more coin follows on its own (the result says why) */
     payCoins(coins) {
-      const base = this.bonus ? this.points / 2 : this.points, purse = $('#total');
+      const purse = $('#total');
       return this.flyCoins(coins, purse, this.total - this.points).then(() => {
         if (!this.bonus || !coins.length) return;
-        return new Promise(r => setTimeout(r, 260)).then(() => {
-          coins.forEach(c => c.classList.remove('gone'));                // the stack fills again …
-          const tag = document.createElement('div');
-          tag.className = 'bonus-tag'; tag.textContent = 'no helper bonus';
-          const pr = purse.getBoundingClientRect();
-          const barTop = $('#hud').getBoundingClientRect().top;                // just above the bar, over the purse
-          tag.style.left = Math.max(70, Math.min(innerWidth - 70, pr.left + pr.width / 2)) + 'px'; tag.style.top = (barTop - 8) + 'px';
-          document.body.appendChild(tag);
-          setTimeout(() => tag.remove(), 2600);
-          return this.flyCoins(coins, purse, this.total - base);          // … and flies again
+        return new Promise(r => setTimeout(r, 320)).then(() => {
+          const one = coins[coins.length - 1];
+          one.classList.remove('gone');                                   // a single coin reappears …
+          return this.flyCoins([one], purse, this.total - 1);             // … and flies in: the no-helper bonus
         });
       });
     },
@@ -846,7 +846,7 @@
       const widths = nodes.map(n => n.getBoundingClientRect().width);
       const gap = parseFloat(getComputedStyle(meas).columnGap) || 12;
       const panelCS = getComputedStyle(el.parentElement);
-      const maxPanel = isPhone() ? innerWidth - 20 - 6 : Math.min(innerWidth - 24, 920);   // the panel's max-width, less a margin
+      const maxPanel = isPhone() ? innerWidth - (this.demo ? 96 : 26) : Math.min(innerWidth - 24, 920);   // the panel's max-width, less a margin (the title's example clears the full-screen button)
       const avail = maxPanel - 2 * parseFloat(panelCS.paddingLeft || 0) - 2;
       const linesFor = maxW => {
         let lines = 1, cur = -1;
@@ -1022,7 +1022,7 @@
         if (p && p.catch) p.catch(() => this.toast('Full screen is not allowed here'));
       });
       // the bar's button (and the home scroll's) shows expand or compress, so full screen can always be left again
-      const fsIcon = () => { const c = fsEl() ? 'fa-solid fa-compress' : 'fa-solid fa-expand'; fsBtn.querySelector('i').className = c; document.querySelectorAll('[data-tool="fs"] i, [data-splash-fs] i').forEach(i => (i.className = c)); };
+      const fsIcon = () => { const c = fsEl() ? 'fa-solid fa-compress' : 'fa-solid fa-expand'; fsBtn.querySelector('i').className = c; document.querySelectorAll('[data-tool="fs"] i, [data-splash-fs] i, #splashFs i').forEach(i => (i.className = c)); };
       document.addEventListener('fullscreenchange', fsIcon);
       document.addEventListener('webkitfullscreenchange', fsIcon);
       $('#hintBtn').addEventListener('click', () => this.useHint());
@@ -1184,7 +1184,10 @@
     fitSplash() {
       const root = document.documentElement.style;
       if (!isPhone() || !$('#modal').classList.contains('splash')) return;
-      const vh = innerHeight, vw = innerWidth;
+      // sizes follow the phone's screen, not whatever the browser's bars leave showing, so they're the same in or out of full screen
+      const vw = innerWidth, portrait = screen.height >= screen.width;
+      const screenH = portrait ? screen.height * vw / screen.width : innerHeight;
+      const vh = Math.max(innerHeight, Math.min(screenH, innerHeight * 1.25));
       const edge = Math.round(Math.min(30, Math.max(16, vh * 0.035)));
       root.setProperty('--sp-top', `max(${edge}px, env(safe-area-inset-top))`);
       root.setProperty('--sp-bot', `max(${edge}px, env(safe-area-inset-bottom))`);
@@ -1520,13 +1523,12 @@
         <div class="modes">
           <button class="btn primary" data-go="challenge"><i class="fa-solid fa-feather-pointed"></i> Bard's Challenge</button>
           <button class="btn" data-go="practice"><i class="fa-solid fa-book-open"></i> Quote Practice</button>
-          <button class="btn fr-btn" data-go="french"><span class="tricolore" aria-hidden="true"></span> Baguettelle <small>· French sayings</small></button>
         </div>
         <div class="home-tools">
+          ${tool('games', 'fa-umbrella-beach', 'Phrase Islands')}
           ${resumable ? tool('resume', 'fa-play', 'Resume') : ''}
           ${midGame ? tool('new', 'fa-forward', 'New phrase') : ''}
           ${tool('reset', 'fa-rotate-left', 'Reset ducats and rank')}
-          ${tool('games', 'fa-umbrella-beach', 'Phrase Islands')}
           ${this.canInstall() ? tool('install', 'fa-download', 'Get the app') : ''}
           ${this.fsOK ? tool('fs', (document.fullscreenElement || document.webkitFullscreenElement) ? 'fa-compress' : 'fa-expand', 'Full screen on or off') : ''}
         </div>`);
@@ -1615,12 +1617,15 @@
       this.bard.setPersona(this.frPersona());
       $('#modal').classList.add('home');
       const tiles = 'BAGUETTELLE'.split('').map((ch, i) => `<span class="tile fr${i % 3}">${ch}</span>`).join('');
-      const R = SS.FRENCH_RANKS, lv = this.settings.frLevel, n = this.frLevelSayings(lv).filter(p => this.frIsDone(p)).length;
+      const R = SS.FRENCH_RANKS, lv = this.settings.frLevel;
+      const roundOf = L => { const r = this.frRound(); return r && r.kind === 'level' && r.level === L ? r.done.length : 0; };
+      const rankLine = L => L > FR_LEVELS ? `Votre rang : <b class="rank-name">Académicien</b> · the Grand Tour`
+        : `Votre rang : <b class="rank-name">${esc(R[this.frProgress.max > FR_LEVELS ? FR_LEVELS - 1 : this.frProgress.max - 1])}</b> · level ${L} · ${roundOf(L)} of ${FR_PER_LEVEL} traced`;
       const levels = R.map((r, i) => {
         const L = i + 1, locked = L > this.frProgress.max;
         return `<button class="lvl${L === lv ? ' on' : ''}" data-level="${L}" ${locked ? 'disabled' : ''} title="${locked ? 'Locked' : r}">
           <b>${L}</b><span>${locked ? '<i class="fa-solid fa-lock"></i>' : esc(r)}</span></button>`;
-      }).join('');
+      }).join('') + (this.frProgress.max > FR_LEVELS ? `<button class="lvl tour${lv > FR_LEVELS ? ' on' : ''}" data-level="${FR_LEVELS + 1}"><b><i class="fa-solid fa-earth-europe"></i></b><span>Grand Tour</span></button>` : '');
       const known = this.frKnown().length;
       const midGame = this.settings.mode === 'french' && this.status !== 'ready';
       const tool = (name, icon, label) => this.iconBtn(name, icon, label);
@@ -1630,19 +1635,18 @@
           <li>Start at the <b>emerald square</b> and trace a French saying, then guess what it means.</li>
           <li>The tide creeps in and the glass runs fast, so be swift for more <b>écus</b>.</li>
         </ul>
-        <p class="rank">Votre rang : <b class="rank-name">${esc(R[lv - 1])}</b> · level ${lv} · ${n} of 10 learnt</p>
+        <p class="rank">${rankLine(lv)}</p>
         <div class="levels fr-levels">${levels}</div>
         <div class="modes">
           <button class="btn primary" data-go="frchallenge"><span class="tricolore" aria-hidden="true"></span> Le Défi <small>· the challenge</small></button>
           <button class="btn" data-go="frpractice"><i class="fa-solid fa-book-open"></i> Practice</button>
-          <button class="btn snake-btn" data-go="snakespeare"><i class="fa-solid fa-staff-snake"></i> Snakespeare <small>· Shakespeare's lines</small></button>
         </div>
         ${known ? `<p class="fr-aside">${known} saying${known > 1 ? 's' : ''} set aside as known · <button class="linkish" data-fr-back>bring ${known > 1 ? 'them' : 'it'} back</button></p>` : ''}
         <div class="home-tools">
+          ${tool('games', 'fa-umbrella-beach', 'Phrase Islands')}
           ${resumable ? tool('resume', 'fa-play', 'Resume') : ''}
           ${midGame ? tool('new', 'fa-forward', 'New phrase') : ''}
           ${tool('reset', 'fa-rotate-left', 'Reset écus and rank')}
-          ${tool('games', 'fa-umbrella-beach', 'Phrase Islands')}
           ${this.canInstall() ? tool('install', 'fa-download', 'Get the app') : ''}
           ${this.fsOK ? tool('fs', (document.fullscreenElement || document.webkitFullscreenElement) ? 'fa-compress' : 'fa-expand', 'Full screen on or off') : ''}
         </div>`);
@@ -1655,6 +1659,7 @@
         reset: { tip: 'Tap again to start Baguettelle afresh: no écus, Touriste, level 1.', warn: true, act: () => {
           this.total = 0; this.saveTotal();
           this.frProgress = { max: 1, done: [] }; store.set('frProgress', this.frProgress);
+          this.frSetRound(null); store.set('frMist', {});
           store.set('frRounds', 0); this.settings.frLevel = 1; this.saveSettings();
           this.updateHUD(true); this.toast('Back to Touriste, with an empty purse');
           this.showFrHome();
@@ -1665,8 +1670,9 @@
       inner.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => {
         this.settings.frLevel = +b.dataset.level; this.saveSettings();
         inner.querySelectorAll('[data-level]').forEach(x => x.classList.toggle('on', x === b));
-        const L = this.settings.frLevel, N = this.frLevelSayings(L).filter(p => this.frIsDone(p)).length;
-        inner.querySelector('.rank').innerHTML = `Level ${L}: <b class="rank-name">${esc(R[L - 1])}</b> · ${N} of 10 learnt`;
+        const L = this.settings.frLevel, r = this.frRound();
+        if (!r || r.kind === 'review' || (r.kind === 'level' && r.level !== L) || (r.kind === 'endless') !== (L > FR_LEVELS)) this.frSetRound(this.frNewRound());
+        inner.querySelector('.rank').innerHTML = rankLine(L);
       }));
       const back = inner.querySelector('[data-fr-back]');
       if (back) back.addEventListener('click', () => { store.set('frKnown', []); back.parentNode.textContent = 'All the sayings are back in the mix.'; });
@@ -1691,44 +1697,185 @@
       $('.sheet-inner').querySelectorAll('[data-frp]').forEach(b => b.addEventListener('click', () =>
         this.begin('french', { frMode: 'practice', frPractice: b.dataset.frp === 'all' ? 'all' : +b.dataset.frp }), { once: true }));
     },
-    // the next saying. Le Défi: the chosen level's sayings not yet learnt (untried first). Practice: any of the
-    // chosen ones not among the last few. Each round of 8 has at least one saying met before (one not set aside).
+    /* ---- Le Défi's rounds ----
+       A level is 8 sayings: each traced once (a saying the sea takes comes back later), then a quiz on those 8 in which
+       any wrong answer comes round again (a redemption question) until every one is right; then the next level.
+       Reaching level 3 offers a review round (3 islands: the sayings missed most so far), which can be skipped; each
+       later level offers an optional review of 3 earlier sayings. After level 10: the Grand Tour, endlessly — 8 sayings
+       from all 80, then a quiz on 8 more from all 80 (not the same 8), and round again, still earning écus. */
+    frEndlessOn() { return this.settings.frLevel > FR_LEVELS; },
+    frRound() { if (this.frR === undefined) this.frR = store.get('frRound', null); return this.frR; },
+    frSetRound(r) { this.frR = r; store.set('frRound', r); },
+    frNewRound() {
+      const L = this.settings.frLevel;
+      return L > FR_LEVELS ? { kind: 'endless', ids: this.frTourIds(), done: [] } : { kind: 'level', level: L, done: [] };
+    },
+    frEnsureRound() {
+      let r = this.frRound(), L = this.settings.frLevel;
+      const fits = r && (r.kind === 'review' || (r.kind === 'level' && r.level === L && L <= FR_LEVELS) || (r.kind === 'endless' && L > FR_LEVELS));
+      if (!fits) { r = this.frNewRound(); this.frSetRound(r); }
+      return r;
+    },
+    frMist() { return store.get('frMist', {}); },
+    frMiss(id) { const m = this.frMist(); m[id] = (m[id] || 0) + 1; store.set('frMist', m); },
+    // the sayings missed most (ties at random) among those allowed
+    frHardest(pool, n) {
+      const m = this.frMist();
+      return SS.shuffle(pool.slice()).sort((a, b) => (m[b.Id] || 0) - (m[a.Id] || 0)).slice(0, n);
+    },
+    // review: after level 2, the 3 missed most so far; later, the one missed most plus two others, all from earlier levels
+    frReviewIds(newLevel) {
+      const known = this.frKnown();
+      const earlier = SS.FRENCH.filter(p => p.level < newLevel && !known.includes(p.Id));
+      const pool = earlier.length >= FR_REVIEW ? earlier : SS.FRENCH.filter(p => p.level < newLevel);
+      if (newLevel <= 3) return this.frHardest(pool, FR_REVIEW).map(p => p.Id);
+      const hard = this.frHardest(pool, 1);
+      const rest = SS.shuffle(pool.filter(p => !hard.includes(p))).slice(0, FR_REVIEW - hard.length);
+      return SS.shuffle([...hard, ...rest]).map(p => p.Id);
+    },
+    // the Grand Tour: 8 from all 80, a few of them among the missed most
+    frTourIds(not = []) {
+      const known = this.frKnown();
+      let pool = SS.FRENCH.filter(p => !known.includes(p.Id) && !not.includes(p.Id));
+      if (pool.length < FR_TOUR) pool = SS.FRENCH.filter(p => !not.includes(p.Id));
+      const hard = this.frHardest(pool, 3).filter(p => (this.frMist()[p.Id] || 0) > 0);
+      const rest = SS.shuffle(pool.filter(p => !hard.includes(p))).slice(0, FR_TOUR - hard.length);
+      return SS.shuffle([...hard, ...rest]).map(p => p.Id);
+    },
+    // the next saying
     frenchPick() {
       this.frRecent = this.frRecent || [];
-      const known = this.frKnown(), batch = this.frBatch || [], ch = this.frChallengeOn();
-      const lv = this.settings.frLevel, scope = ch ? null : this.settings.frPractice || 'all';
-      const inScope = p => ch ? true : scope === 'all' || p.level === scope;
-      let pick = null, repeat = false;
-      // a repeat: forced at the last place in the round if there hasn't been one, sometimes sooner
-      if (!this.frRepeated && batch.length >= 1 && (batch.length >= FR_QUIZ_EVERY - 1 || Math.random() < 0.18)) {
-        const seen = this.frSeen(), last3 = this.frRecent.slice(-3);
-        const ok = p => seen.includes(p.Id) && !known.includes(p.Id) && !last3.includes(p.Id) && (ch ? p.level <= lv : inScope(p));
-        let reps = SS.FRENCH.filter(p => ok(p) && !batch.includes(p.Id));      // one met in an earlier round, if there is one …
-        if (!reps.length) reps = SS.FRENCH.filter(p => ok(p));                 // … else one from earlier in this round
-        if (reps.length) { pick = reps[pickI(reps)]; repeat = true; this.frRepeated = true; }
-      }
-      if (!pick && ch) {
-        const all = this.frLevelSayings(lv);
-        this.frTried = this.frTried || new Set();
-        const fresh = all.filter(p => !this.frIsDone(p) && !known.includes(p.Id));
-        const untried = fresh.filter(p => !this.frTried.has(p.Id) && !batch.includes(p.Id));
-        let pool = untried.length ? untried : fresh.filter(p => !batch.includes(p.Id));
-        if (!pool.length) pool = fresh.length ? fresh : all.filter(p => !known.includes(p.Id));
-        if (!pool.length) pool = all;
-        if (pool.length > 1 && this.phrase) pool = pool.filter(p => p.Id !== this.phrase.Id);
+      const known = this.frKnown(), batch = this.frBatch || [];
+      let pick, again = false;
+      if (this.frChallengeOn()) {
+        const r = this.frEnsureRound();
+        let pool = (r.kind === 'level' ? this.frLevelSayings(r.level).map(p => p.Id) : r.ids)
+          .filter(id => !r.done.includes(id)).map(id => SS.FRENCH.find(p => p.Id === id));
+        if (pool.length > 1 && this.phrase) pool = pool.filter(p => p.Id !== this.phrase.Id);   // a missed one returns, not straight away
+        if (!pool.length) pool = this.frLevelSayings(Math.min(this.settings.frLevel, FR_LEVELS));
         pick = pool[pickI(pool)];
-      }
-      if (!pick) {
+        again = r.kind !== 'level';
+      } else {                                         // practice: any of the chosen ones, not among the last few
+        const scope = this.settings.frPractice || 'all', inScope = p => scope === 'all' || p.level === scope;
         let pool = SS.FRENCH.filter(p => inScope(p) && !known.includes(p.Id));
-        if (!pool.length) pool = SS.FRENCH.filter(inScope);                    // all known? then all of them again
+        if (!pool.length) pool = SS.FRENCH.filter(inScope);
         const fresh = pool.filter(p => !this.frRecent.includes(p.Id) && !batch.includes(p.Id));
         if (fresh.length) pool = fresh;
         pick = pool[pickI(pool)];
       }
-      (this.frTried = this.frTried || new Set()).add(pick.Id);
       this.frRecent.push(pick.Id); while (this.frRecent.length > FR_GAP) this.frRecent.shift();
-      return Object.assign({ play: '', speaker: '' }, pick, { isRepeat: repeat });
+      return Object.assign({ play: '', speaker: '' }, pick, { isRepeat: again });
     },
+    // after a saying's result: on to the next, or the quiz when a round's sayings are all traced
+    frAfterResult() {
+      if (!this.frChallenge) {
+        if ((this.frBatch || []).length >= FR_QUIZ_EVERY) { const ids = [...new Set(this.frBatch)]; this.frBatch = []; return this.frQuiz(ids, 'practice'); }
+        return this.nextPhrase();
+      }
+      const r = this.frRound();
+      if (r && r.kind === 'level' && r.done.length >= FR_PER_LEVEL) return this.frQuiz(r.done.slice(), 'level');
+      if (r && r.kind === 'endless' && r.done.length >= FR_TOUR) return this.frQuiz(this.frTourIds(r.ids), 'endless');
+      if (r && r.kind === 'review' && r.done.length >= r.ids.length) {
+        this.frSetRound(this.frNewRound());
+        const L = this.settings.frLevel;
+        this.toast(L > FR_LEVELS ? 'Review done: on with the Grand Tour' : `Review done: level ${L}, ${SS.FRENCH_RANKS[L - 1]}`);
+      }
+      this.nextPhrase();
+    },
+    // the quiz: three choices each; a wrong answer comes round again as a redemption question until all are right.
+    // In Le Défi an écu for each answer right first time.
+    frQuiz(ids, kind) {
+      const paid = kind !== 'practice';
+      const rid = this.resultId = (this.resultId || 0) + 1;
+      const queue = SS.shuffle(ids.slice()).map(id => ({ id, redo: false }));
+      const total = queue.length;
+      let first = 0, answered = 0;
+      const ask = () => {
+        if (rid !== this.resultId) return;
+        const sheet = $('.sheet-inner'); sheet.innerHTML = '';
+        if (!queue.length) return this.frQuizDone(kind, first, total);
+        const q = queue.shift(), p = SS.FRENCH.find(x => x.Id === q.id);
+        const opts = SS.shuffle([{ t: p.meaning, ok: true }, ...SS.shuffle(p.alts.slice()).slice(0, 2).map(t => ({ t, ok: false }))]);
+        const dots = Array.from({ length: total }, (_, i) => `<i class="${i < answered ? 'done' : i === answered && !q.redo ? 'now' : ''}"></i>`).join('');
+        this.scrollAdd(`
+          <p class="lead fr-quiz-head"><b>${q.redo ? 'Redemption' : 'Petit quiz !'}</b> <span class="fr-dots">${dots}</span></p>
+          ${q.redo ? '<p class="fr-aside">One you missed: une deuxième chance.</p>' : ''}
+          <p class="quote fr-quote">« ${esc(p.phrase)} »</p>
+          <div class="choices three">${opts.map((o, i) => `<button class="btn" data-q="${i}">${esc(o.t)}</button>`).join('')}</div>`);
+        this.frSay([p.phrase]);
+        sheet.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+          const o = opts[+b.dataset.q];
+          sheet.querySelectorAll('[data-q]').forEach(x => { x.disabled = true; const ox = opts[+x.dataset.q]; if (ox.ok) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+          if (o.ok) {
+            SS.Audio.good();
+            if (!q.redo) { first++; if (paid) this.bonusCoin(b); }
+          } else {
+            SS.Audio.bad(); this.frMiss(q.id);
+            queue.push({ id: q.id, redo: true });                            // it comes round again
+          }
+          if (!q.redo) answered++;
+          setTimeout(ask, o.ok ? 1100 : 2000);
+        }, { once: true }));
+      };
+      this.scrollOpen();
+      document.body.classList.add('quiz-open');
+      this.bard.setPersona(this.frPersona());
+      ask();
+    },
+    // the quiz is all right at last: the level is passed (or the tour goes round again); offer a review where due
+    frQuizDone(kind, first, total) {
+      const R = SS.FRENCH_RANKS, f = first / total;
+      const say = first === total ? `Parfait ! ${total} out of ${total} first time.`
+        : f >= 0.75 ? 'Très bien ! And the rest redeemed.'
+        : f >= 0.5 ? 'Pas mal. All put right in the end.'
+        : 'Courage ! Every one right at last.';
+      let promo = '', choices = '', next = 'next';
+      if (kind === 'level') {
+        const L = this.frRound().level;
+        if (L === this.frProgress.max) this.frProgress.max = L + 1;           // the next level opens
+        store.set('frProgress', this.frProgress);
+        const N = Math.max(this.frProgress.max, L + 1);
+        this.settings.frLevel = Math.min(N, FR_LEVELS + 1); this.saveSettings();
+        const newL = this.settings.frLevel;
+        if (L === FR_LEVELS) {
+          promo = `<div class="promo"><div class="promo-crown"><i class="fa-solid fa-crown"></i></div><p class="promo-title">Académicien !</p>
+            <p class="promo-rank">All ten levels passed. Now the <b>Grand Tour</b>: all 80 sayings, round and round.</p></div>`;
+          choices = `<div class="fr-next"><button class="btn primary" data-fr-next="go">Start the Grand Tour</button></div>`;
+        } else {
+          promo = `<div class="promo"><div class="promo-crown"><i class="fa-solid fa-crown"></i></div><p class="promo-title">Level ${newL} !</p>
+            <p class="promo-rank">Vous êtes maintenant <b>${esc(R[newL - 1])}</b></p></div>`;
+          const review = newL >= 3;
+          choices = review
+            ? `<p class="fr-aside">${newL === 3 ? 'A review first: three islands with the sayings you have found hardest.' : 'A quick review? Three islands with sayings from earlier levels.'}</p>
+               <div class="fr-next"><button class="btn ${newL === 3 ? 'primary' : ''}" data-fr-next="review"><i class="fa-solid fa-rotate"></i> Review 3 sayings</button>
+               <button class="btn ${newL === 3 ? '' : 'primary'}" data-fr-next="go">${newL === 3 ? 'Skip to level 3' : `On to level ${newL}`}</button></div>`
+            : `<div class="fr-next"><button class="btn primary" data-fr-next="go">On to level ${newL}</button></div>`;
+        }
+        this.celebrate();
+        next = null;
+      }
+      const end = this.scrollAdd(`
+        ${promo}
+        <p class="lead"><b>${kind === 'endless' ? 'Grand Tour quiz' : 'Petit quiz'}</b></p>
+        <p class="fr-score">${first} / ${total}</p>
+        <p class="fr-aside">right first time${kind !== 'practice' && first ? ` · +${first} écu${first > 1 ? 's' : ''}` : ''}</p>
+        <p class="retort">${esc(say)}</p>
+        ${choices}
+        <div class="icon-row">${this.iconBtn('home', 'fa-house', 'Home')}${next ? this.iconBtn('next', 'fa-forward', 'Next phrase', 'primary beckon') : ''}</div>`);
+      this.frSay(kind === 'level' && this.settings.frLevel <= FR_LEVELS ? [say, `Vous êtes maintenant ${R[this.settings.frLevel - 1]}.`] : [say]);
+      let leaving = false;
+      const go = r => { if (leaving) return; leaving = true; if (r) this.frSetRound(r); this.nextPhrase(); };
+      if (kind === 'endless') this.frSetRound(this.frNewRound());               // the next lap of the tour
+      end.querySelectorAll('[data-fr-next]').forEach(b => b.addEventListener('click', () => {
+        const L = this.settings.frLevel;
+        go(b.dataset.frNext === 'review' ? { kind: 'review', level: L, ids: this.frReviewIds(Math.min(L, FR_LEVELS + 1)), done: [] } : this.frNewRound());
+      }));
+      this.armIcons(end, {
+        home: { tip: 'Tap again to go back to the start.', act: () => { leaving = true; if (kind === 'level') this.frSetRound(this.frNewRound()); this.goHome(); } },
+        next: { act: () => go(null) }
+      });
+    },
+
     // one of a saying's scenes, not the same as last time
     frScene(p) {
       this.frSceneLast = this.frSceneLast || {};
@@ -1744,14 +1891,14 @@
       this.scrollOpen();
       document.body.classList.add('quiz-open');
       this.bard.setPersona(this.frPersona());
-      if (!won) (this.frBatch = this.frBatch || []).push(p.Id);   // a saying the sea took still counts for the round's quiz
+      if (!won) { this.frMiss(p.Id); if (!this.frChallenge) (this.frBatch = this.frBatch || []).push(p.Id); }   // missed: it counts as a mistake (and in practice, for the quiz)
       const Q = SS.FRENCH_QUIPS, LOST = SS.FRENCH_LOST;
       this.quipBag = (this.quipBag && this.quipBag.length) ? this.quipBag : SS.shuffle(Q.map((_, i) => i));
       const quip = won ? Q[this.quipBag.pop()] : LOST[pickI(LOST)];   // every praise once before any comes round again
       const opts = SS.shuffle([{ t: p.meaning, ok: true }, { t: p.alts[pickI(p.alts)], ok: false }]);
       const R = SS.FRENCH_RANKS;
       const score = !this.frChallenge ? '' : won
-        ? `<div class="score-line"><span class="plus">+${this.points}</span> écus <small>${this.overtime ? 'untimed' : Math.round(this.elapsed) + ' s'}${this.bonus ? ' · no helper bonus ×2' : ''} · purse ${this.total.toLocaleString()}</small></div>`
+        ? `<div class="score-line"><span class="plus">+${this.points}</span> écus <small>${this.overtime ? 'untimed' : Math.round(this.elapsed) + ' s'}${this.bonus ? ' · +1 no helper bonus' : ''} · purse ${this.total.toLocaleString()}</small></div>`
         : `<div class="score-line lost"><span class="plus">0</span> écus <small>The tide came in · purse ${this.total.toLocaleString()}</small></div>`;
       const promo = this.promoted ? `<div class="promo">
           <div class="promo-crown"><i class="fa-solid fa-crown"></i></div>
@@ -1774,7 +1921,7 @@
         if (rid !== this.resultId) return;
         const o = opts[+b.dataset.opt];
         part.querySelectorAll('[data-opt]').forEach(x => { x.disabled = true; const ox = opts[+x.dataset.opt]; if (ox.ok) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
-        o.ok ? SS.Audio.good() : SS.Audio.bad();
+        o.ok ? SS.Audio.good() : (SS.Audio.bad(), this.frMiss(p.Id));
         const RIGHT = SS.FRENCH_RIGHT.filter(r => r !== quip);          // never the same praise twice in a row
         const verdict = o.ok ? RIGHT[pickI(RIGHT)] : SS.FRENCH_WRONG[pickI(SS.FRENCH_WRONG)];
         const scene = this.frScene(p);
@@ -1816,63 +1963,11 @@
           home: { tip: 'Tap again to go back to the start.', act: () => { leaving = true; this.goHome(); } },
           next: { act: () => {
             if (leaving) return; leaving = true;
-            if ((this.frBatch || []).length >= FR_QUIZ_EVERY) this.showFrenchQuiz();
-            else this.nextPhrase();
+            this.frAfterResult();
           } }
         });
       }, { once: true }));
     },
-    // after every eight sayings: a quick quiz on those eight, three choices each (an écu for each right answer in Le Défi)
-    showFrenchQuiz() {
-      const batch = SS.shuffle([...new Set(this.frBatch)]);          // each saying once, even if it came round twice
-      this.frBatch = []; this.frRepeated = false;
-      const paid = this.frChallenge;
-      const rid = this.resultId = (this.resultId || 0) + 1;
-      let round = 0, score = 0;
-      const ask = () => {
-        if (rid !== this.resultId) return;
-        const sheet = $('.sheet-inner'); sheet.innerHTML = '';
-        if (round >= batch.length) return finish();
-        const p = SS.FRENCH.find(x => x.Id === batch[round]);
-        const opts = SS.shuffle([{ t: p.meaning, ok: true }, ...SS.shuffle(p.alts.slice()).slice(0, 2).map(t => ({ t, ok: false }))]);
-        this.scrollAdd(`
-          <p class="lead fr-quiz-head"><b>Petit quiz !</b> <span class="fr-dots">${batch.map((_, i) => `<i class="${i < round ? 'done' : i === round ? 'now' : ''}"></i>`).join('')}</span></p>
-          <p class="quote fr-quote">« ${esc(p.phrase)} »</p>
-          <div class="choices three">${opts.map((o, i) => `<button class="btn" data-q="${i}">${esc(o.t)}</button>`).join('')}</div>`);
-        this.frSay([p.phrase]);
-        sheet.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
-          const o = opts[+b.dataset.q];
-          sheet.querySelectorAll('[data-q]').forEach(x => { x.disabled = true; const ox = opts[+x.dataset.q]; if (ox.ok) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
-          if (o.ok) { score++; SS.Audio.good(); if (paid) this.bonusCoin(b); } else SS.Audio.bad();
-          round++;
-          setTimeout(ask, o.ok ? 1100 : 2000);
-        }, { once: true }));
-      };
-      const finish = () => {
-        const N = batch.length, f = score / N;
-        const say = score === N ? `Parfait ! ${N} out of ${N}. I am almost jealous.`
-          : f >= 0.75 ? 'Très bien ! Nearly perfect.'
-          : f >= 0.5 ? 'Pas mal. The rest will come, petit à petit.'
-          : 'Bof… we shall practise again. Courage !';
-        const end = this.scrollAdd(`
-          <p class="lead"><b>Petit quiz</b></p>
-          <p class="fr-score">${score} / ${batch.length}</p>
-          ${paid && score ? `<p class="fr-aside">+${score} écu${score > 1 ? 's' : ''} for your purse</p>` : ''}
-          <p class="retort">${esc(say)}</p>
-          <div class="icon-row">${this.iconBtn('home', 'fa-house', 'Home')}${this.iconBtn('next', 'fa-forward', 'Next phrase', 'primary beckon')}</div>`);
-        if (score >= batch.length * 0.75) this.celebrate();
-        this.frSay([say]);
-        let leaving = false;
-        this.armIcons(end, {
-          home: { tip: 'Tap again to go back to the start.', act: () => { leaving = true; this.goHome(); } },
-          next: { act: () => { if (!leaving) { leaving = true; this.nextPhrase(); } } }
-        });
-      };
-      this.scrollOpen();
-      document.body.classList.add('quiz-open');
-      ask();
-    },
-
     // back to the opening title (the current phrase, if any, is left)
     toGames() { this.scrollClose(); this.status = 'ready'; this.showSplash(); },
 
@@ -1886,10 +1981,7 @@
       this.scrollAdd(`
         <div class="title-tiles fig-row">${row('PHRASE', 0)}</div>
         <div class="title-tiles fig-row">${row('ISLANDS', 6)}</div>
-        <div class="tagline-row">
-          <p class="tagline">Phrases hidden in islands of letters: trace them before the tide takes the shore.</p>
-          ${this.fsOK ? '<div class="splash-btns"><button class="btn icon tool enter-inline" data-splash-fs aria-label="Full screen" title="Full screen"><i class="fa-solid fa-expand"></i></button></div>' : ''}
-        </div>
+        <p class="tagline">Phrases hidden in islands of letters: trace them before the tide takes the shore.</p>
         <div class="game-pick">
           <button class="btn game-btn" data-game="en"><span class="tile jewel mini"><i class="fa-solid fa-staff-snake"></i></span>
             <span><b>Snakespeare</b><small>Shakespeare's lines</small></span></button>
@@ -1897,8 +1989,9 @@
             <span><b>Baguettelle</b><small>French sayings</small></span></button>
         </div>
 `);
-      const sfs = $('.sheet-inner [data-splash-fs]');
-      if (sfs) sfs.addEventListener('click', () => this.toggleFullscreen());
+      // full screen: a small button at the top right, off the scroll (shown only on the title screen)
+      const sfs = $('#splashFs');
+      if (sfs) { sfs.hidden = !this.fsOK; sfs.onclick = () => this.toggleFullscreen(); }
       const last = this.settings.game === 'fr' ? 'fr' : 'en';
       $('.sheet-inner').querySelectorAll('[data-game]').forEach(b => {
         if (b.dataset.game === last) b.classList.add('primary', 'beckon');      // the game played last glows
@@ -2017,7 +2110,7 @@
         ? `<p class="practice-time">Traced in ${Math.round(this.elapsed)} seconds</p>`
         : this.tutorial ? `<p class="practice-time">Thy first line, traced! From the next, the glass runneth and ducats are won.</p>`
         : `<div class="score-line"><span class="plus">+${this.points}</span> ducat${this.points === 1 ? '' : 's'}
-            <small>${this.overtime ? 'untimed' : this.elapsed.toFixed(1) + ' s'}${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''}${this.bonus ? ' · no helper bonus ×2' : ''} · purse ${this.total.toLocaleString()}</small></div>`;
+            <small>${this.overtime ? 'untimed' : this.elapsed.toFixed(1) + ' s'}${this.hintsUsed ? ` · ${this.hintsUsed} hint${this.hintsUsed > 1 ? 's' : ''}` : ''}${this.bonus ? ' · +1 no helper bonus' : ''} · purse ${this.total.toLocaleString()}</small></div>`;
       const voiceHeard = this.settings.voice && !this.settings.mute;
       this.scrollAdd(`
         ${promo}

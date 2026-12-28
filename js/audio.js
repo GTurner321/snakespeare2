@@ -305,10 +305,10 @@
     setMute(on) { muted = on; if (ctx) master.gain.setTargetAtTime(on ? 0 : 0.9, ctx.currentTime, 0.03); },
     /* a different tune on a random instrument (called for each new phrase) */
     randomise(family = 'en') {
-      // English tunes on viol or recorder; French songs (Baguettelle) on accordion or guitar
+      // English tunes on viol or recorder; French songs (Baguettelle) on accordion or the same recorder (flute)
       const keys = Object.keys(TUNES).filter(k => k !== tuneKey && (TUNES[k].family || 'en') === family);
       tuneKey = keys[Math.floor(Math.random() * keys.length)];
-      inst = family === 'fr' ? (Math.random() < 0.65 ? 'accordion' : 'guitar') : (Math.random() < 0.5 ? 'viol' : 'recorder');
+      inst = family === 'fr' ? (Math.random() < 0.6 ? 'accordion' : 'recorder') : (Math.random() < 0.5 ? 'viol' : 'recorder');
       if (playing) { this.stopMusic(); this.startMusic(); }
       return this.nowPlaying();
     },

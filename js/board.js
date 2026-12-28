@@ -281,12 +281,12 @@
         const cx = (h.x + 0.5) * S, cy = (h.y + 0.5) * S, rise = t < ti ? 0.86 + 0.14 * easeOut(t / ti) : 1;
         // a ring of water round it
         ctx.strokeStyle = `rgba(255,255,255,${0.35 * a})`; ctx.lineWidth = 2;
-        const rr = S * (0.5 + 0.06 * Math.sin(g.elapsed * 3 + h.seed));
+        const rr = S * (0.5 + 0.03 * Math.sin(g.elapsed * 1.6 + h.seed));
         ctx.beginPath(); ctx.ellipse(cx, cy + S * 0.06, rr, rr * 0.9, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.save();
         ctx.globalAlpha = a;
-        ctx.translate(cx, cy + S * 0.04 * Math.sin(g.elapsed * 2.1 + h.seed));
-        ctx.rotate(0.13 * Math.sin(g.elapsed * 2.3 + h.seed));
+        ctx.translate(cx, cy + S * 0.015 * Math.sin(g.elapsed * 1.1 + h.seed));   // a very gentle bob …
+        ctx.rotate(0.045 * Math.sin(g.elapsed * 1.2 + h.seed));                    // … and the slightest rock
         ctx.scale(rise, rise);
         const m = S * 0.1, w = S - 2 * m;
         ctx.shadowColor = 'rgba(10, 40, 70, 0.35)'; ctx.shadowBlur = S * 0.12; ctx.shadowOffsetY = S * 0.05;

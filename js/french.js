@@ -1,6 +1,6 @@
 /* ==========================================================================
    BAGUETTELLE — french.js
-   The 80 French sayings for Baguettelle (eight levels of ten, see LEVELS) and Madame's reactions.
+   The 80 French sayings for Baguettelle (ten levels of eight, see ORDER) and Madame's reactions.
    Each saying has:
      phrase   the French, as traced (accents are shown in the phrase box; the island uses plain letters)
      literal  word for word, for the explanation
@@ -419,18 +419,14 @@
       [["Le pêcheur n'a rien attrapé depuis le matin.", "The fisherman hasn't caught a thing since morning."], ["Tout vient à point à qui sait attendre… ou pas.", "Good things come to those who wait… or not."]]])
   );
 
-  // eight levels of ten, easiest first: short, common and guessable at level 1; long proverbs at level 8
-  SS.FRENCH_RANKS = ['Touriste', 'Flâneur', 'Apprenti', 'Habitué', 'Bon vivant', 'Connaisseur', 'Bel esprit', 'Académicien'];
-  const LEVELS = {
-    1: [49, 22, 27, 3, 2, 1, 18, 19, 31, 33],
-    2: [5, 8, 13, 41, 38, 15, 23, 16, 51, 52],
-    3: [4, 6, 28, 29, 35, 43, 25, 53, 54, 55],
-    4: [7, 9, 14, 17, 11, 12, 21, 26, 56, 57],
-    5: [24, 30, 32, 34, 36, 37, 39, 58, 59, 60],
-    6: [10, 40, 42, 44, 47, 48, 50, 61, 62, 63],
-    7: [45, 46, 20, 64, 65, 66, 67, 68, 69, 70],
-    8: [71, 72, 73, 74, 75, 76, 77, 78, 79, 80]
-  };
+  // ten levels of eight, easiest first: short, common and guessable at level 1; long proverbs at level 10
+  SS.FRENCH_RANKS = ['Touriste', 'Flâneur', 'Apprenti', 'Habitué', 'Bon vivant', 'Gourmet', 'Connaisseur', 'Bel esprit', 'Érudit', 'Académicien'];
+  const ORDER = [49, 22, 27, 3, 2, 1, 18, 19, 31, 33, 5, 8, 13, 41, 38, 15, 23, 16, 51, 52,
+    4, 6, 28, 29, 35, 43, 25, 53, 54, 55, 7, 9, 14, 17, 11, 12, 21, 26, 56, 57,
+    24, 30, 32, 34, 36, 37, 39, 58, 59, 60, 10, 40, 42, 44, 47, 48, 50, 61, 62, 63,
+    45, 46, 20, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80];
+  const LEVELS = {};
+  ORDER.forEach((n, i) => { (LEVELS[Math.floor(i / 8) + 1] = LEVELS[Math.floor(i / 8) + 1] || []).push(n); });
   Object.entries(LEVELS).forEach(([lv, ids]) => ids.forEach(n => { const p = SS.FRENCH.find(x => x.Id === 'fr' + n); if (p) p.level = +lv; }));
 
   // Madame's praise on finishing a saying: shown and spoken (then the saying, then its word-for-word English)

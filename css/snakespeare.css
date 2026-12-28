@@ -632,3 +632,25 @@ html.phone #modal.splash .btn.game-btn { font-size: min(calc(15px * var(--sp-k, 
 .retort.fr-praise { text-align: center; margin-bottom: 2px; }
 .fr-literal { text-align: center; font-style: italic; color: var(--ink-soft); margin: -4px 0 8px; font-size: 1.02em; }
 html.phone .fr-literal { font-size: 18px; }
+
+/* the bar's own pop-ups (sound panel, toasts) sit over every scroll, and stay tappable */
+#soundPop { z-index: 75; }
+#toast { z-index: 76; }
+#followBtn[hidden] { display: none !important; }   /* the keep-in-view button is resting (its logic is kept) */
+
+/* the title screen: full screen as a small button at the top right; the two games one above the other */
+.splash-fs { display: none; position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 55;
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(138, 98, 56, .55); background: rgba(253, 248, 232, .82);
+  color: #6b4a22; font-size: 15px; place-items: center; box-shadow: 0 2px 6px rgba(20, 40, 60, .25); cursor: pointer; }
+body.demo .splash-fs:not([hidden]) { display: grid; }
+html.phone body.demo #demoPlay, html.phone body.demo #phrasePanel { max-width: calc(100vw - 96px); }
+.game-pick { grid-template-columns: 1fr; gap: 7px; max-width: 22em; margin-left: auto; margin-right: auto; }
+.btn.game-btn { justify-content: flex-start; padding-left: 16px; }
+.btn.game-btn > span:last-child { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.btn.game-btn small { display: inline; }
+html.phone #modal.splash .scroll { width: calc(100vw - 2 * var(--sp-side, 14px)); }   /* a clear margin either side, rollers included */
+/* Baguettelle v47: ten levels (two rows of five) and the Grand Tour; the choices after a level's quiz */
+.levels.fr-levels { grid-template-columns: repeat(5, 1fr); }
+.levels.fr-levels .lvl.tour { grid-column: 1 / -1; flex-direction: row; gap: 8px; justify-content: center; }
+.fr-next { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0 4px; }
+.fr-next .btn { min-width: 0; }

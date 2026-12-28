@@ -1,4 +1,4 @@
-# Phrase Islands (v46) — Snakespeare & Baguettelle
+# Phrase Islands (v47) — Snakespeare & Baguettelle
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -237,3 +237,26 @@ The crosshairs on the bar glide the view back to the snake's head; a second tap 
   · Bon ! · Excellent ! · Très bon !), then the saying, then its word-for-word English — all spoken by Madame's French
   voice, and the word-for-word line shown under the saying. The 38 longer quips are gone. The verdict for a right meaning
   never repeats the praise just given.
+
+## v47
+
+- **Le Défi, reworked**: 10 levels of 8 sayings (ranks: Touriste, Flâneur, Apprenti, Habitué, Bon vivant, Gourmet,
+  Connaisseur, Bel esprit, Érudit, Académicien; levels from `ORDER` in french.js). A level: its 8 sayings each traced
+  once (one the sea takes comes back later), then a quiz on those 8; a wrong answer returns as a "Redemption" question
+  until all are right; then the next level opens. An écu per quiz answer right first time.
+- **Reviews**: on reaching level 3, a review of 3 islands — the sayings missed most so far (`frMist`: wrong meanings,
+  sayings lost to the sea, wrong quiz answers) — or skip to level 3. After each later level, an optional review of 3
+  earlier sayings (the one missed most plus two others).
+- **Grand Tour** after level 10: laps of 8 sayings from all 80 (a few of the missed most), then a quiz on 8 more from
+  all 80, round and round, still earning écus. A Grand Tour button joins the level grid.
+- Old Baguettelle level progress restarts once for the new levels (purse kept). Practice keeps its quiz every 8, now
+  with redemption questions too.
+- **No helper bonus** is +1 coin, flown in on its own after the others (no label; the result says "+1 no helper bonus").
+- **Sea helpers**: fade in 4 s, stay 4 s, fade out 2 s; next one 5–20 s after the last appeared (they may overlap, never
+  on the same square); a much gentler bob and rock.
+- French music: accordion or the recorder (flute) used in Snakespeare (no more guitar).
+- The keep-in-view (crosshairs) button is hidden; its code is kept. The sound panel and toasts sit above every scroll.
+- Homes: no Snakespeare/Baguettelle buttons; the beach umbrella, first in the row of icons, leads back to the games.
+- Title screen: full screen is a small round button at the top right; the game buttons are stacked; the scroll keeps
+  a margin from the screen's edges; the phone sizes follow the screen's height (not just what the browser bars leave),
+  so they're about the same in and out of full screen.
