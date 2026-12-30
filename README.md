@@ -1,4 +1,4 @@
-# Phrase Islands (v53) — Snakespeare & Baguettelle
+# Phrase Islands (v54) — Snakespeare & Baguettelle
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -8,6 +8,7 @@ Trace a hidden line of Shakespeare across an island of letters before the tide t
 index.html               page shell
 css/snakespeare.css      all styles
 js/quotes.js             embedded copy of the quote bank (fallback when opened from disk)
+js/lang/en.js            Fish & Quips: 96 English sayings + 8 bonus
 js/lang/fr.js            Baguettelle: 96 French sayings in 12 levels (meanings, wrong meanings, scenes, origins) and Madame's reactions
 js/lang/de.js            Sprichwurst: 96 German sayings
 js/lang/es.js            Dichorizo: 96 Spanish sayings
@@ -341,3 +342,22 @@ The crosshairs on the bar glide the view back to the snake's head; a second tap 
   The later levels have the longer, funnier and less familiar ones (e.g. "Mein Name ist Hase, ich weiß von nichts",
   "Estar más perdido que un pulpo en un garaje", "Ogni scarrafone è bello a mamma sua").
 - Every saying has three wrong meanings, three scenes (never the same one twice running), an origin and an English equivalent.
+
+## v54
+
+- New game: **Fish & Quips**, 96 English sayings (12 levels of 8), a battered fish with chips beside the straights, shillings,
+  a softened St George flag. After a saying: choose its meaning, then a little English scene, with "Hear it again" and "Origin".
+- Every sayings game has a **bonus level** of 8 (level 13, gold button, rank Legend / Immortel / Legende / Leyenda / Leggenda)
+  after level 12, before the Grand Tour. Sayings marked `bonus: true` in the js/lang files.
+- After answering: the verdict, then the saying, what it says word for word ", or," what it means (spoken that way too).
+- Helpers: about eleven float round the island so one is always in reach; only five can be used, and the fifth sinks the rest.
+  A used helper's gold square flies to the letter it lights; one tapped when there's nothing to show isn't used up.
+- The opening glide can be cut short: the first tap starts the game.
+- Islands: the first and last squares always have land all round; the one-sided decoy land mass is gone.
+- Chorizo: cut into pieces on the straights with a slice lying beside each cut.
+- Scroll buttons: rounded wooden squares that always fit in one row; home buttons carry their game's flag faintly (Snakespeare's green).
+  Button words stay on one line (shrinking if need be). Glasses are sea blue. Practice has a Back button.
+- Title: no game picked out in green; dragging on the buttons scrolls.
+- The scroll keeps its top margin when the bar is showing (big text no longer pushes it off the top).
+- No portrait for the sayings games for now (Shakespeare keeps his).
+- Shakespeare's voice: a known man's voice is used where the phone has one; otherwise the pitch goes much deeper.

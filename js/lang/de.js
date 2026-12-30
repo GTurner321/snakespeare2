@@ -582,6 +582,55 @@
       [["Der Hund hat schon wieder meinen Schuh gefressen!", "The dog has eaten my shoe again!"], ["Jetzt schlägt's dreizehn!", "That's the last straw!"]],
       [["Die Miete steigt schon wieder?", "The rent is going up again?"], ["Jetzt schlägt's aber dreizehn!", "Now that's going too far!"]],
       [["Und dann hat er auch noch mein Fahrrad genommen.", "And then he took my bike as well."], ["Jetzt schlägt's dreizehn!", "That's the limit!"]]],
-      "A clock only strikes twelve; when it strikes thirteen, something has gone too far.", "That's the last straw")
+      "A clock only strikes twelve; when it strikes thirteen, something has gone too far.", "That's the last straw"),
+    S(97, "Jemanden auf den Arm nehmen", "To take someone on your arm", "To pull someone's leg",
+      ["To carry someone", "To comfort someone", "To hug someone"], [
+      [["Du hast im Lotto gewonnen?", "You won the lottery?"], ["Nein, ich nehme dich nur auf den Arm.", "No, I'm just pulling your leg."]],
+      [["Schnee im August? Willst du mich auf den Arm nehmen?", "Snow in August? Are you kidding me?"], ["Doch, schau raus!", "Really, look outside!"]],
+      [["Er nimmt alle gern auf den Arm.", "He loves teasing everyone."], ["Ein Spaßvogel.", "A joker."]]],
+      "You carry a little child on your arm; treating a grown-up like one is having them on.", "To pull someone's leg"),
+    S(98, "Eine Schnapsidee", "A schnapps idea", "A crazy idea",
+      ["A good plan", "A drinking game", "A sudden inspiration"], [
+      [["Lass uns im Winter zelten!", "Let's go camping in winter!"], ["Was für eine Schnapsidee!", "What a crazy idea!"]],
+      [["Die Fahrt mit dem Tretboot nach Dänemark war eine Schnapsidee.", "The pedalo trip to Denmark was a mad idea."], ["Aber lustig.", "But fun."]],
+      [["Wer hatte diese Schnapsidee?", "Whose hare-brained idea was this?"], ["Onkel Fritz, natürlich.", "Uncle Fritz, of course."]]],
+      "The kind of idea that seems brilliant after a few glasses of schnapps.", "A hare-brained idea"),
+    S(99, "Ich bin doch nicht von gestern", "I'm not from yesterday", "I wasn't born yesterday",
+      ["I'm very old", "I'm always late", "I've forgotten"], [
+      [["Diese Uhr ist echtes Gold, nur zehn Euro!", "This watch is real gold, only ten euros!"], ["Ich bin doch nicht von gestern.", "I wasn't born yesterday."]],
+      [["Der Hund hat deine Hausaufgaben gefressen?", "The dog ate your homework?"], ["Ich bin doch nicht von gestern!", "Pull the other one!"]],
+      [["Glaubst du, ich merke das nicht?", "Do you think I don't notice?"], ["Ich bin doch nicht von gestern.", "I'm not that naive."]]],
+      "Someone born only yesterday would believe anything.", "I wasn't born yesterday"),
+    S(100, "Das ist im Eimer", "That's in the bucket", "It's broken or ruined",
+      ["It's been thrown away", "It's full", "It's wet"], [
+      [["Mein Handy ist ins Wasser gefallen.", "My phone fell in the water."], ["Dann ist es im Eimer.", "Then it's done for."]],
+      [["Und das Picknick?", "And the picnic?"], ["Bei dem Regen ist es im Eimer.", "With this rain, it's ruined."]],
+      [["Die Waschmaschine ist im Eimer.", "The washing machine is kaput."], ["Schon wieder!", "Again!"]]],
+      "Probably from the bucket of rubbish: what's in it is fit only to be thrown away.", "It's kaput"),
+    S(101, "Darauf kannst du Gift nehmen", "You can take poison on that", "You can be absolutely sure of it",
+      ["Be very careful", "That's dangerous", "Don't trust it"], [
+      [["Kommt er wirklich zu spät?", "Will he really be late?"], ["Darauf kannst du Gift nehmen.", "You can bet your life on it."]],
+      [["Morgen regnet es, darauf kannst du Gift nehmen.", "It'll rain tomorrow, you can count on it."], ["Super.", "Great."]],
+      [["Sie gewinnt das Rennen. Darauf kannst du Gift nehmen.", "She'll win the race. Mark my words."], ["Mal sehen.", "We'll see."]]],
+      "From medieval trials by poison: the innocent were thought to survive drinking it.", "You can bet your life on it"),
+    S(102, "Den Braten riechen", "To smell the roast", "To sense that something's up",
+      ["To be hungry", "To cook well", "To be greedy"], [
+      [["Wir wollten ihn überraschen…", "We wanted to surprise him…"], ["…aber er hat den Braten gerochen.", "…but he smelled a rat."]],
+      [["Der Verkäufer war zu freundlich.", "The salesman was too friendly."], ["Ich habe den Braten gerochen.", "I sensed something was up."]],
+      [["Die Katze hat den Braten gerochen und ist nicht in den Korb gegangen.", "The cat smelled a rat and wouldn't go in the basket."], ["Kluge Katze.", "Clever cat."]]],
+      "Like a dog that smells the roast before anyone has said a word about dinner.", "To smell a rat"),
+    S(103, "Wo sich Fuchs und Hase gute Nacht sagen", "Where fox and hare say good night", "In the middle of nowhere",
+      ["In a forest", "Late at night", "Where enemies make peace"], [
+      [["Wo wohnt deine Oma?", "Where does your grandma live?"], ["Wo sich Fuchs und Hase gute Nacht sagen.", "In the back of beyond."]],
+      [["Das Hotel liegt, wo sich Fuchs und Hase gute Nacht sagen.", "The hotel is out in the sticks."], ["Herrlich ruhig.", "Wonderfully quiet."]],
+      [["Kein Bus, kein Laden, nichts.", "No bus, no shop, nothing."], ["Da sagen sich Fuchs und Hase gute Nacht.", "Middle of nowhere."]]],
+      "So far from people that only wild animals are left to wish each other good night.", "In the back of beyond"),
+    S(104, "Alter Schwede!", "Old Swede!", "Wow! (or: my old mate!)",
+      ["Go away!", "How old are you?", "Bless you!"], [
+      [["Alter Schwede! Was für ein Auto!", "Wow! What a car!"], ["Gefällt's dir?", "Do you like it?"]],
+      [["Alter Schwede, lange nicht gesehen!", "Well, old mate, long time no see!"], ["Zehn Jahre!", "Ten years!"]],
+      [["Er hat den ganzen Kuchen allein gegessen.", "He ate the whole cake by himself."], ["Alter Schwede!", "Blimey!"]]],
+      "After the Thirty Years' War, Prussia hired veteran Swedish soldiers as drill sergeants: the 'old Swedes' commanded respect.", "Blimey!")
   ];
+  SS.SAYINGS.de.forEach(p => { if (+p.Id.slice(2) > 96) p.bonus = true; });
 })();

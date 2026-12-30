@@ -1,10 +1,12 @@
 /* ==========================================================================
    PHRASE ISLANDS — langs.js
-   The four sayings games' settings (their sayings are in js/lang/*.js):
+   The five sayings games' settings (their sayings are in js/lang/*.js):
+     eng Fish & Quips    English sayings    battered fish with chips
      fr  Baguettelle     French sayings     a baguette
      de  Sprichwurst     German sayings     a bratwurst with ketchup and mustard
      es  Dichorizo       Spanish sayings    a chorizo, with the odd slice
      it  Gran Proverbio  Italian sayings    a red racing car trailing the flag
+   Each has 12 levels of 8, then a bonus level of 8 (level 13), then the endless Grand Tour.
    SS.LANGS holds each game's name, colours, voice and the words its host uses.
    ========================================================================== */
 (function () {
@@ -14,6 +16,11 @@
 
   // the words each game's host uses around Le Défi and its quizzes, and the rank names
   const W = {
+    eng: { coin: 'shillings', coin1: 'shilling', challenge: 'The Challenge', rank: 'Your rank', level: 'Level', review: 'Review', tour: 'Round Britain',
+      quiz: 'Quick quiz!', again: 'Once more', second: 'a second chance', now: 'You are now', promo: 'Promotion!',
+      friend: 'old chap', take: 'Take your time.',
+      timeout: ["Time's up!", 'Oh dear… the glass is empty.', 'Too late! The sand has run out.', "That's your lot… for now."],
+      quizEnd: ['Perfect! {N} out of {N} first time.', 'Very good! And the rest put right.', 'Not bad. All put right in the end.', 'Chin up! Every one right at last.'] },
     fr: { coin: 'écus', coin1: 'écu', challenge: 'Le Défi', rank: 'Votre rang', level: 'Niveau', review: 'Révision', tour: 'Grand Tour',
       quiz: 'Petit quiz !', again: 'Encore une fois', second: 'une deuxième chance', now: 'Vous êtes maintenant', promo: 'Promotion !',
       friend: 'mon ami', take: 'Prenez votre temps.',
@@ -36,24 +43,36 @@
       quizEnd: ['Perfetto! {N} out of {N} first time.', 'Benissimo! And the rest redeemed.', 'Non male. All put right in the end.', 'Coraggio! Every one right at last.'] }
   };
   const RANKS = {
-    fr: SS.FRENCH_RANKS,
+    eng: ['Day-tripper', 'Rambler', 'Apprentice', 'Regular', 'Bon viveur', 'Gourmet', 'Connoisseur', 'Wit', 'Scholar', 'Sage', 'Master', 'Laureate'],
+    fr: SS.FRENCH_RANKS.slice(),
     de: ['Tourist', 'Spaziergänger', 'Lehrling', 'Stammgast', 'Genießer', 'Feinschmecker', 'Kenner', 'Schöngeist', 'Gelehrter', 'Weiser', 'Meister', 'Dichter und Denker'],
     es: ['Turista', 'Paseante', 'Aprendiz', 'Habitual', 'Vividor', 'Gastrónomo', 'Conocedor', 'Ingenioso', 'Erudito', 'Sabio', 'Maestro', 'Académico'],
     it: ['Turista', 'Passeggiatore', 'Apprendista', 'Cliente fisso', 'Buongustaio', 'Intenditore', 'Conoscitore', "Bell'ingegno", 'Erudito', 'Saggio', 'Maestro', 'Accademico']
   };
-  // levels of eight, in the order the sayings are listed (easiest first); any spare sayings make the last levels nine or ten long
-  ['de', 'es', 'it'].forEach(l => {
-    const list = SS.SAYINGS[l], n = Math.max(1, Math.floor(list.length / 8)), spare = list.length - 8 * n;
+  // levels of eight, in the order the sayings are listed (easiest first); any spare sayings make the last levels nine or ten long.
+  // The bonus sayings make one more level after the last (and its own rank: a legend).
+  const BONUS = { eng: 'Legend', fr: 'Immortel', de: 'Legende', es: 'Leyenda', it: 'Leggenda' };
+  ['eng', 'de', 'es', 'it'].forEach(l => {
+    const list = SS.SAYINGS[l].filter(p => !p.bonus), n = Math.max(1, Math.floor(list.length / 8)), spare = list.length - 8 * n;
     const size = k => 8 + (k >= n - spare ? 1 : 0) + (spare > n && k >= 2 * n - spare ? 1 : 0);
     let k = 0, used = 0;
     list.forEach(p => { if (used >= size(k)) { k++; used = 0; } p.level = Math.min(n, k + 1); used++; });
     // the level names: spread the dozen so the last level carries the grandest
     if (n < RANKS[l].length) RANKS[l] = Array.from({ length: n }, (_, i) => RANKS[l][Math.round(i * (RANKS[l].length - 1) / Math.max(1, n - 1))]);
   });
+  Object.keys(BONUS).forEach(l => {
+    const top = Math.max(...SS.SAYINGS[l].filter(p => !p.bonus).map(p => p.level || 1));
+    if (SS.SAYINGS[l].some(p => p.bonus)) { SS.SAYINGS[l].forEach(p => { if (p.bonus) p.level = top + 1; }); RANKS[l] = RANKS[l].slice(0, top).concat(BONUS[l]); }
+  });
   SS.LANG_WORDS = W; SS.LANG_RANKS = RANKS;
 
   // each game: name, title colours, the piece, voice, quote marks, and the host's words
   SS.LANGS = {
+    eng: { name: 'Fish & Quips', lang: 'English', voice: 'en-GB', piece: 'fish', tiles: ['#6f7fa6', '#f6f0e0', '#c26d6a'], ink: ['#fdf8e8', '#4a5470', '#fdf8e8'],
+      q: ['“', '”'], ask: 'What does it mean?', go: 'Off we go!',
+      praise: ['Well done!', 'Smashing!', 'Brilliant!', 'Lovely stuff!', 'Splendid!', 'Jolly good!', 'Nicely done!', 'Cracking!', 'Marvellous!', 'Top notch!', 'Sterling work!', 'Champion!'],
+      right: ['Spot on!', 'Exactly!', 'Quite right!', 'Bang on!', 'Bingo!'], wrong: ['Not quite.', 'Afraid not.', 'Close, but no.', 'Oh dear, no.'],
+      lost: ['Oh dear! The tide got there first.', 'Washed away! Here it is anyway.', 'Bad luck! Here it is.'] },
     fr: { name: 'Baguettelle', lang: 'French', voice: 'fr-FR', piece: 'baguette', tiles: ['#7088b4', '#f6f0e0', '#c26d6a'], ink: ['#fdf8e8', '#4a5470', '#fdf8e8'],
       q: ['« ', ' »'], ask: "Qu'est-ce que ça veut dire ?", go: 'Allons-y !' },
     de: { name: 'Sprichwurst', lang: 'German', voice: 'de-DE', piece: 'bratwurst', tiles: ['#5d5853', '#c26d6a', '#d6bd78'], ink: ['#fdf8e8', '#fdf8e8', '#4a3a1a'],

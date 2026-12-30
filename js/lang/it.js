@@ -582,6 +582,55 @@
       [["Il professore è uscito e la classe è impazzita.", "The teacher went out and the class went wild."], ["Quando il gatto non c'è i topi ballano.", "When the cat's away, the mice will play."]],
       [["I genitori sono in vacanza…", "The parents are on holiday…"], ["…e i ragazzi fanno una festa. Quando il gatto non c'è…", "…and the kids are having a party. When the cat's away…"]],
       [["Il capo è malato e nessuno lavora.", "The boss is ill and nobody's working."], ["Quando il gatto non c'è i topi ballano.", "While the cat's away…"]]],
-      "Shared across Europe: with the cat gone, the mice come out to play.", "When the cat's away, the mice will play")
+      "Shared across Europe: with the cat gone, the mice come out to play.", "When the cat's away, the mice will play"),
+    S(97, "Avere grilli per la testa", "To have crickets in your head", "To have silly, fanciful ideas",
+      ["To have a headache", "To hear noises", "To be very busy"], [
+      [["Vuole lasciare la scuola e fare il mago.", "He wants to leave school and become a magician."], ["Ha grilli per la testa.", "He's got his head full of nonsense."]],
+      [["Togliti quei grilli dalla testa!", "Get those silly ideas out of your head!"], ["Ma è il mio sogno!", "But it's my dream!"]],
+      [["Da giovane avevo tanti grilli per la testa.", "When I was young I had all sorts of mad ideas."], ["E adesso?", "And now?"]]],
+      "Crickets hopping about in your head, like restless whims.", "To have bees in your bonnet"),
+    S(98, "Rimanere a bocca asciutta", "To be left with a dry mouth", "To be left empty-handed",
+      ["To be thirsty", "To be speechless", "To be hungry"], [
+      [["Hai preso i biglietti?", "Did you get the tickets?"], ["No, sono rimasto a bocca asciutta.", "No, I came away empty-handed."]],
+      [["Tutti hanno avuto il regalo tranne me.", "Everyone got a present except me."], ["Sei rimasto a bocca asciutta?", "You missed out?"]],
+      [["Al buffet sono arrivato tardi e sono rimasto a bocca asciutta.", "I got to the buffet late and there was nothing left."], ["Peccato.", "Shame."]]],
+      "Like someone who arrives too late to the table and gets nothing to eat or drink.", "To miss out"),
+    S(99, "Andare a letto con le galline", "To go to bed with the hens", "To go to bed very early",
+      ["To live on a farm", "To sleep badly", "To be lazy"], [
+      [["Sono solo le otto e già dormi?", "It's only eight and you're asleep already?"], ["Vado a letto con le galline.", "I go to bed with the chickens."]],
+      [["Il nonno va a letto con le galline.", "Grandpa goes to bed at sunset."], ["E si alza alle cinque.", "And gets up at five."]],
+      [["In campeggio andiamo tutti a letto con le galline.", "Camping, we all go to bed really early."], ["Non c'è la luce.", "There's no electricity."]]],
+      "Hens go to roost as soon as the sun sets.", "To go to bed with the lark"),
+    S(100, "Volere la botte piena e la moglie ubriaca", "To want the barrel full and the wife drunk", "To want to have your cake and eat it",
+      ["To love wine", "To be greedy at parties", "To have a happy marriage"], [
+      [["Voglio un lavoro pagato bene ma senza orari.", "I want a well-paid job with no fixed hours."], ["Vuoi la botte piena e la moglie ubriaca.", "You want to have your cake and eat it."]],
+      [["Non si può avere la botte piena e la moglie ubriaca.", "You can't have it both ways."], ["Lo so.", "I know."]],
+      [["Vuole mangiare tutto e dimagrire.", "He wants to eat everything and lose weight."], ["La botte piena e la moglie ubriaca!", "Cake and eat it!"]]],
+      "If the wife has drunk the wine, the barrel can't still be full.", "To have your cake and eat it"),
+    S(101, "Essere come il diavolo e l'acqua santa", "To be like the devil and holy water", "To be total opposites",
+      ["To be best friends", "To be religious", "To be in trouble"], [
+      [["I due fratelli sono come il diavolo e l'acqua santa.", "The two brothers are chalk and cheese."], ["Uno calmo, l'altro no.", "One calm, the other not."]],
+      [["Lui ama la montagna, lei il mare.", "He loves the mountains, she loves the sea."], ["Come il diavolo e l'acqua santa.", "Total opposites."]],
+      [["Quei due gatti sono come il diavolo e l'acqua santa.", "Those two cats are like oil and water."], ["Litigano sempre.", "They always fight."]]],
+      "The devil is said to flee from holy water; the two can never mix.", "Like chalk and cheese"),
+    S(102, "Non capire un tubo", "Not to understand a pipe", "Not to understand a thing",
+      ["To be bad at plumbing", "To be lost", "To be bored"], [
+      [["Hai capito la lezione di fisica?", "Did you understand the physics lesson?"], ["Non ho capito un tubo.", "I didn't understand a thing."]],
+      [["Il manuale è in giapponese.", "The manual is in Japanese."], ["Non si capisce un tubo.", "You can't make head or tail of it."]],
+      [["Parlava così veloce che non ho capito un tubo.", "He spoke so fast I didn't get a word."], ["Neanche io.", "Me neither."]]],
+      "A pipe is empty inside, and so is your head when you understand nothing.", "Not to have a clue"),
+    S(103, "Fare il portoghese", "To play the Portuguese", "To get in without paying",
+      ["To speak another language", "To travel abroad", "To be rude"], [
+      [["Ha preso il treno senza biglietto.", "He got on the train without a ticket."], ["Ha fatto il portoghese.", "He dodged the fare."]],
+      [["Al concerto c'erano molti portoghesi.", "There were lots of gatecrashers at the concert."], ["Come sono entrati?", "How did they get in?"]],
+      [["Non fare il portoghese, paga il biglietto!", "Don't be a freeloader, pay for your ticket!"], ["Va bene.", "OK."]]],
+      "In 18th-century Rome, staff of the Portuguese embassy got into a theatre free; plenty of Romans claimed to be Portuguese.", "To be a freeloader"),
+    S(104, "Cercare il pelo nell'uovo", "To look for the hair in the egg", "To nitpick",
+      ["To cook carefully", "To be suspicious", "To be very hungry"], [
+      [["Il tema è bello, ma c'è una virgola sbagliata.", "The essay is good, but there's a wrong comma."], ["Non cercare il pelo nell'uovo!", "Don't nitpick!"]],
+      [["Il capo cerca sempre il pelo nell'uovo.", "The boss always finds fault."], ["Che pignolo.", "So fussy."]],
+      [["Perfetto? Allora troverà il pelo nell'uovo.", "Perfect? Then he'll find something to pick at."], ["Come sempre.", "As always."]]],
+      "Looking for a hair inside an egg, where there can't be one: searching for faults that aren't there.", "To split hairs")
   ];
+  SS.SAYINGS.it.forEach(p => { if (+p.Id.slice(2) > 96) p.bonus = true; });
 })();

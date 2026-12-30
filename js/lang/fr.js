@@ -633,3 +633,60 @@
   [[11, L11], [12, L12]].forEach(([lv, ids]) => ids.forEach(n => { SS.FRENCH.find(p => p.Id === 'fr' + n).level = lv; }));
   SS.FRENCH_RANKS = ['Touriste', 'Flâneur', 'Apprenti', 'Habitué', 'Bon vivant', 'Gourmet', 'Connaisseur', 'Bel esprit', 'Érudit', 'Sage', 'Maître', 'Académicien'];
 })();
+
+/* v54: the bonus level (fr97 – fr104), after level 12 */
+(function () {
+  const SS = window.SS, S = (n, phrase, literal, meaning, alts, scenes, origin, english) =>
+    ({ Id: 'fr' + n, phrase, literal, meaning, alts, scenes, origin, english, bonus: true });
+  SS.FRENCH.push(
+    S(97, "Être fleur bleue", "To be a blue flower", "To be sentimental and romantic",
+      ["To be sad", "To be shy", "To love gardening"], [
+      [["Elle pleure à chaque film d'amour.", "She cries at every romantic film."], ["Elle est très fleur bleue.", "She's a real romantic."]],
+      [["Il lui écrit des poèmes tous les jours.", "He writes her poems every day."], ["Qu'il est fleur bleue !", "What a softie!"]],
+      [["Un dîner aux chandelles ? Tu es fleur bleue.", "A candlelit dinner? You're such a romantic."], ["Et alors ?", "So what?"]]],
+      "From the blue flower of the German Romantic poet Novalis, a symbol of longing and dreamy love.", "To be a hopeless romantic"),
+    S(98, "Il fait un froid de canard", "It's a duck's cold", "It's freezing cold",
+      ["It's raining", "Ducks are flying south", "It's foggy"], [
+      [["Prends ton écharpe !", "Take your scarf!"], ["Oui, il fait un froid de canard.", "Yes, it's bitterly cold."]],
+      [["On va à la plage ?", "Shall we go to the beach?"], ["Avec ce froid de canard ? Non merci.", "In this freezing cold? No thanks."]],
+      [["Il fait un froid de canard ce matin.", "It's freezing this morning."], ["Le lac est gelé.", "The lake is frozen."]]],
+      "The cold of late autumn when hunters waited in the marshes for wild ducks.", "It's bitterly cold"),
+    S(99, "Avoir un cœur d'artichaut", "To have an artichoke heart", "To fall in love very easily",
+      ["To be kind", "To be heartless", "To love vegetables"], [
+      [["Il est encore amoureux ?", "He's in love again?"], ["Oui, il a un cœur d'artichaut.", "Yes, he falls for everyone."]],
+      [["Elle tombe amoureuse chaque semaine.", "She falls in love every week."], ["Un vrai cœur d'artichaut.", "A real heart on her sleeve."]],
+      [["J'ai un cœur d'artichaut, je sais.", "I fall in love too easily, I know."], ["Fais attention à toi.", "Look after yourself."]]],
+      "An artichoke gives away a leaf to everyone at the table, as such a heart does.", "To fall in love at the drop of a hat"),
+    S(100, "Tomber comme un cheveu sur la soupe", "To fall like a hair in the soup", "To turn up at the worst moment",
+      ["To be clumsy", "To arrive just in time", "To be unwelcome at dinner"], [
+      [["On se disputait quand le voisin est arrivé.", "We were arguing when the neighbour arrived."], ["Comme un cheveu sur la soupe !", "Talk about bad timing!"]],
+      [["Sa remarque est tombée comme un cheveu sur la soupe.", "His remark couldn't have come at a worse moment."], ["Silence total.", "Total silence."]],
+      [["Désolé de tomber comme un cheveu sur la soupe…", "Sorry to barge in at a bad time…"], ["Entre, entre.", "Come in, come in."]]],
+      "A hair in your soup is the last thing anyone wants to find.", "To turn up like a bad penny"),
+    S(101, "Occupe-toi de tes oignons", "Look after your own onions", "Mind your own business",
+      ["Do your cooking", "Tend your garden", "Stop crying"], [
+      [["Tu as combien d'argent ?", "How much money have you got?"], ["Occupe-toi de tes oignons !", "Mind your own business!"]],
+      [["Avec qui tu sors ce soir ?", "Who are you going out with tonight?"], ["Occupe-toi de tes oignons.", "That's none of your business."]],
+      [["Pourquoi le voisin a une nouvelle voiture ?", "Why has the neighbour got a new car?"], ["Occupe-toi de tes oignons, chéri.", "Mind your own business, darling."]]],
+      "Perhaps from village women each looking after their own row of onions to sell.", "Mind your own business"),
+    S(102, "Pédaler dans la choucroute", "To pedal in the sauerkraut", "To get nowhere despite great effort",
+      ["To cycle in the rain", "To eat too much", "To be very fit"], [
+      [["Ça avance, ton projet ?", "How's your project coming along?"], ["Non, je pédale dans la choucroute.", "No, I'm getting nowhere."]],
+      [["L'équipe pédale dans la choucroute depuis le début.", "The team has been floundering from the start."], ["Changeons de tactique.", "Let's change tactics."]],
+      [["Je pédale dans la choucroute avec ce problème de maths.", "I'm going round in circles with this maths problem."], ["Je t'aide.", "I'll help."]]],
+      "A comic picture from cycling: pedalling through sauerkraut gets you nowhere.", "To spin your wheels"),
+    S(103, "Avoir une mémoire de poisson rouge", "To have a goldfish's memory", "To forget everything quickly",
+      ["To be very wet", "To remember everything", "To be quiet"], [
+      [["J'ai encore oublié mes clés !", "I've forgotten my keys again!"], ["Tu as une mémoire de poisson rouge.", "You've got a memory like a sieve."]],
+      [["Quel est mon prénom déjà ?", "What's my name again?"], ["Une vraie mémoire de poisson rouge !", "A real goldfish memory!"]],
+      [["Il oublie tous les anniversaires.", "He forgets every birthday."], ["Mémoire de poisson rouge.", "Memory like a sieve."]]],
+      "From the popular (and untrue) belief that goldfish forget everything in seconds.", "To have a memory like a sieve"),
+    S(104, "Être myope comme une taupe", "To be as short-sighted as a mole", "To see very badly",
+      ["To work underground", "To be shy", "To dig holes"], [
+      [["Où sont mes lunettes ?", "Where are my glasses?"], ["Sur ta tête ! Tu es myope comme une taupe.", "On your head! You're as blind as a bat."]],
+      [["Tu ne m'as pas vu ?", "Didn't you see me?"], ["Désolé, je suis myope comme une taupe.", "Sorry, I'm as blind as a bat."]],
+      [["Il a dit bonjour au portemanteau.", "He said hello to the coat stand."], ["Myope comme une taupe.", "Blind as a bat."]]],
+      "Moles live underground and see very little.", "As blind as a bat")
+  );
+  SS.FRENCH.forEach(p => { if (p.bonus) p.level = 13; });
+})();

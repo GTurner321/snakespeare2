@@ -79,13 +79,13 @@
      2 and 3 = a little more each; then slowly more until the last round of level 1 (see islandFor);
      0 = the full game (level 2 on). */
   const ISLAND = {
-    0: { r1: 0.74, r2: 0.55, mass: 0.34, fill: true, islets: true, decoys: 0.38 },
+    0: { r1: 0.74, r2: 0.55, mass: 0, fill: true, islets: true, decoys: 0.38 },
     1: { r1: 0, r2: 0, mass: 0, fill: false, islets: false, decoys: 0, extras: 3 },
     2: { r1: 0.3, r2: 0.08, mass: 0, fill: false, islets: false, decoys: 0.12 },
     3: { r1: 0.42, r2: 0.16, mass: 0, fill: true, islets: false, decoys: 0.18 }
   };
   // the last easy island of level 1 is still only about 70% of a full one
-  const ISLAND_LATE = { r1: 0.55, r2: 0.28, mass: 0.06, fill: true, islets: true, decoys: 0.3 };
+  const ISLAND_LATE = { r1: 0.55, r2: 0.28, mass: 0, fill: true, islets: true, decoys: 0.3 };
   /* round `easy` of `last`: rounds 1-3 as in the table, then a slow build from round 3 towards ISLAND_LATE */
   function islandFor(easy, last) {
     if (!easy) return ISLAND[0];
@@ -118,6 +118,11 @@
       shuffle([...cand.keys()]).slice(0, 2 + rnd(P.extras - 1)).forEach(add);
     }
     path.forEach(p => around(p.x, p.y).forEach(k => { if (!land.has(k) && Math.random() < P.r1) { add(k); ring1.push(k); } }));
+    // the first and last squares of the line are always inside the island, with land all round them (corners too),
+    // so neither end gives itself away by sticking out into the sea
+    [path[0], path[path.length - 1]].forEach(p => {
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = key(p.x + dx, p.y + dy); if (!land.has(k)) { add(k); ring1.push(k); } }
+    });
     ring1.forEach(k => { const [x, y] = k.split(',').map(Number); around(x, y).forEach(k2 => { if (!land.has(k2) && Math.random() < P.r2) add(k2); }); });
     // About one island in three gets a decoy mass of land on one side, grown the same way as the island itself
     // (round a hidden 'ghost' route that heads away from the real one). The route never uses it; half its

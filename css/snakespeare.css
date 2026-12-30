@@ -740,3 +740,52 @@ html.phone .read-btn { width: 38px; height: 38px; font-size: 18px; top: -6px; ri
 /* big text: the game's title tiles stay their own size, so they never push the scroll wider than the screen */
 html.big-text .sheet-inner .part > .title-tiles { zoom: 1; }
 .sheet-inner { overflow-x: hidden; }
+
+/* ===================== v54 ===================== */
+/* buttons: their words on one line (the game.js shrinks them to fit); a <small> line underneath may stand alone */
+.btn.one-line, .chip.one-line { white-space: nowrap; overflow: hidden; }
+.btn.one-line small { white-space: nowrap; }
+
+/* the title: dragging anywhere on the scroll (buttons included) scrolls the page */
+#modal.splash .sheet { overflow: visible; overscroll-behavior: auto; }
+#modal.splash, #modal.splash * { touch-action: pan-y; }
+
+/* the round tool buttons on the scrolls become rounded wooden squares, like the bar's plank, and always fit in one row */
+.icon-row, .home-tools { flex-wrap: nowrap; gap: clamp(6px, 2.6vw, 16px); }
+.btn.icon.tool, html.phone .btn.icon.tool {
+  flex: 0 1 54px; width: auto; height: auto; min-width: 30px; min-height: 0; aspect-ratio: 1; border-radius: 14px;
+  font-size: clamp(14px, 4.6vw, 21px); color: #4a2a0e; text-shadow: 0 1px 0 rgba(255, 236, 200, .55);
+  border: 2px solid #8a6238;
+  background:
+    linear-gradient(180deg, rgba(255, 236, 200, 0.32), rgba(255, 236, 200, 0) 45%, rgba(40, 20, 5, 0.2)),
+    repeating-linear-gradient(178deg, rgba(60, 30, 10, 0) 0 5px, rgba(60, 30, 10, 0.10) 5px 6px, rgba(60, 30, 10, 0) 6px 11px),
+    linear-gradient(90deg, #d1a776, #dcb486 30%, #cb9f6c 60%, #d8b081);
+  box-shadow: 0 3px 0 #6e4a26, inset 0 1px 0 rgba(255, 230, 190, 0.35);
+}
+html.phone .btn.icon.tool { flex-basis: 62px; }
+.btn.icon.tool.primary, html.phone .btn.icon.tool.primary { background: linear-gradient(#4fb26c, #3f9f5c 55%, #368f51); color: #fdf8e8; border-color: #2a7a44; box-shadow: 0 3px 0 #236b3a; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+.btn.icon.tool.enter-inline { flex: none; aspect-ratio: auto; }
+
+/* the home buttons wear their game's colours faintly behind the house (the umbrella is Phrase Islands' own) */
+.home-theme { position: relative; overflow: hidden; }
+.home-theme > i { position: relative; z-index: 1; }
+.home-theme::before { content: ""; position: absolute; inset: 0; opacity: .42; pointer-events: none; border-radius: inherit; }
+body[data-game="fr"] .home-theme::before { background: linear-gradient(90deg, #7088b4 0 33.3%, #f6f0e0 33.3% 66.6%, #c26d6a 66.6%); }
+body[data-game="de"] .home-theme::before { background: linear-gradient(180deg, #5d5853 0 33.3%, #c26d6a 33.3% 66.6%, #d6bd78 66.6%); }
+body[data-game="es"] .home-theme::before { background: linear-gradient(180deg, #c26d6a 0 25%, #dfc37e 25% 75%, #c26d6a 75%); }
+body[data-game="it"] .home-theme::before { background: linear-gradient(90deg, #7aa684 0 33.3%, #f6f0e0 33.3% 66.6%, #c26d6a 66.6%); }
+body[data-game="eng"] .home-theme::before { background: linear-gradient(90deg, transparent 0 40%, #c26d6a 40% 60%, transparent 60%), linear-gradient(180deg, #f6f0e0 0 38%, #c26d6a 38% 62%, #f6f0e0 62%); }
+body[data-game="en"] .home-theme::before { background: radial-gradient(circle at 30% 70%, #3f9f5c 0 18%, transparent 19%), radial-gradient(circle at 55% 45%, #3f9f5c 0 16%, transparent 17%), radial-gradient(circle at 78% 28%, #3f9f5c 0 14%, transparent 15%); opacity: .38; }
+
+/* the English flag (St George), for the English sayings game */
+.flag-eng { background: linear-gradient(90deg, transparent 0 42%, #c26d6a 42% 58%, transparent 58%), linear-gradient(180deg, #f6f0e0 0 40%, #c26d6a 40% 60%, #f6f0e0 60%); }
+
+/* the glasses: sea blue, a deeper blue when on */
+.read-btn, .phrase-glasses, html.phone .phrase-glasses { background: #bfe3f5; color: #1f5f86; border-color: #6fb0d6; }
+.read-btn.on, .phrase-glasses.on { background: #2f7fb5; color: #f2fbff; border-color: #1f5f86; }
+
+/* after an answer: the saying, then word for word "or", then its meaning */
+.gloss .lit { display: block; font-style: italic; color: var(--ink-soft); margin: 2px 0; }
+/* the bonus level's button: a touch of gold, with a star */
+.lvl.bonus { background: linear-gradient(#fff4cc, #f0d98a); border-color: #c9a13b; }
+.lvl.bonus b::after { content: " ★"; color: #b8860b; }

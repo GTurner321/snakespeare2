@@ -142,7 +142,9 @@
       return new Promise(res => {
         const u = new SpeechSynthesisUtterance(text), voice = pickMale();
         u.lang = 'en-GB'; if (voice) u.voice = voice;
-        u.rate = BARD_RATE; u.pitch = BARD_PITCH;
+        // a known man's voice: just a touch deeper. A phone that offers only one unnamed voice (a Pixel, say, whose
+        // Google voice is a woman's unless changed in the phone's settings) gets a much deeper pitch instead.
+        u.rate = BARD_RATE; u.pitch = voice && voice._male ? BARD_PITCH : BARD_PITCH_DEEP;
         let done = false; const end = ok => { if (done) return; done = true; if (this.finish === end) this.finish = null; res(ok); };
         this.finish = end;
         u.onstart = () => { if (my === this.token) { this.setSpeaking(true); if (this.onStart) { this.onStart(); this.onStart = null; } } };
@@ -202,7 +204,7 @@
   };
   // Shakespeare's voice: a man's voice at normal speed, a little deeper than usual; British men first, then any English man
   const RECORDED = false;                  // true: use the ElevenLabs clips in assets/voice/ again
-  const BARD_RATE = 1, BARD_PITCH = 0.85;
+  const BARD_RATE = 1, BARD_PITCH = 0.85, BARD_PITCH_DEEP = 0.62;
   const MEN = { en: ['Daniel', 'Arthur', 'Oliver', 'Google UK English Male', 'Ryan', 'George', 'Thomas', 'Alfie', 'Malcolm', 'Gordon',
     'gb-x-rjs', 'gb-x-gbb', 'gb-x-gbd', 'Aaron', 'Fred', 'Alex', 'Tom', 'Evan', 'Nathan', 'Rishi', 'Lee', 'David', 'Mark', 'Guy', 'Christopher', 'Eric', 'Brian',
     'us-x-iol', 'us-x-iom', 'us-x-tpd'] };
@@ -211,8 +213,9 @@
     const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
     const lg = v => (v.lang || '').toLowerCase().replace('_', '-');
     const gb = vs.filter(v => lg(v) === 'en-gb'), en = vs.filter(v => lg(v).startsWith('en'));
-    for (const pool of [gb, en]) for (const n of MEN.en) { const v = pool.find(x => x.name.includes(n) || (x.voiceURI || '').includes(n)); if (v) return v; }
-    for (const pool of [gb, en]) { const v = pool.find(x => /\bmale\b/i.test(x.name) && !FEMALE.test(x.name)); if (v) return v; }
+    const male = v => { try { v._male = true; } catch (e) {} return v; };
+    for (const pool of [gb, en]) for (const n of MEN.en) { const v = pool.find(x => x.name.includes(n) || (x.voiceURI || '').includes(n)); if (v) return male(v); }
+    for (const pool of [gb, en]) { const v = pool.find(x => /\bmale\b/i.test(x.name) && !FEMALE.test(x.name)); if (v) return male(v); }
     return gb.find(x => !FEMALE.test(x.name)) || en.find(x => !FEMALE.test(x.name)) || gb[0] || en[0] || null;
   }
   function pickVoice(lang, names = WOMEN) {

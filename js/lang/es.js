@@ -582,6 +582,55 @@
       [["¿Cuánto te debo de la cena?", "How much do I owe you for dinner?"], ["Veinte. Las cuentas claras y el chocolate espeso.", "Twenty. Short reckonings make long friends."]],
       [["Antes de empezar el negocio, firmamos todo.", "Before starting the business, we signed everything."], ["Las cuentas claras y el chocolate espeso.", "Keep the money side clear."]],
       [["Apunta quién pagó cada cosa.", "Write down who paid for what."], ["Sí: las cuentas claras y el chocolate espeso.", "Yes: clear accounts make good friends."]]],
-      "Spanish hot chocolate should be thick enough to stand a churro in; money matters, by contrast, should be clear.", "Short reckonings make long friends")
+      "Spanish hot chocolate should be thick enough to stand a churro in; money matters, by contrast, should be clear.", "Short reckonings make long friends"),
+    S(97, "Estar en la edad del pavo", "To be at the turkey's age", "To be at the awkward teenage stage",
+      ["To be very old", "To love Christmas", "To be greedy"], [
+      [["Mi hijo no me habla y se encierra en su cuarto.", "My son won't talk to me and shuts himself in his room."], ["Está en la edad del pavo.", "He's at that awkward age."]],
+      [["Todo le da vergüenza.", "Everything embarrasses her."], ["Normal, la edad del pavo.", "Normal, she's a teenager."]],
+      [["Yo en la edad del pavo era insoportable.", "As a teenager I was unbearable."], ["Todos lo éramos.", "We all were."]]],
+      "Teenagers were compared to turkeys: clumsy, red-faced and making odd noises as their voices change.", "To be at that awkward age"),
+    S(98, "Comerse el coco", "To eat your coconut", "To overthink, to worry endlessly",
+      ["To be hungry", "To go on holiday", "To be very clever"], [
+      [["¿Y si el jefe está enfadado conmigo?", "What if the boss is angry with me?"], ["No te comas el coco.", "Don't overthink it."]],
+      [["Lleva toda la noche comiéndose el coco.", "He's been brooding all night."], ["Por el examen.", "About the exam."]],
+      [["Me estoy comiendo el coco con este problema.", "I'm racking my brains over this problem."], ["Descansa un poco.", "Take a break."]]],
+      "'Coco', coconut, is a jokey word for the head; you're eating yourself up inside it.", "To overthink things"),
+    S(99, "Tener pájaros en la cabeza", "To have birds in your head", "To be a dreamer with silly ideas",
+      ["To be confused", "To love birds", "To have a headache"], [
+      [["Quiere ser astronauta y estrella del rock.", "He wants to be an astronaut and a rock star."], ["Tiene pájaros en la cabeza.", "His head's in the clouds."]],
+      [["Deja de tener pájaros en la cabeza y estudia.", "Stop daydreaming and study."], ["Vale, mamá.", "OK, Mum."]],
+      [["¿Un castillo en Escocia? Tienes pájaros en la cabeza.", "A castle in Scotland? You're dreaming."], ["Algún día…", "Some day…"]]],
+      "Birds flitting about in your head: thoughts that won't settle.", "To have your head in the clouds"),
+    S(100, "Estar como unas castañuelas", "To be like a pair of castanets", "To be very happy and lively",
+      ["To be very noisy", "To be nervous", "To dance badly"], [
+      [["¿Cómo está la abuela después de la operación?", "How's Grandma after the operation?"], ["Como unas castañuelas.", "As happy as can be."]],
+      [["Con su perro nuevo está como unas castañuelas.", "With his new dog he's over the moon."], ["Qué bonito.", "How lovely."]],
+      [["Aprobé todo, ¡estoy como unas castañuelas!", "I passed everything, I'm thrilled to bits!"], ["¡Enhorabuena!", "Congratulations!"]]],
+      "Castanets click away merrily in flamenco.", "Happy as Larry"),
+    S(101, "Dar la vuelta a la tortilla", "To flip the omelette", "To turn the tables",
+      ["To cook well", "To change your mind", "To make a mess"], [
+      [["Perdíamos dos a cero…", "We were losing two-nil…"], ["…y en diez minutos dimos la vuelta a la tortilla.", "…and in ten minutes we turned it around."]],
+      [["Ahora él manda y ella obedece.", "Now he's in charge and she obeys."], ["Se ha dado la vuelta a la tortilla.", "The tables have turned."]],
+      [["Hay que darle la vuelta a la tortilla.", "We need to turn things around."], ["¿Cómo?", "How?"]]],
+      "A Spanish omelette must be flipped over in the pan: what was underneath ends up on top.", "To turn the tables"),
+    S(102, "Ser más lento que el caballo del malo", "To be slower than the villain's horse", "To be very slow",
+      ["To be lazy", "To be a bad rider", "To be dishonest"], [
+      [["¿Todavía no has terminado?", "Haven't you finished yet?"], ["Eres más lento que el caballo del malo.", "You're slower than a snail."]],
+      [["Este ordenador es más lento que el caballo del malo.", "This computer is painfully slow."], ["Cómprate otro.", "Buy another."]],
+      [["El servicio en ese bar…", "The service in that bar…"], ["…más lento que el caballo del malo.", "…takes forever."]]],
+      "In old westerns the villain's horse never outran the hero's.", "Slower than a snail"),
+    S(103, "Ir de punta en blanco", "To go from tip to white", "To be dressed up to the nines",
+      ["To wear white", "To be very clean", "To be in a hurry"], [
+      [["¿Adónde vas de punta en blanco?", "Where are you going all dressed up?"], ["A una boda.", "To a wedding."]],
+      [["Para la entrevista fue de punta en blanco.", "For the interview he was dressed to the nines."], ["Y le dieron el trabajo.", "And he got the job."]],
+      [["Siempre va de punta en blanco.", "She's always immaculately dressed."], ["Hasta al supermercado.", "Even to the supermarket."]]],
+      "From knights in polished armour ('arnés blanco'), gleaming from the tip of the lance to the white steel.", "Dressed to the nines"),
+    S(104, "Me lo dijo un pajarito", "A little bird told me", "I'm not saying who told me",
+      ["I heard it in the park", "I made it up", "I read it in the news"], [
+      [["¿Cómo sabes que me caso?", "How do you know I'm getting married?"], ["Me lo dijo un pajarito.", "A little bird told me."]],
+      [["¿Quién te contó lo del ascenso?", "Who told you about the promotion?"], ["Un pajarito…", "A little bird…"]],
+      [["Sé que fue tu cumpleaños.", "I know it was your birthday."], ["¿Quién te lo dijo? — Un pajarito.", "Who told you? — A little bird."]]],
+      "Shared across Europe; the Bible (Ecclesiastes 10:20) warns that 'a bird of the air shall carry the voice'.", "A little bird told me")
   ];
+  SS.SAYINGS.es.forEach(p => { if (+p.Id.slice(2) > 96) p.bonus = true; });
 })();

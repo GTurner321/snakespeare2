@@ -273,6 +273,16 @@
         }
       }
 
+      /* ---- a used helper's gold square flies to the letter it lights up (0.45 s) ---- */
+      if (g.zips) for (let i = g.zips.length - 1; i >= 0; i--) {
+        const z = g.zips[i], t = (now - z.t0) / 0.45;
+        if (t >= 1) { g.zips.splice(i, 1); continue; }
+        const e = easeOut(t), x = (z.x0 + (z.x1 - z.x0) * e + 0.5) * S, y = (z.y0 + (z.y1 - z.y0) * e + 0.5) * S - Math.sin(Math.PI * t) * S * 0.6;
+        const w = S * (0.7 - 0.25 * t);
+        ctx.save(); ctx.globalAlpha = 1 - t * 0.3; ctx.fillStyle = C.revealed; ctx.strokeStyle = '#fff'; ctx.lineWidth = S * 0.06;
+        roundRect(ctx, x - w / 2, y - w / 2, w, w, S * 0.16); ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+
       /* ---- helper squares surfacing in the sea: fade in, stay, fade out, rocking gently like something afloat ---- */
       if (g.surf && g.surf.length) for (const h of g.surf) {
         const t = g.elapsed - h.t0, [ti, th, to] = g.surfTimes || [2, 2, 2];
@@ -405,6 +415,7 @@
       if (g.piece === 'bratwurst') return this.pieceWurst(g, now, smp, dist, even, disc);
       if (g.piece === 'chorizo') return this.pieceChorizo(g, now, smp, dist, even, disc);
       if (g.piece === 'car') return this.pieceCar(g, now, smp, dist, rad, disc);
+      if (g.piece === 'fish') return this.pieceFish(g, now, smp, dist, even, disc);
       ctx.fillStyle = '#6b3d12'; ctx.beginPath(); smp.forEach(s => disc(s.x, s.y, rad(s) + S * 0.025)); ctx.fill();
       ctx.fillStyle = gold ? '#e2a64a' : '#c98a3e'; ctx.beginPath(); smp.forEach(s => disc(s.x, s.y, rad(s))); ctx.fill();
       ctx.fillStyle = gold ? '#f4c977' : '#e0a95c'; ctx.beginPath(); smp.forEach(s => { const r = rad(s); disc(s.x + s.uy * r * 0.2, s.y - s.ux * r * 0.2, r * 0.62); }); ctx.fill();
@@ -464,27 +475,81 @@
     // Spanish: a chorizo, deep red with flecks of fat, and now and then a slice cut from it lying on top
     pieceChorizo(g, now, smp, dist, rad, disc) {
       const S = this.S, gold = g.won, ctx = this.ctx;
-      this.sausage(smp, rad, disc, '#4a0d06', gold ? '#b8402a' : '#8e2414', gold ? '#d0623e' : '#ad3a22');
-      ctx.fillStyle = 'rgba(255, 228, 214, 0.75)';
-      for (let k = 0; k < smp.length; k += 2) {
-        const s = smp[k], r = rad(s), h = Math.sin(k * 78.233) * 43758.5453, f = h - Math.floor(h), h2 = Math.sin(k * 12.9898) * 1000, f2 = h2 - Math.floor(h2);
-        if (f < 0.45) continue;
-        ctx.beginPath(); ctx.arc(s.x - s.uy * r * (f2 - 0.5) * 1.3, s.y + s.ux * r * (f2 - 0.5) * 1.3, Math.max(0.8, S * 0.02), 0, Math.PI * 2); ctx.fill();
-      }
-      // on the straights it's cut into slices: a thin cut across the body every so often, with the pale cut face beside it
+      // where it's cut: every so often along the straights (never near the ends)
       const straight = k => { const a = smp[Math.max(0, k - 6)], b = smp[Math.min(smp.length - 1, k + 6)], c = smp[k]; return a.ux * b.ux + a.uy * b.uy > 0.995 && a.ux * c.ux + a.uy * c.uy > 0.995; };
-      for (let next = S * 0.3, k = 0; k < smp.length; k++) {
-        const sm = smp[k]; if (sm.d < next || dist - sm.d < S * 0.3) continue;
+      const cuts = [];
+      for (let next = S * 0.45, k = 0; k < smp.length; k++) {
+        const sm = smp[k]; if (sm.d < next || dist - sm.d < S * 0.45) continue;
         if (!straight(k)) { next = sm.d + S * 0.05; continue; }
-        next = sm.d + S * 0.34;
-        const r = rad(sm) * 0.98, nx = -sm.uy, ny = sm.ux;
-        ctx.lineCap = 'butt';
-        ctx.strokeStyle = 'rgba(40, 8, 4, 0.85)'; ctx.lineWidth = Math.max(1.2, S * 0.035);
-        ctx.beginPath(); ctx.moveTo(sm.x - nx * r, sm.y - ny * r); ctx.lineTo(sm.x + nx * r, sm.y + ny * r); ctx.stroke();
-        ctx.strokeStyle = 'rgba(232, 140, 110, 0.55)'; ctx.lineWidth = Math.max(1, S * 0.025);
-        const fx = sm.x + sm.ux * S * 0.03, fy = sm.y + sm.uy * S * 0.03;
-        ctx.beginPath(); ctx.moveTo(fx - nx * r * 0.9, fy - ny * r * 0.9); ctx.lineTo(fx + nx * r * 0.9, fy + ny * r * 0.9); ctx.stroke();
+        cuts.push(sm); next = sm.d + S * 0.62;
       }
+      // the body in pieces, with a little gap (sea showing) at each cut
+      const gap = S * 0.06, pieces = [[]];
+      smp.forEach(sm => { if (cuts.some(c => Math.abs(c.d - sm.d) < gap)) { if (pieces[pieces.length - 1].length) pieces.push([]); } else pieces[pieces.length - 1].push(sm); });
+      const fleck = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, Math.max(0.8, r), 0, Math.PI * 2); ctx.fill(); };
+      pieces.filter(pc => pc.length).forEach(pc => {
+        this.sausage(pc, rad, disc, '#4a0d06', gold ? '#b8402a' : '#8e2414', gold ? '#d0623e' : '#ad3a22');
+        ctx.fillStyle = 'rgba(255, 228, 214, 0.75)';
+        pc.forEach((sm, k) => {
+          if (k % 2) return;
+          const r = rad(sm), h = Math.sin(sm.d * 7.8233) * 43758.5453, f = h - Math.floor(h), h2 = Math.sin(sm.d * 1.29898) * 1000, f2 = h2 - Math.floor(h2);
+          if (f < 0.45) return;
+          fleck(sm.x - sm.uy * r * (f2 - 0.5) * 1.3, sm.y + sm.ux * r * (f2 - 0.5) * 1.3, S * 0.02);
+        });
+      });
+      // beside each cut, a round slice lies flat: dark rim, red face marbled with fat
+      cuts.forEach((c, i) => {
+        const r = rad(c), side = i % 2 ? 1 : -1, nx = -c.uy * side, ny = c.ux * side;
+        const x = c.x + nx * r * 2.05, y = c.y + ny * r * 2.05, rr = r * 0.92;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(c.uy, c.ux) + 0.4 * side);
+        ctx.fillStyle = 'rgba(20, 30, 40, 0.25)'; ctx.beginPath(); ctx.ellipse(S * 0.02, S * 0.03, rr * 1.05, rr * 0.92, 0, 0, Math.PI * 2); ctx.fill();   // its shadow
+        ctx.fillStyle = '#4a0d06'; ctx.beginPath(); ctx.ellipse(0, 0, rr * 1.05, rr * 0.92, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = gold ? '#cf5a3c' : '#b8361f'; ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.9, rr * 0.78, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 226, 205, 0.85)';
+        [[-0.4, -0.2, 0.13], [0.3, 0.25, 0.11], [0.1, -0.45, 0.09], [-0.15, 0.4, 0.1], [0.5, -0.1, 0.08], [-0.55, 0.15, 0.07]].forEach(([fx, fy, fr]) => fleck(fx * rr, fy * rr * 0.85, fr * rr));
+        ctx.restore();
+      });
+    }
+    // English: a piece of battered fish at the head, golden batter all along, and chips laid beside the straights
+    pieceFish(g, now, smp, dist, rad, disc) {
+      const S = this.S, gold = g.won, ctx = this.ctx;
+      this.sausage(smp, rad, disc, '#8a5418', gold ? '#f0c060' : '#e0a947', gold ? '#fbe39a' : '#f2cd7c');
+      // crispy bumps in the batter
+      ctx.fillStyle = 'rgba(176, 110, 30, 0.45)';
+      smp.forEach((sm, k) => {
+        if (k % 2) return;
+        const r = rad(sm), h = Math.sin(sm.d * 5.731) * 43758.5453, f = h - Math.floor(h), h2 = Math.sin(sm.d * 2.113) * 1000, f2 = h2 - Math.floor(h2);
+        if (f < 0.4) return;
+        ctx.beginPath(); ctx.arc(sm.x - sm.uy * r * (f2 - 0.5) * 1.4, sm.y + sm.ux * r * (f2 - 0.5) * 1.4, Math.max(0.8, S * 0.025), 0, Math.PI * 2); ctx.fill();
+      });
+      // chips: little golden sticks lying beside the straights
+      const straight = k => { const a = smp[Math.max(0, k - 6)], b = smp[Math.min(smp.length - 1, k + 6)], c = smp[k]; return a.ux * b.ux + a.uy * b.uy > 0.995 && a.ux * c.ux + a.uy * c.uy > 0.995; };
+      let n = 0;
+      for (let next = S * 0.5, k = 0; k < smp.length; k++) {
+        const c = smp[k]; if (c.d < next || dist - c.d < S * 0.9) continue;
+        if (!straight(k)) { next = c.d + S * 0.05; continue; }
+        next = c.d + S * 0.55; n++;
+        const r = rad(c), side = n % 2 ? 1 : -1, x = c.x - c.uy * side * r * 1.9, y = c.y + c.ux * side * r * 1.9;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(c.uy, c.ux) + 0.5 * side + Math.sin(n * 3.1) * 0.3);
+        const cl = S * 0.34, cw = S * 0.09;
+        ctx.fillStyle = '#9a6a20'; roundRect(ctx, -cl / 2 - 1, -cw / 2 - 1, cl + 2, cw + 2, cw * 0.4); ctx.fill();
+        ctx.fillStyle = gold ? '#ffe08a' : '#f3cf6a'; roundRect(ctx, -cl / 2, -cw / 2, cl, cw, cw * 0.35); ctx.fill();
+        ctx.restore();
+      }
+      // the fish's head at the front (pointing the way it last went) and its tail at the start
+      const hd = smp[smp.length - 1], ang = g.spinning ? now * 2.2 : (g.lastAngle || Math.atan2(hd.uy, hd.ux));
+      const tl = smp[0], ta = smp.length > 1 ? Math.atan2(smp[1].uy, smp[1].ux) : ang;
+      ctx.save(); ctx.translate(tl.x, tl.y); ctx.rotate(ta);
+      ctx.fillStyle = '#8a5418'; ctx.beginPath(); ctx.moveTo(S * 0.05, 0); ctx.lineTo(-S * 0.3, -S * 0.24); ctx.quadraticCurveTo(-S * 0.2, 0, -S * 0.3, S * 0.24); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = gold ? '#f0c060' : '#e0a947'; ctx.beginPath(); ctx.moveTo(S * 0.02, 0); ctx.lineTo(-S * 0.26, -S * 0.19); ctx.quadraticCurveTo(-S * 0.17, 0, -S * 0.26, S * 0.19); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.save(); ctx.translate(hd.x, hd.y); ctx.rotate(ang);
+      ctx.fillStyle = '#8a5418'; ctx.beginPath(); ctx.ellipse(S * 0.05, 0, S * 0.27, S * 0.23, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = gold ? '#f6cf72' : '#e8b553'; ctx.beginPath(); ctx.ellipse(S * 0.05, 0, S * 0.245, S * 0.205, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(S * 0.14, -S * 0.08, S * 0.06, 0, Math.PI * 2); ctx.fill();   // an eye
+      ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(S * 0.155, -S * 0.08, S * 0.032, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#8a5418'; ctx.lineWidth = Math.max(1, S * 0.025); ctx.beginPath(); ctx.arc(S * 0.22, S * 0.05, S * 0.06, 0.2, 1.4); ctx.stroke();   // a smile
+      ctx.restore();
     }
     // Italian: the Italian flag streaming along the route, a red racing car at its head
     pieceCar(g, now, smp, dist, rad, disc) {

@@ -89,9 +89,11 @@
   const FR_QUIZ_EVERY = 8;                  // Baguettelle: after every 8 sayings, a quick quiz on those 8 (one of them met before)
   const FR_GAP = 5;                         // Baguettelle: a saying doesn't come round again within 5 phrases
   // helper squares that surface in the sea: tap one (or leave it) to reveal a letter of the current word
+  const lc1 = t => !t || /^I\b|^[A-Z]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1);   // not 'I …' or 'OK …'
   const SURF_FIRST = 10;                     // the first surfaces 10 s into play
   const SURF_IN = 4, SURF_HOLD = 8, SURF_OUT = 2;   // fade in, stay, fade out (seconds); tappable throughout
-  const SURF_MAX = 5;                        // five helpers float round each island; one used is gone for that phrase
+  const SURF_MAX = 11;                       // about a dozen float round each island, so one is always in reach…
+  const SURF_USES = 5;                       // …but only five can be used: the fifth takes all the rest away
   const SURF_REST = [1, 5];                  // after sinking, a helper rests 1–5 s and surfaces somewhere else
   const SURF_START = [2, 12];                // each first surfaces at its own time in the first seconds (not in step)
   const HELPER_BONUS = 5, CLEAN_BONUS = 1;   // +5 for using no helpers (one less for each used); +1 for no wrong turns
@@ -379,7 +381,7 @@
       this.status = 'intro';
       this.introT = 0;
       this.elapsed = 0;
-      this.nowPlaying = SS.Audio.randomise(this.french ? (this.sayLang() === 'fr' ? 'fr' : this.sayLang()) : 'en');   // a different tune and instrument for each phrase
+      this.nowPlaying = SS.Audio.randomise(this.tuneFamily());   // a different tune and instrument for each phrase
       this.introView = this.islandView();
       this.board.setZoom(this.introView.zoom);
       this.board.snapTo(this.introView.x, this.introView.y);
@@ -387,6 +389,8 @@
       this.updateHUD(true);
     },
 
+    // skip the rest of the opening glide and start the game now (the view lands where it would have)
+    endIntro() { if (this.status !== 'intro') return; this.introT = INTRO_HOLD + INTRO_ZOOM + 1; this.runIntro(0); },
     runIntro(dt) {
       if ($('#modal').classList.contains('open')) return;   // hold while a scroll is showing
       this.introT += dt;
@@ -990,10 +994,11 @@
       let drag = null, pinch = null;
       const B = this.board;
       const mid = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
-      const canLook = () => this.status !== 'intro' && !$('#modal').classList.contains('open');
+      const canLook = () => !$('#modal').classList.contains('open');
       cv.addEventListener('pointerdown', e => {
         e.preventDefault();
         SS.Audio.unlock();
+        if (this.status === 'intro' && !$('#modal').classList.contains('open')) this.endIntro();   // no waiting for the glide
         if (!canLook()) return;
         try { cv.setPointerCapture(e.pointerId); } catch (err) {}
         pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -1041,6 +1046,7 @@
           return;
         }
         const k = e.key;
+        if (this.status === 'intro' && /^Arrow|^[wasdWASD]$/.test(k)) this.endIntro();
         if (k === 'ArrowUp' || k === 'w' || k === 'W') this.arrow(0, -1);
         else if (k === 'ArrowDown' || k === 's' || k === 'S') this.arrow(0, 1);
         else if (k === 'ArrowLeft' || k === 'a' || k === 'A') this.arrow(-1, 0);
@@ -1202,18 +1208,24 @@
     // a helper tapped: a hidden letter of the current word (the next word if this one is all showing), any of them
     // but more often a later one
     takeSurfacer(h) {
+      const T = this.helperTargets();
+      if (!T.length) return;                                           // nothing left to show: it isn't used up
       this.surf = this.surf.filter(x => x !== h);
       if (h.slot) { h.slot.used = true; h.slot.live = null; }          // used: not replaced
       this.surfUsed = true; this.surfCount++;                          // each one used takes a point off the helper bonus
       const now = performance.now() / 1000;
       this.rings.push({ x: h.x, y: h.y, t0: now });
-      const T = this.helperTargets(); if (!T.length) return;
+      if (this.surfCount >= SURF_USES) {                               // the fifth: every other helper sinks at once
+        this.surf.forEach(o => this.rings.push({ x: o.x, y: o.y, t0: now }));
+        this.surf = []; this.helpSlots.forEach(sl => { sl.used = true; sl.live = null; });
+      }
       const w = T.map((_, k) => Math.pow(k + 1, 1.6));                 // later letters weigh more
       let r = Math.random() * w.reduce((a, b) => a + b, 0), pick = T[T.length - 1];
       for (let k = 0; k < T.length; k++) { r -= w[k]; if (r <= 0) { pick = T[k]; break; } }
       const c = this.land.get(this.pathKeys[pick.i]);
       c.revealed = true; c.revealedAt = now;
       this.rings.push({ x: c.x, y: c.y, t0: now });
+      (this.zips = this.zips || []).push({ x0: h.x, y0: h.y, x1: c.x, y1: c.y, t0: now });   // a gold square flies from the helper to the letter
       SS.Audio.good();
     },
     helpersOn() { return true; },
@@ -1433,7 +1445,7 @@
         else {
           if (S.mute) { S.mute = false; SS.Audio.setMute(false); }       // any other button turns sound back on
           if (k === 'music') { S.music = !S.music; SS.Audio.setMusic(S.music); }
-          if (k === 'tune') { this.nowPlaying = SS.Audio.randomise(this.french ? (this.sayLang() === 'fr' ? 'fr' : this.sayLang()) : 'en'); if (!S.music) { S.music = true; SS.Audio.setMusic(true); } }
+          if (k === 'tune') { this.nowPlaying = SS.Audio.randomise(this.tuneFamily()); if (!S.music) { S.music = true; SS.Audio.setMusic(true); } }
           if (k === 'sfx') { S.sfx = !S.sfx; SS.Audio.setSfx(S.sfx); if (S.sfx) SS.Audio.coin(); }
           if (k === 'voice') { S.voice = !S.voice; if (!S.voice) this.bard.stop(); }
         }
@@ -1476,7 +1488,7 @@
     scrollAdd(html, { auto = true, onReveal = null } = {}) {
       const p = document.createElement('div');
       p.className = 'part'; p.innerHTML = html; p._onReveal = onReveal;
-      if (auto) { $('.sheet-inner').appendChild(p); this.fit(); if (onReveal) onReveal(p); }
+      if (auto) { $('.sheet-inner').appendChild(p); this.fit(); this.fitButtons(p); if (onReveal) onReveal(p); }
       else { this.pending.push(p); $('.unroll').hidden = false; }
       return p;
     },
@@ -1486,10 +1498,19 @@
       if (!p) return;
       $('.sheet-inner').appendChild(p);
       $('.unroll').hidden = !this.pending.length;
-      this.fit();
+      this.fit(); this.fitButtons(p);
       if (p._onReveal) p._onReveal(p);
     },
 
+    /* a button's words stay on one line (a <small> line underneath may stand on its own): shrink them if need be */
+    fitButtons(root = $('.sheet-inner')) {
+      requestAnimationFrame(() => root.querySelectorAll('.btn:not(.icon), .chip').forEach(b => {
+        b.style.fontSize = ''; b.classList.add('one-line');
+        let f = parseFloat(getComputedStyle(b).fontSize), n = 0;
+        while (b.scrollWidth > b.clientWidth + 1 && f > 9 && n++ < 20) { f *= 0.93; b.style.fontSize = f + 'px'; }
+      }));
+    },
+    tuneFamily() { return this.french && this.sayLang() !== 'eng' ? this.sayLang() : 'en'; },
     /* size the sheet to its content; if there is not room, roll away the oldest sections */
     fit() {
       requestAnimationFrame(() => {
@@ -1497,7 +1518,8 @@
         const stacked = window.innerWidth <= 640 || isPhone();
         const k = uiScale();                                  // the scroll is enlarged by k on shrunk phone pages
         const portraitH = stacked ? $('.portrait-wrap').getBoundingClientRect().height + 6 : 0;
-        const max = (window.innerHeight - 24 - portraitH) / k - 52 - 8;
+        const ms = getComputedStyle($('#modal')), pad = (parseFloat(ms.paddingTop) || 12) + (parseFloat(ms.paddingBottom) || 12);
+        const max = (window.innerHeight - pad - portraitH) / k - 52 - 8;
         const parts = [...inner.querySelectorAll('.part')];
         parts.forEach(p => p.classList.remove('rolled'));
         // the title: the scroll opens fully and the page scrolls (its foot may start out of view)
@@ -1557,7 +1579,7 @@
       $('#modal').addEventListener('pointerdown', this._introTap);
     },
     showHome({ resumable = false, chooser = false } = {}) {
-      this.settings.game = 'en'; this.saveSettings(); this.loadPurse(); this.updateHUD(true);
+      this.settings.game = 'en'; this.saveSettings(); this.loadPurse(); this.updateHUD(true); this.setTheme();
       this.scrollOpen();
       this.bard.setPersona(PERSONA.en);
       $('#modal').classList.add('home');   // on phones the home scroll leaves the portrait out, for room
@@ -1568,7 +1590,8 @@
       const lv = this.settings.level, all = this.levelQuotes(lv), n = all.filter(p => this.isDone(p)).length;
       const levels = RANKS.map((r, i) => {
         const L = i + 1, locked = L > this.progress.max;
-        return `<button class="lvl${L === lv ? ' on' : ''}" data-level="${L}" ${locked ? 'disabled' : ''} title="${locked ? 'Locked' : r}">
+        const bonus = this.deck().some(p => p.bonus && p.level === L);       // the bonus level, after the last
+        return `<button class="lvl${L === lv ? ' on' : ''}${bonus ? ' bonus' : ''}" data-level="${L}" ${locked ? 'disabled' : ''} title="${locked ? 'Locked' : (bonus ? 'Bonus level · ' : '') + r}">
           <b>${L}</b><span>${locked ? '<i class="fa-solid fa-lock"></i>' : esc(r)}</span></button>`;
       }).join('');
       const midGame = this.status !== 'ready' && this.settings.mode !== 'french';
@@ -1614,6 +1637,7 @@
     /* round icon buttons on the scrolls. A button with a tip explains itself on the first tap (in a pop-up)
        and acts on the second; one without a tip acts at once. */
     iconBtn(name, icon, label, cls = '') {
+      if (name === 'home') cls += ' home-theme';
       return `<button class="btn icon tool ${cls}" data-tool="${name}" aria-label="${esc(label)}" title="${esc(label)}"><i class="fa-solid ${icon}"></i></button>`;
     },
     armIcons(root, spec) {
@@ -1683,11 +1707,9 @@
     L() { return SS.LANGS[this.sayLang()]; },
     deck() { return SS.SAYINGS[this.sayLang()] || SS.FRENCH; },
     // Madame for Baguettelle; the other games have no portrait yet
-    sayPersona() {
-      const fr = this.sayLang() === 'fr';
-      $('#modal').classList.toggle('no-bard', !fr);
-      if (fr) this.bard.setPersona(this.frPersona());
-    },
+    sayPersona() { $('#modal').classList.add('no-bard'); this.setTheme(); },
+    // the game in play, for its home buttons (a faint flag, or Snakespeare's green)
+    setTheme() { const g = this.settings.game; document.body.dataset.game = SS.LANGS[g] ? g : 'en'; },
     frKnown() { return []; },                     // (setting sayings aside is resting; store 'frKnown' is left alone)
     frSeen() { return store.get(this.sk('Seen'), []); },
     frLevelSayings(lv) { return this.deck().filter(p => p.level === lv); },
@@ -1714,7 +1736,8 @@
         : `${Wd.rank} : <b class="rank-name">${esc(R[this.frProgress.max > this.nLevels() ? this.nLevels() - 1 : this.frProgress.max - 1])}</b> · level ${L} · ${roundOf(L)} of ${this.levelSize(L)} traced`;
       const levels = R.map((r, i) => {
         const L = i + 1, locked = L > this.frProgress.max;
-        return `<button class="lvl${L === lv ? ' on' : ''}" data-level="${L}" ${locked ? 'disabled' : ''} title="${locked ? 'Locked' : r}">
+        const bonus = this.deck().some(p => p.bonus && p.level === L);       // the bonus level, after the last
+        return `<button class="lvl${L === lv ? ' on' : ''}${bonus ? ' bonus' : ''}" data-level="${L}" ${locked ? 'disabled' : ''} title="${locked ? 'Locked' : (bonus ? 'Bonus level · ' : '') + r}">
           <b>${L}</b><span>${locked ? '<i class="fa-solid fa-lock"></i>' : esc(r)}</span></button>`;
       }).join('') + (this.frProgress.max > this.nLevels() ? `<button class="lvl tour${lv > this.nLevels() ? ' on' : ''}" data-level="${this.nLevels() + 1}"><b><i class="fa-solid fa-earth-europe"></i></b><span>${esc(Wd.tour)}</span></button>` : '');
       const known = this.frKnown().length;
@@ -1729,7 +1752,7 @@
         <p class="rank">${rankLine(lv)}</p>
         <div class="levels fr-levels">${levels}</div>
         <div class="modes">
-          <button class="btn primary" data-go="frchallenge">${this.flagHTML(lang)} ${esc(Wd.challenge)} <small>· the challenge</small></button>
+          <button class="btn primary" data-go="frchallenge">${this.flagHTML(lang)} ${esc(Wd.challenge)}${lang === 'eng' ? '' : ' <small>· the challenge</small>'}</button>
         </div>
         <div class="home-tools">
           ${tool('games', 'fa-umbrella-beach', 'Phrase Islands')}
@@ -1786,7 +1809,9 @@
         <div class="plays">
           <button class="btn all primary" data-frp="all">All the sayings<small>${this.deck().length} sayings</small></button>
           ${R.slice(0, this.nLevels()).map((r, i) => `<button class="btn" data-frp="${i + 1}">Level ${i + 1} · ${esc(r)}<small>${this.levelSize(i + 1)} sayings</small></button>`).join('')}
-        </div>`);
+        </div>
+        <div class="icon-row">${this.iconBtn('back', 'fa-arrow-left', 'Back')}</div>`);
+      this.armIcons($('.sheet-inner'), { back: { act: () => this.showLangHome(this.sayLang()) } });
       $('.sheet-inner').querySelectorAll('[data-frp]').forEach(b => b.addEventListener('click', () =>
         this.begin('french', { frMode: 'practice', frPractice: b.dataset.frp === 'all' ? 'all' : +b.dataset.frp, sayLang: this.sayLang() }), { once: true }));
     },
@@ -1982,7 +2007,7 @@
       this.scrollOpen();
       document.body.classList.add('quiz-open');
       this.sayPersona();
-      const L = this.L(), fr = this.sayLang() === 'fr', [q0, q1] = L.q;
+      const L = this.L(), fr = this.sayLang() === 'fr', eng = this.sayLang() === 'eng', [q0, q1] = L.q;
       if (!won) { this.frMiss(p.Id); if (!this.frChallenge) (this.frBatch = this.frBatch || []).push(p.Id); }   // missed: it counts as a mistake (and in practice, for the quiz)
       const Q = L.praise, LOST = L.lost;
       if (this.quipLang !== this.sayLang()) { this.quipBag = null; this.quipLang = this.sayLang(); }
@@ -2003,11 +2028,11 @@
         ${promo}${score}
         <p class="retort fr-praise">${esc(quip)}</p>
         <p class="quote fr-quote">${q0}${esc(p.phrase)}${q1}</p>
-        <p class="fr-literal">“${esc(p.literal)}”</p>
+        ${eng ? '' : `<p class="fr-literal">“${esc(p.literal)}”</p>`}
         ${p.isRepeat ? '<p class="fr-aside"><i class="fa-solid fa-rotate"></i> ${esc(this.W().again)}: a saying you have met before.</p>' : ''}
-        <p class="ask">${esc(L.ask)} <small>What does it mean?</small></p>
+        <p class="ask">${esc(L.ask)}${eng ? '' : ' <small>What does it mean?</small>'}</p>
         <div class="choices">${opts.map((o, i) => `<button class="btn" data-opt="${i}">${esc(o.t)}</button>`).join('')}</div>`);
-      const said = [quip, p.phrase, p.literal];                     // praise, the saying, then word for word (still in French)
+      const said = eng ? [quip, p.phrase] : [quip, p.phrase, p.literal];   // praise, the saying, then word for word (still in its language)
       this.frSay(this.promoted ? [`${this.W().promo} ${this.W().now} ${R[this.promoted - 1]}.`, ...said] : said);
       const part = $('.sheet-inner');
       part.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => {
@@ -2020,25 +2045,29 @@
         const scene = this.frScene(p);
         const end = this.scrollAdd(`
           <p class="verdict">${esc(verdict)}</p>
-          <p class="gloss"><span class="fr-again">${q0}${esc(p.phrase)}${q1}</span><b>${esc(p.meaning)}</b></p>
-          <div class="fr-context">${scene.map(([fr, en]) => `<p class="fr-line"><span class="fr">${esc(fr)}</span><span class="en">${esc(en)}</span></p>`).join('')}</div>
+          <p class="gloss"><span class="fr-again">${q0}${esc(p.phrase)}${q1}</span>${eng ? '' : `<span class="lit">“${esc(p.literal)}”, or,</span>`}<b>${esc(eng ? p.meaning : lc1(p.meaning))}</b></p>
+          <div class="fr-context">${scene.map(([fr, en]) => `<p class="fr-line"><span class="fr">${esc(fr)}</span>${en && !eng ? `<span class="en">${esc(en)}</span>` : ''}</p>`).join('')}</div>
           <div class="fr-opts">
-            <button class="chip" data-scene-en><i class="fa-solid fa-language"></i><span>Hear it in English</span></button>
-            <button class="chip" data-scene-again><i class="fa-solid fa-rotate-right"></i><span>Repeat in ${esc(L.lang)}</span></button>
+            ${eng ? '' : '<button class="chip" data-scene-en><i class="fa-solid fa-language"></i><span>Hear it in English</span></button>'}
+            <button class="chip" data-scene-again><i class="fa-solid fa-rotate-right"></i><span>${eng ? 'Hear it again' : `Repeat in ${esc(L.lang)}`}</span></button>
             ${p.origin ? '<button class="chip" data-origin><i class="fa-solid fa-book"></i><span>Origin</span></button>' : ''}
           </div>
-          ${p.origin ? `<div class="fr-origin" hidden><p><b>Where it comes from</b> ${esc(p.origin)}</p>${p.english ? `<p><b>In English</b> <i>${esc(p.english)}</i></p>` : ''}</div>` : ''}
+          ${p.origin ? `<div class="fr-origin" hidden><p><b>Where it comes from</b> ${esc(p.origin)}</p>${p.english && !eng ? `<p><b>In English</b> <i>${esc(p.english)}</i></p>` : ''}</div>` : ''}
           <div class="icon-row">${this.iconBtn('home', 'fa-house', 'Home')}${this.iconBtn('next', 'fa-forward', 'Next phrase', 'primary beckon')}</div>`);
         // the scene in French (Madame) or in English (an English voice): the choice is remembered
         // the scene is read in the game's language; "Hear it in English" reads it in English, "Repeat" in the language again
         const ctx = end.querySelector('.fr-context');
+        const enBtn = end.querySelector('[data-scene-en]');
         const speakScene = (first, en = false) => {
           ctx.classList.toggle('english', en);
-          end.querySelector('[data-scene-en]').classList.toggle('on', en);
+          if (enBtn) enBtn.classList.toggle('on', en);
           const lines = scene.map(([nat, e]) => en ? [e, 'en-GB'] : [nat, L.voice]);
-          this.frSay(first ? [verdict, ...lines] : lines);
+          // first time: the verdict, the saying, then in English what it says word for word "or" what it means
+          const intro = eng ? [verdict, [p.phrase, L.voice], [p.meaning, L.voice]]
+            : [verdict, [p.phrase, L.voice], [`${p.literal}, or, ${lc1(p.meaning)}`, 'en-GB']];
+          this.frSay(first ? [...intro, ...lines] : lines);
         };
-        end.querySelector('[data-scene-en]').addEventListener('click', () => speakScene(false, true));
+        if (enBtn) enBtn.addEventListener('click', () => speakScene(false, true));
         end.querySelector('[data-scene-again]').addEventListener('click', () => speakScene(false, false));
         // the saying's origin, and the nearest English saying
         const oBtn = end.querySelector('[data-origin]'), oBox = end.querySelector('.fr-origin');
@@ -2073,7 +2102,7 @@
         <div class="title-tiles fig-row">${row('ISLANDS', 6)}</div>
         <p class="tagline">Phrases hidden in islands of letters: trace them before the tide takes the shore.</p>
         <div class="game-pick">
-          ${['fr', 'de', 'es', 'it'].map(g => `<button class="btn game-btn lang" data-game="${g}">${this.flagHTML(g)}
+          ${['eng', 'fr', 'de', 'es', 'it'].map(g => `<button class="btn game-btn lang" data-game="${g}">${this.flagHTML(g)}
             <span><b>${SS.LANGS[g].name}</b><small>${SS.LANGS[g].lang} sayings</small></span></button>`).join('')}
           <button class="btn game-btn wide" data-game="en"><span class="tile jewel mini"><i class="fa-solid fa-staff-snake"></i></span>
             <span><b>Snakespeare</b><small>Shakespeare's quotes</small></span></button>
@@ -2081,9 +2110,7 @@
       // full screen: a small button at the top right, off the scroll (shown only on the title screen)
       const sfs = $('#splashFs');
       if (sfs) { sfs.hidden = !this.fsOK; sfs.onclick = () => this.toggleFullscreen(); }
-      const last = SS.LANGS[this.settings.game] ? this.settings.game : 'en';
       $('.sheet-inner').querySelectorAll('[data-game]').forEach(b => {
-        if (b.dataset.game === last) b.classList.add('primary', 'beckon');      // the game played last glows
         b.addEventListener('click', () => {
           // full screen is the standard: choosing a game switches to it where the phone allows (not iPhone Safari)
           if (this.fsOK && !(document.fullscreenElement || document.webkitFullscreenElement)) { try { this.toggleFullscreen(); } catch (e) {} }
@@ -2102,7 +2129,9 @@
       const plays = [...this.plays].sort((a, b) => b.count - a.count);
       this.scrollAdd(`
         <p class="lead"><b>Quote Practice</b>: no glass, no ducats. Which play wilt thou study?</p>
-        <div class="plays">${btn('all', this.phrases.length, 'all primary')}${plays.map(p => btn(p.name, p.count)).join('')}</div>`);
+        <div class="plays">${btn('all', this.phrases.length, 'all primary')}${plays.map(p => btn(p.name, p.count)).join('')}</div>
+        <div class="icon-row">${this.iconBtn('back', 'fa-arrow-left', 'Back')}</div>`);
+      this.armIcons($('.sheet-inner'), { back: { act: () => this.showHome({ resumable: false }) } });
       $('.sheet-inner').querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => this.begin('practice', b.dataset.play), { once: true }));
     },
 
