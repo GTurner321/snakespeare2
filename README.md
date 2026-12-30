@@ -1,4 +1,4 @@
-# Phrase Islands (v52) — Snakespeare & Baguettelle
+# Phrase Islands (v53) — Snakespeare & Baguettelle
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -9,9 +9,9 @@ index.html               page shell
 css/snakespeare.css      all styles
 js/quotes.js             embedded copy of the quote bank (fallback when opened from disk)
 js/lang/fr.js            Baguettelle: 96 French sayings in 12 levels (meanings, wrong meanings, scenes, origins) and Madame's reactions
-js/lang/de.js            Sprichwurst: 50 German sayings
-js/lang/es.js            Dichorizo: 50 Spanish sayings
-js/lang/it.js            Gran Proverbio: 50 Italian sayings
+js/lang/de.js            Sprichwurst: 96 German sayings
+js/lang/es.js            Dichorizo: 96 Spanish sayings
+js/lang/it.js            Gran Proverbio: 96 Italian sayings
 js/langs.js              what each sayings game is: name, voice, piece, colours, its words (coins, levels, quiz lines), level names
 js/data.js               CSV loader + phrase analysis
 js/puzzle.js             path + island generator and the one-route-only solver
@@ -334,3 +334,10 @@ The crosshairs on the bar glide the view back to the snake's head; a second tap 
 - After a saying: "Hear it in English", "Repeat in …" and "Origin" one under another.
 - 20 more sayings each for German, Spanish and Italian (50 each), with wrong meanings, three scenes each, origins and English equivalents.
   Levels: 6 per language (8, 8, 8, 8, 9, 9); the level names spread so the last level is the grandest.
+
+## v53
+
+- German, Spanish and Italian now have 96 sayings each, matching Baguettelle: 12 levels of 8, with all twelve level names.
+  The later levels have the longer, funnier and less familiar ones (e.g. "Mein Name ist Hase, ich weiß von nichts",
+  "Estar más perdido que un pulpo en un garaje", "Ogni scarrafone è bello a mamma sua").
+- Every saying has three wrong meanings, three scenes (never the same one twice running), an origin and an English equivalent.
