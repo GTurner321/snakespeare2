@@ -186,6 +186,126 @@
       [["Sus amigos siempre se meten en líos.", "His friends always get into trouble."], ["Dime con quién andas y te diré quién eres.", "You're known by the company you keep."]],
       [["¿Por qué quieres que me junte con ellos?", "Why do you want me to hang out with them?"], ["Porque son buena gente. Dime con quién andas…", "Because they're good people. Birds of a feather…"]],
       [["Mi perro anda con el gato del vecino.", "My dog hangs around with the neighbour's cat."], ["Por eso duerme todo el día. Dime con quién andas…", "That's why he sleeps all day. You are who you hang out with…"]]],
-      "An old proverb, found in Don Quixote among many others.", "A man is known by the company he keeps")
+      "An old proverb, found in Don Quixote among many others.", "A man is known by the company he keeps"),
+    S(31, "Estar hecho polvo", "To be made of dust", "To be exhausted",
+      ["To be very dirty", "To be very old", "To be broken"], [
+      [["¿Qué tal el maratón?", "How was the marathon?"], ["Bien, pero estoy hecho polvo.", "Good, but I'm shattered."]],
+      [["¿Salimos esta noche?", "Shall we go out tonight?"], ["Imposible, estoy hecha polvo.", "No way, I'm worn out."]],
+      [["Has trabajado doce horas.", "You've worked twelve hours."], ["Sí, estoy hecho polvo.", "Yes, I'm dead on my feet."]]],
+      "Ground down to dust, with no strength left to hold together.", "To be shattered"),
+    S(32, "Ser la oveja negra", "To be the black sheep", "To be the odd one out who disappoints the family",
+      ["To be very shy", "To be lucky", "To be the youngest child"], [
+      [["Todos mis primos son médicos…", "All my cousins are doctors…"], ["…y yo toco la guitarra en la calle. Soy la oveja negra.", "…and I busk on the street. I'm the black sheep."]],
+      [["¿Por qué tu tío no viene a las fiestas?", "Why doesn't your uncle come to parties?"], ["Es la oveja negra de la familia.", "He's the black sheep of the family."]],
+      [["Siempre me castigan a mí.", "I'm always the one who gets punished."], ["Porque eres la oveja negra, ja, ja.", "Because you're the black sheep, ha ha."]]],
+      "A black fleece could not be dyed, so a black sheep was worth less than the white flock.", "To be the black sheep"),
+    S(33, "Tener mala leche", "To have bad milk", "To be bad-tempered or spiteful",
+      ["To have a stomach ache", "To be unlucky", "To be a bad cook"], [
+      [["El jefe hoy grita a todos.", "The boss is shouting at everyone today."], ["Tiene muy mala leche por las mañanas.", "He's in a foul mood in the mornings."]],
+      [["Me ha escondido las llaves para fastidiarme.", "He hid my keys to annoy me."], ["¡Qué mala leche!", "How nasty!"]],
+      [["Ese conductor no me dejó pasar.", "That driver didn't let me through."], ["Algunos tienen muy mala leche.", "Some people are just mean."]]],
+      "From the old belief that a child took its character from its wet nurse's milk.", "To be in a foul mood"),
+    S(34, "Ponerse las botas", "To put on your boots", "To eat a lot, or to do very well out of something",
+      ["To go for a long walk", "To get ready for work", "To be very brave"], [
+      [["¿Qué tal la paella de tu abuela?", "How was your grandma's paella?"], ["Riquísima. ¡Me puse las botas!", "Delicious. I stuffed myself!"]],
+      [["Hay barra libre en la boda.", "There's a free bar at the wedding."], ["Pues vamos a ponernos las botas.", "Then let's make the most of it."]],
+      [["Vendió todos los helados en agosto.", "He sold all his ice creams in August."], ["Se puso las botas este verano.", "He made a killing this summer."]]],
+      "Once only the well-off wore leather riding boots; putting them on meant you were doing well.", "To stuff yourself"),
+    S(35, "Pedir peras al olmo", "To ask the elm tree for pears", "To expect the impossible",
+      ["To be very hungry", "To ask for help", "To garden badly"], [
+      [["Quiero que mi gato aprenda a sentarse.", "I want my cat to learn to sit."], ["Eso es pedir peras al olmo.", "You're asking the impossible."]],
+      [["Espero que mi hermano limpie su cuarto.", "I'm hoping my brother will tidy his room."], ["No pidas peras al olmo.", "Don't hold your breath."]],
+      [["¿Un piso céntrico, grande y barato?", "A flat that's central, big and cheap?"], ["¡Eso es pedirle peras al olmo!", "That's asking for the moon!"]]],
+      "An elm will never grow pears, however long you wait.", "To get blood out of a stone"),
+    S(36, "Ser un cero a la izquierda", "To be a zero on the left", "To count for nothing",
+      ["To be bad at maths", "To be left-handed", "To be at the start of a queue"], [
+      [["En las reuniones nadie me escucha.", "No one listens to me in meetings."], ["Te tratan como un cero a la izquierda.", "They treat you as if you don't count."]],
+      [["¿Y tu opinión?", "And your opinion?"], ["Aquí soy un cero a la izquierda.", "Around here I'm a nobody."]],
+      [["El nuevo jugador nunca recibe el balón.", "The new player never gets the ball."], ["Es un cero a la izquierda en el equipo.", "He's a nobody in the team."]]],
+      "A zero to the left of a number adds nothing: 05 is still 5.", "To be a nobody"),
+    S(37, "Tener la sartén por el mango", "To hold the frying pan by the handle", "To be in control",
+      ["To be a good cook", "To be very careful", "To be in trouble"], [
+      [["¿Quién decide en esta empresa?", "Who makes the decisions in this company?"], ["La directora tiene la sartén por el mango.", "The director calls the shots."]],
+      [["Ganamos tres a cero en el descanso.", "We're three-nil up at half time."], ["Tenemos la sartén por el mango.", "We're in control."]],
+      [["En casa, ¿quién manda?", "Who's the boss at home?"], ["Mi madre tiene la sartén por el mango.", "My mother rules the roost."]]],
+      "Whoever holds the handle controls the pan; anyone else gets burned.", "To call the shots"),
+    S(38, "Dormirse en los laureles", "To fall asleep on your laurels", "To stop trying after a success",
+      ["To nap in the garden", "To be very famous", "To win easily"], [
+      [["Aprobé el primer examen con un diez.", "I got full marks in the first exam."], ["Bien, pero no te duermas en los laureles.", "Good, but don't rest on your laurels."]],
+      [["El equipo ganó la liga y luego perdió todo.", "The team won the league then lost everything."], ["Se durmieron en los laureles.", "They rested on their laurels."]],
+      [["Mi tienda va muy bien.", "My shop's doing very well."], ["Pues sigue así, sin dormirte en los laureles.", "Keep it up, and don't get complacent."]]],
+      "Winners in ancient Greece and Rome were crowned with laurel; sleeping on them means living on old glory.", "To rest on your laurels"),
+    S(39, "Hacer la vista gorda", "To make your sight fat", "To pretend not to notice",
+      ["To need glasses", "To stare rudely", "To eat too much"], [
+      [["El profesor vio que copiaba…", "The teacher saw him copying…"], ["…pero hizo la vista gorda.", "…but turned a blind eye."]],
+      [["Mi perro duerme en el sofá.", "My dog sleeps on the sofa."], ["Y tú haces la vista gorda.", "And you look the other way."]],
+      [["El guardia no dijo nada del aparcamiento.", "The guard said nothing about the parking."], ["Hizo la vista gorda, por suerte.", "Luckily he turned a blind eye."]]],
+      "'Gorda' here means thick and blurry: eyes that choose not to see clearly.", "To turn a blind eye"),
+    S(40, "Ojos que no ven, corazón que no siente", "Eyes that don't see, heart that doesn't feel", "What you don't know can't hurt you",
+      ["Love is blind", "Seeing is believing", "Close your eyes to sleep"], [
+      [["¿Le digo a mamá que rompí su taza?", "Shall I tell Mum I broke her cup?"], ["Ojos que no ven, corazón que no siente…", "What she doesn't know won't hurt her…"]],
+      [["No mires las noticias antes de dormir.", "Don't watch the news before bed."], ["Tienes razón: ojos que no ven, corazón que no siente.", "You're right: out of sight, out of mind."]],
+      [["¿Sabe tu novia que gastaste tanto?", "Does your girlfriend know you spent so much?"], ["No. Ojos que no ven, corazón que no siente.", "No. What the eye doesn't see…"]]],
+      "An old Spanish proverb, close to the English 'what the eye doesn't see, the heart doesn't grieve over'.", "What the eye doesn't see, the heart doesn't grieve over"),
+    S(41, "Del dicho al hecho hay mucho trecho", "From the saying to the deed there's a long way", "It's easier said than done",
+      ["Promises are always kept", "Long journeys are tiring", "Actions are quick"], [
+      [["Mañana empiezo a correr todos los días.", "Tomorrow I start running every day."], ["Del dicho al hecho hay mucho trecho.", "Easier said than done."]],
+      [["El alcalde prometió un parque nuevo.", "The mayor promised a new park."], ["Ya veremos. Del dicho al hecho hay mucho trecho.", "We'll see. Talk is cheap."]],
+      [["Voy a aprender chino este año.", "I'm going to learn Chinese this year."], ["Del dicho al hecho hay mucho trecho…", "That's easier said than done…"]]],
+      "A rhyming proverb ('dicho', 'hecho', 'trecho'): saying is short, doing is a long road.", "Easier said than done"),
+    S(42, "Tirar la casa por la ventana", "To throw the house out of the window", "To spend lavishly",
+      ["To move house", "To have a big argument", "To clean thoroughly"], [
+      [["¡Langosta y champán para todos!", "Lobster and champagne for everyone!"], ["Has tirado la casa por la ventana.", "You've really pushed the boat out."]],
+      [["¿Cómo fue la boda de tu prima?", "How was your cousin's wedding?"], ["Tiraron la casa por la ventana.", "They spared no expense."]],
+      [["Para mi cumpleaños vamos a un restaurante caro.", "For my birthday we're going to an expensive restaurant."], ["¡Vaya, tiramos la casa por la ventana!", "Wow, we're splashing out!"]]],
+      "Said to come from lottery winners in the 1700s who threw their old furniture out of the window.", "To push the boat out"),
+    S(43, "Cría cuervos y te sacarán los ojos", "Raise crows and they'll peck your eyes out", "Those you help may turn against you",
+      ["Birds are dangerous", "Look after your eyesight", "Farm work is hard"], [
+      [["Le enseñé todo y ahora me quita los clientes.", "I taught him everything and now he steals my customers."], ["Cría cuervos y te sacarán los ojos.", "That's gratitude for you."]],
+      [["Ayudé a mi compañero y luego me criticó al jefe.", "I helped my colleague and then he criticised me to the boss."], ["Cría cuervos…", "Bite the hand that feeds…"]],
+      [["Los niños mimados no respetan a nadie.", "Spoilt children respect no one."], ["Sí: cría cuervos y te sacarán los ojos.", "Yes: you reap what you sow."]]],
+      "A medieval proverb, often linked to a story of a man who raised a crow that pecked out his eyes.", "To bite the hand that feeds you"),
+    S(44, "Ser más bueno que el pan", "To be better than bread", "To be very kind",
+      ["To be very tasty", "To be good at baking", "To be well behaved at meals"], [
+      [["Tu abuelo siempre ayuda a todos.", "Your grandpa always helps everyone."], ["Es más bueno que el pan.", "He's as good as gold."]],
+      [["¿Cómo es tu nuevo compañero de piso?", "What's your new flatmate like?"], ["Encantador, más bueno que el pan.", "Lovely, a real sweetheart."]],
+      [["Ese perro nunca muerde.", "That dog never bites."], ["Es más bueno que el pan.", "He's a big softie."]]],
+      "Bread was the most basic, trusted good thing on every table.", "To be as good as gold"),
+    S(45, "Estar en el quinto pino", "To be at the fifth pine tree", "To be very far away",
+      ["To be lost in a forest", "To be in fifth place", "To be on holiday"], [
+      [["¿Dónde está el nuevo estadio?", "Where's the new stadium?"], ["En el quinto pino. Hay que ir en coche.", "Miles away. You have to drive."]],
+      [["Mi oficina está en el quinto pino.", "My office is in the middle of nowhere."], ["¿Cuánto tardas en llegar?", "How long does it take you to get there?"]],
+      [["¿Vamos andando al restaurante?", "Shall we walk to the restaurant?"], ["No, está en el quinto pino.", "No, it's way out in the sticks."]]],
+      "Madrid's Paseo del Prado once had five pine trees in a row; the fifth was the furthest from town.", "In the middle of nowhere"),
+    S(46, "Agarrar el toro por los cuernos", "To grab the bull by the horns", "To face a problem head-on",
+      ["To be very strong", "To go to a bullfight", "To lose your temper"], [
+      [["Tengo que hablar con mi jefe del sueldo.", "I need to talk to my boss about my pay."], ["Agarra el toro por los cuernos y hazlo hoy.", "Take the bull by the horns and do it today."]],
+      [["Llevamos meses sin hablar de esto.", "We've gone months without discussing this."], ["Hay que agarrar el toro por los cuernos.", "We have to face it head-on."]],
+      [["El examen de conducir me da miedo.", "The driving test scares me."], ["Agarra el toro por los cuernos y apúntate.", "Grab the bull by the horns and sign up."]]],
+      "Facing a charging bull from the front, rather than running away.", "To take the bull by the horns"),
+    S(47, "A otro perro con ese hueso", "To another dog with that bone", "I don't believe you",
+      ["Feed the dogs fairly", "Share what you have", "Give it to someone who needs it"], [
+      [["El perro se comió mis deberes.", "The dog ate my homework."], ["¡A otro perro con ese hueso!", "Pull the other one!"]],
+      [["Llegué tarde porque salvé a un gatito.", "I was late because I rescued a kitten."], ["A otro perro con ese hueso.", "Tell that to someone else."]],
+      [["Este coche nunca se ha estropeado.", "This car has never broken down."], ["Sí, sí… a otro perro con ese hueso.", "Yeah, right… pull the other one."]]],
+      "Like throwing a bone to a dog that won't take it: go and try that trick on someone else.", "Pull the other one"),
+    S(48, "Tener más cara que espalda", "To have more face than back", "To be extremely cheeky",
+      ["To be two-faced", "To have a big head", "To be very shy"], [
+      [["Me pidió dinero otra vez sin devolverme nada.", "He asked me for money again without paying anything back."], ["¡Tiene más cara que espalda!", "What a nerve!"]],
+      [["Se coló en la fila delante de todos.", "She pushed into the queue in front of everyone."], ["Hay que tener más cara que espalda.", "Talk about cheek."]],
+      [["Se comió mi bocadillo y dijo que era suyo.", "He ate my sandwich and said it was his."], ["Ese tiene más cara que espalda.", "He's got some brass neck."]]],
+      "In Spanish 'cara' (face) also means cheek or nerve; this person has more of it than body.", "To have a brass neck"),
+    S(49, "Ver las orejas al lobo", "To see the wolf's ears", "To realise danger is close",
+      ["To go hunting", "To hear strange noises", "To be scared of animals"], [
+      [["Casi me despiden el mes pasado.", "I was nearly sacked last month."], ["Le viste las orejas al lobo. Ahora trabaja más.", "That was a close call. Work harder now."]],
+      [["Tras el susto, dejó de fumar.", "After the scare, he stopped smoking."], ["Le vio las orejas al lobo.", "He saw the writing on the wall."]],
+      [["El río subió hasta la puerta.", "The river rose up to the door."], ["Ahí vimos las orejas al lobo.", "That's when we saw the danger coming."]]],
+      "A shepherd who glimpses a wolf's ears knows the rest of the wolf is near.", "To see the writing on the wall"),
+    S(50, "No hay dos sin tres", "There's no two without three", "Things that happen twice will happen a third time",
+      ["Three is a crowd", "Never trust a pair", "Count to three before acting"], [
+      [["Se me ha roto otro vaso.", "I've broken another glass."], ["No hay dos sin tres. ¡Cuidado!", "Bad luck comes in threes. Careful!"]],
+      [["Hemos ganado dos partidos seguidos.", "We've won two matches in a row."], ["Pues no hay dos sin tres.", "Then let's make it three."]],
+      [["Es la segunda vez que llegas tarde.", "That's the second time you've been late."], ["Y no hay dos sin tres…", "And these things come in threes…"]]],
+      "An old belief, shared in Italian and French, that events come in threes.", "Things come in threes")
   ];
 })();

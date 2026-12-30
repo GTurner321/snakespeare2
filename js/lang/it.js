@@ -186,6 +186,126 @@
       [["Perché ti alzi alle cinque?", "Why do you get up at five?"], ["Il mattino ha l'oro in bocca.", "The early bird catches the worm."]],
       [["Il fornaio comincia alle quattro.", "The baker starts at four."], ["Il mattino ha l'oro in bocca.", "The early bird catches the worm."]],
       [["Alzati! Il mattino ha l'oro in bocca!", "Get up! The early bird catches the worm!"], ["E la sera ha il letto in bocca.", "And the evening has bed in its mouth."]]],
-      "From the Latin 'Aurora habet aurum in ore', the same root as the German 'Morgenstund hat Gold im Mund'.", "The early bird catches the worm")
+      "From the Latin 'Aurora habet aurum in ore', the same root as the German 'Morgenstund hat Gold im Mund'.", "The early bird catches the worm"),
+    S(31, "Essere una buona forchetta", "To be a good fork", "To love eating and eat a lot",
+      ["To have good table manners", "To be a good cook", "To be useful"], [
+      [["Tuo zio ha preso tre piatti di pasta!", "Your uncle had three plates of pasta!"], ["Eh, è una buona forchetta.", "Well, he loves his food."]],
+      [["Cosa cucino per Marco?", "What shall I cook for Marco?"], ["Tanto, è una buona forchetta.", "Lots, he's a hearty eater."]],
+      [["Il bambino ha finito tutto?", "Has the little one finished everything?"], ["Sì, è proprio una buona forchetta!", "Yes, he's a real trencherman!"]]],
+      "A fork that's always busy belongs to someone who loves their food.", "To be a hearty eater"),
+    S(32, "Avere la puzza sotto il naso", "To have a stink under your nose", "To be snooty",
+      ["To have a cold", "To be very nosy", "To smell bad"], [
+      [["La nuova vicina non saluta mai.", "The new neighbour never says hello."], ["Ha la puzza sotto il naso.", "She's stuck-up."]],
+      [["Non mangia mai al bar con noi.", "He never eats at the café with us."], ["Ha un po' la puzza sotto il naso.", "He's a bit of a snob."]],
+      [["Quel ristorante tratta male i clienti.", "That restaurant treats customers badly."], ["Sì, i camerieri hanno la puzza sotto il naso.", "Yes, the waiters are snooty."]]],
+      "A snob turns up their nose as if everyone around them smells.", "To look down your nose"),
+    S(33, "Cadere dalle nuvole", "To fall from the clouds", "To be completely taken by surprise",
+      ["To have a bad accident", "To be daydreaming", "To be very lucky"], [
+      [["Domani c'è l'esame!", "The exam is tomorrow!"], ["Cosa? Cado dalle nuvole!", "What? This is news to me!"]],
+      [["Quando gli ho detto della festa, è caduto dalle nuvole.", "When I told him about the party, he was dumbfounded."], ["Non sapeva niente?", "He didn't know anything?"]],
+      [["Non fare finta di cadere dalle nuvole.", "Don't pretend you had no idea."], ["Ma davvero non lo sapevo!", "But I really didn't know!"]]],
+      "Like someone dropping to earth from the sky, with no idea of what's been happening below.", "To be caught off guard"),
+    S(34, "Gatta ci cova", "A cat is brooding on it", "Something fishy is going on",
+      ["Someone is lazy", "There's a pet in the house", "Something is about to hatch"], [
+      [["I bambini sono troppo silenziosi…", "The children are too quiet…"], ["Qui gatta ci cova.", "Something's up."]],
+      [["Un'auto nuova a metà prezzo?", "A new car at half price?"], ["Gatta ci cova.", "I smell a rat."]],
+      [["Il capo è stranamente gentile oggi.", "The boss is strangely nice today."], ["Mmh, gatta ci cova.", "Hmm, something's going on."]]],
+      "A cat sitting very still may be hiding something underneath it.", "I smell a rat"),
+    S(35, "Non è farina del tuo sacco", "It's not flour from your own sack", "It's not your own work",
+      ["It's not your business", "It's not good enough", "You're not a baker"], [
+      [["Ecco il mio tema!", "Here's my essay!"], ["Bello, ma non è farina del tuo sacco.", "Nice, but it's not your own work."]],
+      [["Questa idea è geniale!", "This idea is brilliant!"], ["Confessa, non è farina del tuo sacco.", "Come on, you didn't think of that."]],
+      [["Ha copiato il progetto da internet.", "He copied the project off the internet."], ["Si vede che non è farina del suo sacco.", "You can tell it isn't his own work."]]],
+      "A miller kept each customer's flour in their own sack; flour from someone else's sack wasn't yours.", "It's not your own work"),
+    S(36, "Mettere il carro davanti ai buoi", "To put the cart in front of the oxen", "To do things in the wrong order",
+      ["To work on a farm", "To be very slow", "To be in charge"], [
+      [["Ho già scelto il vestito per la laurea.", "I've already picked my graduation outfit."], ["Ma devi ancora fare gli esami! Non mettere il carro davanti ai buoi.", "But you've still got exams! Don't put the cart before the horse."]],
+      [["Compriamo i mobili prima della casa?", "Shall we buy furniture before the house?"], ["No, è mettere il carro davanti ai buoi.", "No, that's the wrong way round."]],
+      [["Abbiamo stampato i biglietti, ma non c'è un locale.", "We've printed the tickets but there's no venue."], ["Avete messo il carro davanti ai buoi!", "You've put the cart before the horse!"]]],
+      "Oxen must pull the cart; put the cart in front and nothing moves.", "To put the cart before the horse"),
+    S(37, "Essere al settimo cielo", "To be in the seventh heaven", "To be extremely happy",
+      ["To live on a high floor", "To be very proud", "To be dreaming"], [
+      [["Hai saputo? Giulia si sposa!", "Have you heard? Giulia's getting married!"], ["Sì, è al settimo cielo.", "Yes, she's over the moon."]],
+      [["Com'è andato il colloquio?", "How did the interview go?"], ["Mi hanno preso! Sono al settimo cielo!", "They took me! I'm on cloud nine!"]],
+      [["La squadra ha vinto lo scudetto.", "The team won the league."], ["I tifosi sono al settimo cielo.", "The fans are in seventh heaven."]]],
+      "In medieval astronomy the heavens were layered spheres; the highest was closest to God.", "To be on cloud nine"),
+    S(38, "Avere le mani bucate", "To have holes in your hands", "To spend money too easily",
+      ["To be clumsy", "To be hurt", "To be very generous with time"], [
+      [["Ho già finito lo stipendio.", "I've already spent my whole salary."], ["Hai proprio le mani bucate!", "Money burns a hole in your pocket!"]],
+      [["Mia sorella compra scarpe ogni settimana.", "My sister buys shoes every week."], ["Ha le mani bucate.", "She's a big spender."]],
+      [["Non dare la carta di credito a Paolo.", "Don't give Paolo the credit card."], ["Giusto, ha le mani bucate.", "Right, money slips through his fingers."]]],
+      "Money runs straight through hands that have holes in them.", "Money burns a hole in your pocket"),
+    S(39, "Fare il passo più lungo della gamba", "To take a step longer than your leg", "To take on more than you can manage",
+      ["To walk very fast", "To trip over", "To be ambitious in sport"], [
+      [["Ha comprato una Ferrari a rate.", "He bought a Ferrari on instalments."], ["Ha fatto il passo più lungo della gamba.", "He bit off more than he could chew."]],
+      [["Mi iscrivo a tre corsi e lavoro a tempo pieno.", "I'm signing up for three courses and working full time."], ["Non fare il passo più lungo della gamba.", "Don't overstretch yourself."]],
+      [["Il ristorante ha aperto altre cinque sedi.", "The restaurant opened five more branches."], ["E ora è in crisi: passo più lungo della gamba.", "And now it's in trouble: it overreached."]]],
+      "A stride longer than your leg can manage ends with you on the ground.", "To bite off more than you can chew"),
+    S(40, "Chi la fa l'aspetti", "Whoever does it should expect it", "What goes around comes around",
+      ["Patience is rewarded", "Always wait your turn", "Hard work pays off"], [
+      [["Mi ha fatto uno scherzo e ora gliene faccio uno io.", "He played a trick on me and now I'm playing one on him."], ["Chi la fa l'aspetti!", "What goes around comes around!"]],
+      [["Rideva di tutti, ora tutti ridono di lui.", "He laughed at everyone; now everyone's laughing at him."], ["Chi la fa l'aspetti.", "He had it coming."]],
+      [["Mi ha rubato il posto e ora gliel'hanno rubato a lei.", "She stole my seat and now someone's stolen hers."], ["Chi la fa l'aspetti!", "Serves her right!"]]],
+      "Whoever plays a trick ('la fa') should expect the same back ('l'aspetti').", "What goes around comes around"),
+    S(41, "Il diavolo fa le pentole ma non i coperchi", "The devil makes the pots but not the lids", "Wrongdoing always comes out in the end",
+      ["Cooking is hard work", "Bad workmen blame their tools", "Always finish what you start"], [
+      [["Ha mentito per mesi, poi l'hanno scoperto.", "He lied for months, then he was found out."], ["Il diavolo fa le pentole ma non i coperchi.", "The truth always comes out."]],
+      [["Pensava di non essere visto…", "He thought nobody saw him…"], ["…ma il diavolo fa le pentole ma non i coperchi.", "…but you can't hide it forever."]],
+      [["Hanno trovato le caramelle sotto il letto.", "They found the sweets under the bed."], ["Il diavolo fa le pentole…", "You always get found out…"]]],
+      "The devil can help you cook up a scheme, but gives you no lid to hide it with.", "The truth will out"),
+    S(42, "Tra il dire e il fare c'è di mezzo il mare", "Between saying and doing there's the sea", "It's easier said than done",
+      ["Travel by sea is slow", "Promises are easy to keep", "Talk before you act"], [
+      [["Da domani mi alzo alle sei.", "From tomorrow I'm getting up at six."], ["Tra il dire e il fare c'è di mezzo il mare.", "Easier said than done."]],
+      [["Il sindaco ha promesso nuove strade.", "The mayor has promised new roads."], ["Tra il dire e il fare…", "Talk is cheap…"]],
+      [["Imparerò a suonare il violino in un mese.", "I'll learn the violin in a month."], ["Mmh, tra il dire e il fare c'è di mezzo il mare.", "Hmm, that's easier said than done."]]],
+      "A rhyming proverb ('fare', 'mare'): a whole sea lies between a promise and its doing.", "Easier said than done"),
+    S(43, "Sputare il rospo", "To spit out the toad", "To finally say what's bothering you",
+      ["To be rude", "To feel sick", "To tell a lie"], [
+      [["Che cos'hai? Dai, sputa il rospo!", "What's wrong? Come on, out with it!"], ["Va bene: ho rotto la tua bici.", "All right: I broke your bike."]],
+      [["È tutto il giorno che è nervoso.", "He's been on edge all day."], ["Prima o poi sputerà il rospo.", "Sooner or later he'll come clean."]],
+      [["Ho sputato il rospo e ho detto la verità a mia madre.", "I got it off my chest and told my mother the truth."], ["E come l'ha presa?", "And how did she take it?"]]],
+      "A secret sits in your throat like a nasty toad until you spit it out.", "To get it off your chest"),
+    S(44, "Avere un chiodo fisso", "To have a fixed nail", "To have an obsession",
+      ["To be stubborn about DIY", "To have a headache", "To stay in one place"], [
+      [["Parla sempre di calcio.", "He's always talking about football."], ["È il suo chiodo fisso.", "It's his obsession."]],
+      [["Sogno ancora quel viaggio in Giappone.", "I still dream about that trip to Japan."], ["Ormai è un chiodo fisso!", "It's become an obsession!"]],
+      [["Mia figlia vuole un cane da mesi.", "My daughter has wanted a dog for months."], ["Ha un chiodo fisso.", "She's got her heart set on it."]]],
+      "An idea hammered in like a nail, that you can't pull out of your head.", "To have a one-track mind"),
+    S(45, "Essere un pesce fuor d'acqua", "To be a fish out of water", "To feel out of place",
+      ["To be a poor swimmer", "To be very thirsty", "To be in danger"], [
+      [["Com'è stata la festa elegante?", "How was the posh party?"], ["Ero un pesce fuor d'acqua.", "I was a fish out of water."]],
+      [["Il primo giorno nella nuova scuola…", "The first day at the new school…"], ["…mi sentivo un pesce fuor d'acqua.", "…I felt totally out of place."]],
+      [["Mio padre in discoteca?", "My dad at a nightclub?"], ["Un pesce fuor d'acqua!", "A fish out of water!"]]],
+      "A fish out of water flaps helplessly, as people do somewhere they don't belong.", "A fish out of water"),
+    S(46, "Chi si accontenta gode", "Whoever is content is happy", "Be happy with what you have",
+      ["Don't trust easy offers", "Enjoy life while you can", "Laughter is healthy"], [
+      [["Volevo la pizza, ma c'è solo pane e formaggio.", "I wanted pizza, but there's only bread and cheese."], ["Chi si accontenta gode!", "Make the most of it!"]],
+      [["La camera è piccola ma ha la vista sul mare.", "The room is small but has a sea view."], ["Chi si accontenta gode.", "Count your blessings."]],
+      [["Abbiamo pareggiato, non vinto.", "We drew, we didn't win."], ["Un punto è un punto: chi si accontenta gode.", "A point's a point: be grateful."]]],
+      "An everyday proverb: wanting less leaves more room to enjoy what you've got.", "Count your blessings"),
+    S(47, "Fare la scarpetta", "To make the little shoe", "To mop up the sauce with bread",
+      ["To go shopping for shoes", "To dance", "To tidy up"], [
+      [["Che buono questo sugo!", "This sauce is so good!"], ["Allora fai la scarpetta!", "Then mop it up with some bread!"]],
+      [["Al ristorante elegante non si fa la scarpetta.", "You don't wipe your plate at a posh restaurant."], ["A casa della nonna sì, però!", "At Grandma's you do, though!"]],
+      [["Il piatto è pulitissimo.", "The plate is spotless."], ["Ho fatto la scarpetta.", "I wiped it clean with bread."]]],
+      "Probably because the bread, pushed round the plate, scoops up the sauce like a little shoe.", "To wipe your plate clean"),
+    S(48, "Stare con le mani in mano", "To stay with your hands in your hands", "To sit around doing nothing",
+      ["To pray", "To hold hands", "To be very careful"], [
+      [["Tutti lavorano e tu stai con le mani in mano?", "Everyone's working and you're sitting there doing nothing?"], ["Scusa, vengo ad aiutare!", "Sorry, I'll come and help!"]],
+      [["In pensione non riesce a stare con le mani in mano.", "In retirement he can't sit idle."], ["Infatti fa il volontario.", "That's why he volunteers."]],
+      [["Il computer non funziona…", "The computer isn't working…"], ["…e noi stiamo con le mani in mano.", "…and we're twiddling our thumbs."]]],
+      "Hands clasped together are hands that aren't working.", "To twiddle your thumbs"),
+    S(49, "Ride bene chi ride ultimo", "He laughs well who laughs last", "Don't celebrate too early",
+      ["Laughter is the best medicine", "Jokes are funnier late", "Never laugh at others"], [
+      [["Ci hanno battuto all'andata.", "They beat us in the first leg."], ["Ride bene chi ride ultimo!", "He who laughs last laughs longest!"]],
+      [["Tutti ridevano del mio orto.", "Everyone laughed at my vegetable patch."], ["E ora tutti vogliono i tuoi pomodori. Ride bene chi ride ultimo.", "And now everyone wants your tomatoes. Who's laughing now?"]],
+      [["Sei ancora indietro nella gara.", "You're still behind in the race."], ["Ride bene chi ride ultimo.", "It's not over yet."]]],
+      "Shared across Europe: only at the end do you know who has the last laugh.", "He who laughs last laughs best"),
+    S(50, "Non c'è rosa senza spine", "There's no rose without thorns", "Every good thing has its drawbacks",
+      ["Gardens need care", "Beauty is dangerous", "Never pick flowers"], [
+      [["Il lavoro nuovo è bello, ma lontano.", "The new job is great, but far away."], ["Non c'è rosa senza spine.", "Every rose has its thorns."]],
+      [["Abbiamo un cucciolo! Però non dormo più.", "We've got a puppy! But I don't sleep any more."], ["Non c'è rosa senza spine.", "Nothing's perfect."]],
+      [["Vivere al mare è fantastico, tranne d'agosto.", "Living by the sea is great, except in August."], ["Eh, non c'è rosa senza spine.", "Well, there's always a catch."]]],
+      "An ancient image: the loveliest flower comes with thorns.", "Every rose has its thorn")
   ];
 })();

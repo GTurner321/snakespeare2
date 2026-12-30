@@ -135,12 +135,12 @@
       });
     }
 
-    /* one line in the device's voice: a man's British voice where there is one, slower and lower than usual */
+    /* one line in the device's voice: a man's voice (British where there is one), normal speed, slightly deeper */
     playTTS(key, my) {
       const synth = window.speechSynthesis, text = this.textOf && this.textOf(key);
       if (!synth || !text) return Promise.resolve(false);
       return new Promise(res => {
-        const u = new SpeechSynthesisUtterance(text), voice = pickVoice('en-GB', MEN);
+        const u = new SpeechSynthesisUtterance(text), voice = pickMale();
         u.lang = 'en-GB'; if (voice) u.voice = voice;
         u.rate = BARD_RATE; u.pitch = BARD_PITCH;
         let done = false; const end = ok => { if (done) return; done = true; if (this.finish === end) this.finish = null; res(ok); };
@@ -200,10 +200,21 @@
     it: ['Alice', 'Federica', 'Elsa', 'Isabella', 'Paola', 'Google italiano'],
     en: ['Serena', 'Kate', 'Stephanie', 'Martha', 'Google UK English Female', 'Libby', 'Sonia', 'Hazel', 'Susan', 'Maisie', 'Fiona', 'Moira', 'Karen', 'Samantha', 'Zira']
   };
-  // Shakespeare's voice: older and deeper — slower, lower; British men's voices first
+  // Shakespeare's voice: a man's voice at normal speed, a little deeper than usual; British men first, then any English man
   const RECORDED = false;                  // true: use the ElevenLabs clips in assets/voice/ again
-  const BARD_RATE = 0.84, BARD_PITCH = 0.72;
-  const MEN = { en: ['Daniel', 'Arthur', 'Oliver', 'Google UK English Male', 'Ryan', 'George', 'Thomas', 'Alfie', 'Malcolm', 'Gordon', 'Aaron', 'Fred', 'David', 'Mark'] };
+  const BARD_RATE = 1, BARD_PITCH = 0.85;
+  const MEN = { en: ['Daniel', 'Arthur', 'Oliver', 'Google UK English Male', 'Ryan', 'George', 'Thomas', 'Alfie', 'Malcolm', 'Gordon',
+    'gb-x-rjs', 'gb-x-gbb', 'gb-x-gbd', 'Aaron', 'Fred', 'Alex', 'Tom', 'Evan', 'Nathan', 'Rishi', 'Lee', 'David', 'Mark', 'Guy', 'Christopher', 'Eric', 'Brian',
+    'us-x-iol', 'us-x-iom', 'us-x-tpd'] };
+  const FEMALE = /female|woman|serena|kate|stephanie|martha|libby|sonia|hazel|susan|maisie|fiona|moira|karen|samantha|zira|victoria|allison|ava|tessa|veena|catherine|jenny|aria|natasha|gb-x-gba|gb-x-gbc|gb-x-gbg|us-x-sfg|us-x-tpc|us-x-tpf|us-x-iob|us-x-iog/i;
+  function pickMale() {
+    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+    const lg = v => (v.lang || '').toLowerCase().replace('_', '-');
+    const gb = vs.filter(v => lg(v) === 'en-gb'), en = vs.filter(v => lg(v).startsWith('en'));
+    for (const pool of [gb, en]) for (const n of MEN.en) { const v = pool.find(x => x.name.includes(n) || (x.voiceURI || '').includes(n)); if (v) return v; }
+    for (const pool of [gb, en]) { const v = pool.find(x => /\bmale\b/i.test(x.name) && !FEMALE.test(x.name)); if (v) return v; }
+    return gb.find(x => !FEMALE.test(x.name)) || en.find(x => !FEMALE.test(x.name)) || gb[0] || en[0] || null;
+  }
   function pickVoice(lang, names = WOMEN) {
     const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
     const pre = lang.slice(0, 2).toLowerCase();

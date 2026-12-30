@@ -41,8 +41,15 @@
     es: ['Turista', 'Paseante', 'Aprendiz', 'Habitual', 'Vividor', 'Gastrónomo', 'Conocedor', 'Ingenioso', 'Erudito', 'Sabio', 'Maestro', 'Académico'],
     it: ['Turista', 'Passeggiatore', 'Apprendista', 'Cliente fisso', 'Buongustaio', 'Intenditore', 'Conoscitore', "Bell'ingegno", 'Erudito', 'Saggio', 'Maestro', 'Accademico']
   };
-  // levels of eight, in the order the sayings are listed (easiest first); the last level may be shorter
-  ['de', 'es', 'it'].forEach(l => SS.SAYINGS[l].forEach((p, i) => { p.level = Math.floor(i / 8) + 1; }));
+  // levels of eight, in the order the sayings are listed (easiest first); any spare sayings make the last levels nine or ten long
+  ['de', 'es', 'it'].forEach(l => {
+    const list = SS.SAYINGS[l], n = Math.max(1, Math.floor(list.length / 8)), spare = list.length - 8 * n;
+    const size = k => 8 + (k >= n - spare ? 1 : 0) + (spare > n && k >= 2 * n - spare ? 1 : 0);
+    let k = 0, used = 0;
+    list.forEach(p => { if (used >= size(k)) { k++; used = 0; } p.level = Math.min(n, k + 1); used++; });
+    // the level names: spread the dozen so the last level carries the grandest
+    if (n < RANKS[l].length) RANKS[l] = Array.from({ length: n }, (_, i) => RANKS[l][Math.round(i * (RANKS[l].length - 1) / Math.max(1, n - 1))]);
+  });
   SS.LANG_WORDS = W; SS.LANG_RANKS = RANKS;
 
   // each game: name, title colours, the piece, voice, quote marks, and the host's words

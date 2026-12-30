@@ -186,6 +186,126 @@
       [["Er hat gesagt, er war krank, aber wir haben ihn im Kino gesehen.", "He said he was ill, but we saw him at the cinema."], ["Lügen haben kurze Beine.", "Lies don't get you far."]],
       [["Wer hat die Vase kaputt gemacht? — Der Hund!", "Who broke the vase? — The dog!"], ["Wir haben keinen Hund. Lügen haben kurze Beine.", "We don't have a dog. Lies are soon found out."]],
       [["Sag lieber die Wahrheit.", "Better to tell the truth."], ["Ja, Lügen haben kurze Beine.", "Yes, lies never get far."]]],
-      "A lie can't run far before the truth catches up with it.", "The truth will out")
+      "A lie can't run far before the truth catches up with it.", "The truth will out"),
+    S(31, "Die Nase voll haben", "To have your nose full", "To be fed up",
+      ["To have a cold", "To be very curious", "To have eaten too much"], [
+      [["Schon wieder Regen!", "Rain again!"], ["Ich habe die Nase voll vom Wetter.", "I'm fed up with this weather."]],
+      [["Machst du noch Überstunden?", "Are you still doing overtime?"], ["Nein, ich habe die Nase voll davon.", "No, I've had enough of it."]],
+      [["Die Kinder streiten seit einer Stunde.", "The children have been arguing for an hour."], ["Und ich habe langsam die Nase voll!", "And I'm getting fed up!"]]],
+      "Probably from a blocked nose: when it's full, you can't take in any more.", "To be fed up to the back teeth"),
+    S(32, "Kein Blatt vor den Mund nehmen", "To put no leaf in front of your mouth", "To speak your mind",
+      ["To keep a secret", "To eat with your fingers", "To whisper"], [
+      [["Wie fandest du mein Essen?", "What did you think of my cooking?"], ["Ich nehme kein Blatt vor den Mund: zu salzig.", "I'll be honest: too salty."]],
+      [["Oma sagt immer, was sie denkt.", "Grandma always says what she thinks."], ["Ja, sie nimmt kein Blatt vor den Mund.", "Yes, she doesn't mince her words."]],
+      [["Der neue Trainer ist sehr direkt.", "The new coach is very direct."], ["Er nimmt wirklich kein Blatt vor den Mund.", "He really says it like it is."]]],
+      "Old actors are said to have held a leaf before their faces to say bold things without being recognised; whoever needs no leaf speaks openly.", "Not to mince your words"),
+    S(33, "Einen Kater haben", "To have a tomcat", "To have a hangover",
+      ["To own a pet", "To be in a bad mood", "To have scratches"], [
+      [["Warum trägst du eine Sonnenbrille?", "Why are you wearing sunglasses?"], ["Ich habe einen Kater. Die Party war lang.", "I've got a hangover. The party went on for ages."]],
+      [["Kommt Thomas zum Frühstück?", "Is Thomas coming to breakfast?"], ["Nein, er hat einen fürchterlichen Kater.", "No, he's got a terrible hangover."]],
+      [["Trink lieber Wasser.", "Better drink some water."], ["Sonst hast du morgen einen Kater.", "Or you'll have a hangover tomorrow."]]],
+      "Probably student slang from the 1800s: 'Katarrh', a heavy head cold, turned into the similar-sounding 'Kater', a tomcat.", "To be hungover"),
+    S(34, "Das ist nur ein Katzensprung", "That's only a cat's jump", "It's very close by",
+      ["It's very dangerous", "It's over quickly", "It's a small mistake"], [
+      [["Ist der Bahnhof weit?", "Is the station far?"], ["Nein, das ist nur ein Katzensprung.", "No, it's just round the corner."]],
+      [["Sollen wir mit dem Auto fahren?", "Shall we take the car?"], ["Zum Bäcker? Das ist nur ein Katzensprung!", "To the bakery? It's only a stone's throw!"]],
+      [["Wohnt deine Schwester in der Nähe?", "Does your sister live nearby?"], ["Ja, nur einen Katzensprung von hier.", "Yes, just a hop from here."]]],
+      "A cat's leap is short: you can cover the distance in a moment.", "It's a stone's throw away"),
+    S(35, "Schmetterlinge im Bauch haben", "To have butterflies in your tummy", "To be in love",
+      ["To be nervous before a test", "To feel sick", "To be hungry"], [
+      [["Warum lächelst du die ganze Zeit?", "Why are you smiling all the time?"], ["Ich habe Schmetterlinge im Bauch.", "I'm head over heels."]],
+      [["Wie war das Date?", "How was the date?"], ["Wunderbar. Ich habe immer noch Schmetterlinge im Bauch.", "Wonderful. I'm still walking on air."]],
+      [["Er schaut sie die ganze Zeit an.", "He keeps looking at her."], ["Der hat wohl Schmetterlinge im Bauch.", "He must be smitten."]]],
+      "The fluttering feeling of new love; careful, in English 'butterflies' means nerves.", "To be head over heels"),
+    S(36, "Jemandem auf den Keks gehen", "To go on someone's biscuit", "To get on someone's nerves",
+      ["To steal someone's snack", "To visit someone", "To make someone laugh"], [
+      [["Mein Bruder singt den ganzen Tag.", "My brother sings all day."], ["Das geht mir echt auf den Keks.", "It really gets on my nerves."]],
+      [["Hör auf, immer zu fragen!", "Stop asking all the time!"], ["Du gehst mir auf den Keks!", "You're driving me up the wall!"]],
+      [["Diese Werbung kommt alle fünf Minuten.", "That advert comes on every five minutes."], ["Die geht allen auf den Keks.", "It's getting on everyone's nerves."]]],
+      "Twentieth-century slang: 'Keks' is a jokey word for the head, so it's something that gets into your head.", "To get on someone's nerves"),
+    S(37, "Eine Extrawurst bekommen", "To get an extra sausage", "To get special treatment",
+      ["To get a second helping", "To win a prize", "To be very lucky"], [
+      [["Warum darf Paul länger aufbleiben?", "Why is Paul allowed to stay up later?"], ["Er bekommt immer eine Extrawurst!", "He always gets special treatment!"]],
+      [["Kann ich mein Essen ohne Zwiebeln haben?", "Can I have my food without onions?"], ["Na gut, heute bekommst du eine Extrawurst.", "All right, today you get special treatment."]],
+      [["Der Chef ist bei allen gleich streng.", "The boss is equally strict with everyone."], ["Ja, bei ihm bekommt niemand eine Extrawurst.", "Yes, nobody gets favours from him."]]],
+      "A sausage made specially, just for one customer: a treat the others don't get.", "To get special treatment"),
+    S(38, "Perlen vor die Säue werfen", "To throw pearls before the pigs", "To waste good things on people who don't appreciate them",
+      ["To be very generous", "To feed animals", "To lose your jewellery"], [
+      [["Ich habe meinem Bruder Opernkarten geschenkt.", "I gave my brother opera tickets."], ["Er hasst Oper. Das sind Perlen vor die Säue.", "He hates opera. That's pearls before swine."]],
+      [["Soll ich den teuren Wein mitbringen?", "Shall I bring the expensive wine?"], ["Nein, das wären Perlen vor die Säue.", "No, it would be wasted on them."]],
+      [["Er hat ihr ein Gedicht geschrieben…", "He wrote her a poem…"], ["…aber sie hat es nicht einmal gelesen. Perlen vor die Säue.", "…but she didn't even read it. Wasted on her."]]],
+      "From the Bible (Matthew 7:6): 'neither cast ye your pearls before swine'.", "To cast pearls before swine"),
+    S(39, "Hunde, die bellen, beißen nicht", "Dogs that bark don't bite", "People who make threats rarely act on them",
+      ["Be careful of dogs", "Noisy people are dangerous", "Never trust a quiet dog"], [
+      [["Der Nachbar hat wieder geschimpft.", "The neighbour was shouting again."], ["Keine Sorge. Hunde, die bellen, beißen nicht.", "Don't worry. He's all bark and no bite."]],
+      [["Der Chef droht, uns alle zu entlassen!", "The boss is threatening to fire us all!"], ["Ach was. Hunde, die bellen, beißen nicht.", "Oh, come on. Barking dogs don't bite."]],
+      [["Mein großer Bruder schreit immer so.", "My big brother always shouts like that."], ["Aber er tut nichts. Hunde, die bellen, beißen nicht.", "But he never does anything. All bark, no bite."]]],
+      "An old proverb found across Europe, even in Latin: a dog busy barking is not biting.", "All bark and no bite"),
+    S(40, "Der Apfel fällt nicht weit vom Stamm", "The apple doesn't fall far from the trunk", "Children are like their parents",
+      ["Fruit is best fresh", "Families live close together", "Small things matter"], [
+      [["Lisa spielt so gut Klavier wie ihre Mutter.", "Lisa plays the piano as well as her mother."], ["Der Apfel fällt nicht weit vom Stamm.", "Like mother, like daughter."]],
+      [["Sein Vater war auch immer zu spät.", "His father was always late too."], ["Tja, der Apfel fällt nicht weit vom Stamm.", "Well, the apple doesn't fall far from the tree."]],
+      [["Mein Sohn will auch Koch werden.", "My son wants to be a chef too."], ["Der Apfel fällt nicht weit vom Stamm!", "Like father, like son!"]]],
+      "Apples drop close to the tree they grew on, as children grow up close to their parents' ways.", "The apple doesn't fall far from the tree"),
+    S(41, "Aller Anfang ist schwer", "Every beginning is hard", "Starting something new is always difficult",
+      ["Don't begin what you can't finish", "Mornings are difficult", "Never give up"], [
+      [["Ich kann noch gar nicht Gitarre spielen.", "I can't play the guitar at all yet."], ["Geduld. Aller Anfang ist schwer.", "Be patient. Everyone starts somewhere."]],
+      [["Die erste Woche im neuen Job war anstrengend.", "The first week in the new job was tiring."], ["Das ist normal. Aller Anfang ist schwer.", "That's normal. Beginnings are always hard."]],
+      [["Mein Deutsch ist noch so schlecht!", "My German is still so bad!"], ["Aller Anfang ist schwer. Weiter so!", "The first steps are the hardest. Keep going!"]]],
+      "A very old saying, already in Latin: 'omne initium difficile est'.", "The first step is always the hardest"),
+    S(42, "Zwei Fliegen mit einer Klappe schlagen", "To swat two flies with one flap", "To achieve two things with one action",
+      ["To be very quick", "To be cruel", "To fail twice"], [
+      [["Ich gehe zu Fuß zur Arbeit.", "I walk to work."], ["Sport und kein Stau: zwei Fliegen mit einer Klappe.", "Exercise and no traffic: two birds with one stone."]],
+      [["Wir besuchen Oma und gehen danach einkaufen.", "We'll visit Grandma and go shopping afterwards."], ["Gut, so schlagen wir zwei Fliegen mit einer Klappe.", "Good, that kills two birds with one stone."]],
+      [["Ich lerne Spanisch mit spanischen Filmen.", "I learn Spanish with Spanish films."], ["Zwei Fliegen mit einer Klappe!", "Two birds with one stone!"]]],
+      "The 'Klappe' is a fly swatter: one lucky swat gets two flies. The fairy tale of the brave little tailor killed seven at one blow.", "To kill two birds with one stone"),
+    S(43, "Klappe zu, Affe tot", "Lid shut, monkey dead", "That's that, it's all over",
+      ["Be quiet", "Something has gone badly wrong", "The zoo is closed"], [
+      [["Haben wir alles für die Reise?", "Have we got everything for the trip?"], ["Koffer zu – Klappe zu, Affe tot!", "Case shut – that's that, done!"]],
+      [["Und der Vertrag?", "And the contract?"], ["Unterschrieben. Klappe zu, Affe tot.", "Signed. Job done."]],
+      [["Die letzte Prüfung ist geschrieben.", "The last exam is done."], ["Klappe zu, Affe tot. Jetzt Ferien!", "That's that. Holidays now!"]]],
+      "A popular story says it comes from travelling showmen: when their monkey died, the lid of the show-box stayed shut and the show was over.", "Job done, end of story"),
+    S(44, "Mir fällt ein Stein vom Herzen", "A stone falls from my heart", "What a relief",
+      ["I'm heartbroken", "I'm very tired", "I'm falling in love"], [
+      [["Der Arzt sagt, es ist nichts Schlimmes.", "The doctor says it's nothing serious."], ["Da fällt mir ein Stein vom Herzen!", "That's a weight off my mind!"]],
+      [["Du hast die Prüfung bestanden!", "You passed the exam!"], ["Mir fällt ein Stein vom Herzen.", "What a relief."]],
+      [["Der Hund ist wieder da!", "The dog's back!"], ["Gott sei Dank, mir fällt ein Stein vom Herzen.", "Thank goodness, what a relief."]]],
+      "Worry sits on the heart like a heavy stone; when it's gone, the stone drops away.", "A weight off my mind"),
+    S(45, "Das Leben ist kein Ponyhof", "Life isn't a pony farm", "Life isn't always easy",
+      ["Life is too short", "Animals are hard work", "Holidays are over"], [
+      [["Ich will nicht schon wieder früh aufstehen!", "I don't want to get up early again!"], ["Tja, das Leben ist kein Ponyhof.", "Well, life's not a bed of roses."]],
+      [["Warum muss ich die Hausaufgaben machen?", "Why do I have to do my homework?"], ["Weil das Leben kein Ponyhof ist.", "Because life isn't all fun and games."]],
+      [["Mein Chef hat meinen Urlaub abgesagt.", "My boss cancelled my holiday."], ["Das Leben ist eben kein Ponyhof.", "Life's not always a picnic."]]],
+      "Modern German: a pony farm is a little girl's dream holiday, and real life is not that.", "Life is not a bed of roses"),
+    S(46, "Wo ein Wille ist, ist auch ein Weg", "Where there's a will, there's also a way", "If you want something enough, you'll find a way",
+      ["Always make a will", "Every road leads somewhere", "Follow the path"], [
+      [["Ich habe kein Geld für die Reise.", "I don't have money for the trip."], ["Spar ein bisschen. Wo ein Wille ist, ist auch ein Weg.", "Save a little. Where there's a will, there's a way."]],
+      [["Sie hat mit sechzig noch studiert!", "She went to university at sixty!"], ["Wo ein Wille ist, ist auch ein Weg.", "If you want it enough, you'll find a way."]],
+      [["Der Schrank passt nicht durch die Tür.", "The wardrobe won't go through the door."], ["Doch, wo ein Wille ist, ist auch ein Weg!", "Yes it will, where there's a will there's a way!"]]],
+      "Shared with English; found in print since the 1600s.", "Where there's a will, there's a way"),
+    S(47, "Sich wie ein Schneekönig freuen", "To be as pleased as a snow king", "To be absolutely delighted",
+      ["To feel very cold", "To be proud and bossy", "To love winter sports"], [
+      [["Wie hat Max auf das Fahrrad reagiert?", "How did Max react to the bike?"], ["Er hat sich gefreut wie ein Schneekönig.", "He was over the moon."]],
+      [["Endlich Ferien!", "Holidays at last!"], ["Ich freue mich wie ein Schneekönig.", "I'm thrilled to bits."]],
+      [["Oma hat einen Brief von ihrer Enkelin bekommen.", "Grandma got a letter from her granddaughter."], ["Sie freut sich wie ein Schneekönig.", "She's tickled pink."]]],
+      "The 'Schneekönig' is an old name for the wren, a tiny bird that sings cheerfully even in snow.", "To be over the moon"),
+    S(48, "Den Teufel an die Wand malen", "To paint the devil on the wall", "To imagine the worst and so tempt fate",
+      ["To be very artistic", "To blame someone unfairly", "To decorate a house"], [
+      [["Was ist, wenn das Flugzeug abstürzt?", "What if the plane crashes?"], ["Mal nicht den Teufel an die Wand!", "Don't tempt fate!"]],
+      [["Bestimmt regnet es bei der Hochzeit.", "It's bound to rain at the wedding."], ["Mal doch nicht gleich den Teufel an die Wand.", "Don't always expect the worst."]],
+      [["Vielleicht verliere ich meinen Job…", "Maybe I'll lose my job…"], ["Hör auf, den Teufel an die Wand zu malen.", "Stop imagining the worst."]]],
+      "From the old belief that drawing or naming the devil could summon him.", "Don't tempt fate"),
+    S(49, "Viele Köche verderben den Brei", "Many cooks spoil the porridge", "Too many people working on one thing ruin it",
+      ["Big families eat a lot", "Cooking is hard work", "Good food takes time"], [
+      [["Fünf Leute planen die Party.", "Five people are planning the party."], ["Oje. Viele Köche verderben den Brei.", "Oh dear. Too many cooks spoil the broth."]],
+      [["Alle wollen am Plakat mitarbeiten.", "Everyone wants to work on the poster."], ["Lieber nicht. Viele Köche verderben den Brei.", "Better not. Too many cooks."]],
+      [["Die Suppe schmeckt komisch.", "The soup tastes funny."], ["Jeder hat etwas hineingetan. Viele Köche verderben den Brei!", "Everyone put something in. Too many cooks spoil the broth!"]]],
+      "Shared with English since the 1500s: a dish stirred by many hands goes wrong.", "Too many cooks spoil the broth"),
+    S(50, "Tote Hose", "Dead trousers", "Nothing going on at all",
+      ["Something is old-fashioned", "Somebody is very tired", "A big mistake"], [
+      [["Wie ist das Nachtleben hier?", "What's the nightlife like here?"], ["Am Montag? Tote Hose.", "On a Monday? Dead as a doornail."]],
+      [["War viel los im Club?", "Was the club busy?"], ["Nein, total tote Hose.", "No, completely dead."]],
+      [["Im Dorf gibt es nur eine Bäckerei…", "The village only has one bakery…"], ["…und abends ist tote Hose.", "…and in the evenings there's nothing going on."]]],
+      "Twentieth-century slang; its origin is uncertain, but it means somewhere lifeless and dull.", "Dead as a doornail")
   ];
 })();

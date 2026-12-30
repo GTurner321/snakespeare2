@@ -1,4 +1,4 @@
-# Phrase Islands (v51) — Snakespeare & Baguettelle
+# Phrase Islands (v52) — Snakespeare & Baguettelle
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -9,9 +9,9 @@ index.html               page shell
 css/snakespeare.css      all styles
 js/quotes.js             embedded copy of the quote bank (fallback when opened from disk)
 js/lang/fr.js            Baguettelle: 96 French sayings in 12 levels (meanings, wrong meanings, scenes, origins) and Madame's reactions
-js/lang/de.js            Sprichwurst: 30 German sayings
-js/lang/es.js            Dichorizo: 30 Spanish sayings
-js/lang/it.js            Gran Proverbio: 30 Italian sayings
+js/lang/de.js            Sprichwurst: 50 German sayings
+js/lang/es.js            Dichorizo: 50 Spanish sayings
+js/lang/it.js            Gran Proverbio: 50 Italian sayings
 js/langs.js              what each sayings game is: name, voice, piece, colours, its words (coins, levels, quiz lines), level names
 js/data.js               CSV loader + phrase analysis
 js/puzzle.js             path + island generator and the one-route-only solver
@@ -324,3 +324,13 @@ The crosshairs on the bar glide the view back to the snake's head; a second tap 
   No music on the Phrase Islands title (it starts again with a game).
 - Files: the sayings live in `js/lang/` (one file per language) and `js/langs.js` describes each game.
   Adding a language = a new `js/lang/xx.js`, an entry in `js/langs.js`, a script tag, and a few songs.
+
+## v52
+
+- The phrase's glasses now respond to taps (the torn paper lets taps through to the sea, except on the glasses).
+- Glasses buttons are larger everywhere; big text is 1.75× (was 2×); the title tiles no longer push the scroll off the screen.
+- The title page scrolls: the example phrase and island keep the top two fifths, the game list starts below and scrolls up (desktop too).
+- Shakespeare's voice: a man's voice at normal speed, slightly deeper (pitch 0.85). It looks for British men first, then any English man's voice, and avoids women's voices.
+- After a saying: "Hear it in English", "Repeat in …" and "Origin" one under another.
+- 20 more sayings each for German, Spanish and Italian (50 each), with wrong meanings, three scenes each, origins and English equivalents.
+  Levels: 6 per language (8, 8, 8, 8, 9, 9); the level names spread so the last level is the grandest.

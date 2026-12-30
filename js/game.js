@@ -1247,28 +1247,20 @@
     /* phone title screen: space round the edges, then the biggest text that leaves room for a six-row island */
     fitSplash() {
       const root = document.documentElement.style;
-      if (!isPhone() || !$('#modal').classList.contains('splash')) return;
-      // sizes follow the phone's screen, not whatever the browser's bars leave showing, so they're the same in or out of full screen
-      const vw = innerWidth, portrait = screen.height >= screen.width;
-      const screenH = portrait ? screen.height * vw / screen.width : innerHeight;
-      const vh = Math.max(innerHeight, Math.min(screenH, innerHeight * 1.25));
-      const edge = Math.round(Math.min(30, Math.max(16, vh * 0.035)));
-      root.setProperty('--sp-top', `max(${edge}px, env(safe-area-inset-top))`);
-      root.setProperty('--sp-bot', `max(${edge}px, env(safe-area-inset-bottom))`);
-      root.setProperty('--sp-side', Math.round(Math.min(34, Math.max(20, vw * 0.07))) + 'px');
-      // the island: six rows of squares as big as a nine-wide island allows, with a little sea round it
-      const cell = Math.min(40, (vw - 32) / 10), need = 6 * cell + cell * 0.8 + 24;   // + the play's name under the box
-      const stage = $('#modal .stage');
-      for (const k of [1.26, 1.18, 1.1, 1.04, 1, 0.94, 0.88]) {
-        root.setProperty('--sp-k', k); root.setProperty('--sp-ph', Math.min(k, 1.12));
-        // where the scroll's top will be once unrolled (it may still be opening): its rollers plus its text at this size
-        const sheet = $('.sheet'), chrome = stage.offsetHeight - sheet.offsetHeight;
-        const padB = parseFloat(getComputedStyle($('#modal')).paddingBottom) || 0;
-        const top = vh - padB - chrome - $('.sheet-inner').scrollHeight;
-        const band = top - $('#phrasePanel').getBoundingClientRect().bottom;
-        if (band >= need) break;
+      if (!$('#modal').classList.contains('splash')) return;
+      // the example phrase and its island get the top two fifths (at least); the title scroll starts below and the page scrolls
+      if (isPhone()) {
+        const vw = innerWidth;
+        root.setProperty('--sp-side', Math.round(Math.min(34, Math.max(20, vw * 0.07))) + 'px');
+        root.setProperty('--sp-bot', 'max(20px, env(safe-area-inset-bottom))');
+        root.setProperty('--sp-k', 1.1); root.setProperty('--sp-ph', 1.1);
       }
-      requestAnimationFrame(() => { tearPaper($('#phrasePanel'), this.tearSeed); this.frameDemo(); });
+      requestAnimationFrame(() => {
+        const ph = $('#phrasePanel').getBoundingClientRect().bottom;
+        this.splashGap = Math.round(Math.max(innerHeight * 0.42, ph + 190));
+        root.setProperty('--sp-gap', this.splashGap + 'px');
+        tearPaper($('#phrasePanel'), this.tearSeed); this.frameDemo();
+      });
     },
     frameDemo() {
       if (!this.demo) return;
@@ -1276,7 +1268,7 @@
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (const c of this.land.values()) { x0 = Math.min(x0, c.x); y0 = Math.min(y0, c.y); x1 = Math.max(x1, c.x); y1 = Math.max(y1, c.y); }
       const top = $('#phrasePanel').getBoundingClientRect().bottom + 8;
-      const stage = $('#modal .stage'), bottom = (stage ? stage.getBoundingClientRect().top : innerHeight) - 8;
+      const stage = $('#modal .stage'), bottom = (this.splashGap || (stage ? stage.getBoundingClientRect().top : innerHeight)) - 8;
       const h = Math.max(120, bottom - top);
       const zoom = this.board.fitZoom(x1 - x0 + 1.4, y1 - y0 + 1.4, innerWidth - 16, h);
       this.board.setZoom(zoom);
@@ -1508,6 +1500,8 @@
         const max = (window.innerHeight - 24 - portraitH) / k - 52 - 8;
         const parts = [...inner.querySelectorAll('.part')];
         parts.forEach(p => p.classList.remove('rolled'));
+        // the title: the scroll opens fully and the page scrolls (its foot may start out of view)
+        if ($('#modal').classList.contains('splash')) { $('.sheet').style.height = inner.scrollHeight + 'px'; return; }
         let i = 0;
         // (with the reading glasses on, nothing is folded away: the larger text simply scrolls)
         while (!this.settings.bigText && inner.scrollHeight > max && i < parts.length - 1) parts[i++].classList.add('rolled');
@@ -1729,7 +1723,7 @@
       this.scrollAdd(`
         <div class="title-tiles">${tiles}</div>
         <ul class="rules">
-          <li>Start at the <b>emerald square</b> and trace a ${LG.lang} saying, then guess what it means.</li>
+          <li>Start at the <b>emerald square</b> and trace ${/^[AEIOU]/.test(LG.lang) ? "an" : "a"} ${LG.lang} saying, then guess what it means.</li>
           <li>The tide creeps in and the glass runs fast, so be swift for more <b>${esc(Wd.coin)}</b>.</li>
         </ul>
         <p class="rank">${rankLine(lv)}</p>

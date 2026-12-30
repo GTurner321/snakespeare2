@@ -681,11 +681,11 @@ body.quiz-open .sheet-inner [data-tool="home"] { display: none; }
 html.phone .read-btn { width: 34px; height: 34px; font-size: 16px; top: -4px; right: 20px; }
 
 /* reading glasses: running text about twice the size; titles and buttons a third larger (the scroll scrolls) */
-html.big-text .sheet-inner .part > * { zoom: 2; }
+html.big-text .sheet-inner .part > * { zoom: 1.75; }
 html.big-text .sheet-inner .part > :is(.title-tiles, .levels, .modes, .home-tools, .icon-row, .choices, .fr-next, .fr-opts, .plays,
   .game-pick, .promo, .score-line, .splash-btns, .fr-quiz-head, .fr-score, .verdict, .praise, .fr-praise) { zoom: 1.33; }
 html.big-text .sheet-inner .part > .tagline-row { zoom: 1; }
-html.big-text .sheet-inner .part > .tagline-row > .tagline { zoom: 2; }
+html.big-text .sheet-inner .part > .tagline-row > .tagline { zoom: 1.75; }
 html.big-text #modal.splash .sheet-inner .part > * { zoom: 1.5; }
 html.big-text #modal.splash .sheet-inner .part > :is(.title-tiles, .game-pick) { zoom: 1.2; }
 /* the sayings games without a portrait yet */
@@ -723,3 +723,20 @@ html.phone #modal.splash .game-pick .btn.game-btn.lang { padding: calc(5px * var
 .flag-de { background: linear-gradient(180deg, #5d5853 0 33.3%, #c26d6a 33.3% 66.6%, #d6bd78 66.6%); }
 .flag-es { background: linear-gradient(180deg, #c26d6a 0 25%, #dfc37e 25% 75%, #c26d6a 75%); }
 .flag-it { background: linear-gradient(90deg, #7aa684 0 33.3%, #f6f0e0 33.3% 66.6%, #c26d6a 66.6%); }
+
+/* v52 — the title scrolls: the example gets the top of the page, the scroll starts below it and can be scrolled up */
+#modal.splash { overflow-y: auto; overscroll-behavior: contain; align-items: flex-start; padding-top: var(--sp-gap, 42vh); }
+#modal.splash .stage { max-height: none; margin-bottom: 8px; }
+html.phone #modal.splash { padding: var(--sp-gap, 42vh) var(--sp-side, 14px) var(--sp-bot, 16px); }
+/* the panel's glasses can be tapped (the rest of the panel lets taps through to the sea) */
+.phrase-glasses { pointer-events: auto; touch-action: manipulation; }
+/* the glasses: never smaller than a fingertip, and kept inside the scroll's rollers */
+.read-btn { width: 38px; height: 38px; font-size: 18px; top: -6px; right: 26px; }
+html.phone .read-btn { width: 38px; height: 38px; font-size: 18px; top: -6px; right: 24px; }
+.phrase-glasses, html.phone .phrase-glasses { width: 36px; height: 36px; font-size: 17px; }
+/* after a saying: English, Repeat and Origin one under another */
+.fr-opts { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.fr-opts .chip { width: min(100%, 15em); justify-content: center; }
+/* big text: the game's title tiles stay their own size, so they never push the scroll wider than the screen */
+html.big-text .sheet-inner .part > .title-tiles { zoom: 1; }
+.sheet-inner { overflow-x: hidden; }
