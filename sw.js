@@ -5,11 +5,11 @@
    - Voice clips, pictures, fonts and icons: saved the first time they are used, then played from the device.
    After a big update you can change VERSION to clear the old saved copies.
    ========================================================================== */
-const VERSION = 'snakespeare-v50';
+const VERSION = 'snakespeare-v51';
 const CORE = [
   './', 'index.html', 'manifest.json', 'css/snakespeare.css',
   'js/quotes.js', 'js/passages.js', 'js/data.js', 'js/puzzle.js', 'js/audio.js', 'js/bard.js', 'js/board.js', 'js/game.js',
-  'assets/quotes.csv', 'assets/passages.json', 'assets/shakespeare.jpg', 'assets/lafontaine.jpg', 'assets/madame.jpg', 'js/french.js', 'js/sayings.js',
+  'assets/quotes.csv', 'assets/passages.json', 'assets/shakespeare.jpg', 'assets/lafontaine.jpg', 'assets/madame.jpg', 'js/lang/fr.js', 'js/lang/de.js', 'js/lang/es.js', 'js/lang/it.js', 'js/langs.js',
   'assets/icons/icon-192.png', 'assets/icons/icon-512.png'
 ];
 

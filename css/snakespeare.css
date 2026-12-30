@@ -704,3 +704,22 @@ html.big-text #modal.splash .sheet-inner .part > :is(.title-tiles, .game-pick) {
 .game-pick .btn.game-btn.wide { grid-column: 1 / -1; }
 html.phone #modal.splash .game-pick .btn.game-btn.lang { padding: calc(6px * var(--sp-k, 1)) 4px; }
 html.phone #modal.splash .game-pick .flag { width: calc(30px * var(--sp-k, 1)); height: calc(20px * var(--sp-k, 1)); }
+
+/* glasses on the torn-paper phrase: a small round button at its top right (not on the title screen) */
+#phrasePanel { position: relative; }
+.phrase-glasses { position: absolute; top: -6px; right: -6px; width: 28px; height: 28px; border-radius: 50%; z-index: 2;
+  border: 1px solid rgba(138, 98, 56, .45); background: rgba(253, 248, 232, .85); color: #6b4a22; font-size: 13px;
+  display: grid; place-items: center; cursor: pointer; padding: 0; }
+.phrase-glasses.on { background: #3f9f5c; color: #fcf4d6; border-color: #2f7d47; }
+html.phone .phrase-glasses { width: 30px; height: 30px; font-size: 14px; top: -6px; right: -4px; }
+body.demo .phrase-glasses, body.tut-phrase .phrase-glasses { display: none; }
+/* the title: every game on its own row (the names fit at any size) */
+.game-pick { grid-template-columns: 1fr; max-width: 22em; }
+.game-pick .btn.game-btn.lang { flex-direction: row; gap: 10px; padding: 7px 12px; }
+.game-pick .btn.game-btn.lang b { font-size: 1.15em; }
+.game-pick .btn.game-btn.wide { grid-column: auto; }
+html.phone #modal.splash .game-pick .btn.game-btn.lang { padding: calc(5px * var(--sp-k, 1)) 10px; }
+/* softer flags, the same tones as the title tiles */
+.flag-de { background: linear-gradient(180deg, #5d5853 0 33.3%, #c26d6a 33.3% 66.6%, #d6bd78 66.6%); }
+.flag-es { background: linear-gradient(180deg, #c26d6a 0 25%, #dfc37e 25% 75%, #c26d6a 75%); }
+.flag-it { background: linear-gradient(90deg, #7aa684 0 33.3%, #f6f0e0 33.3% 66.6%, #c26d6a 66.6%); }

@@ -1,4 +1,4 @@
-# Phrase Islands (v50) — Snakespeare & Baguettelle
+# Phrase Islands (v51) — Snakespeare & Baguettelle
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -8,13 +8,16 @@ Trace a hidden line of Shakespeare across an island of letters before the tide t
 index.html               page shell
 css/snakespeare.css      all styles
 js/quotes.js             embedded copy of the quote bank (fallback when opened from disk)
-js/sayings.js            Sprichwurst (German), Dichorizo (Spanish), Gran Proverbio (Italian): sayings and each game's words
-js/french.js             Baguettelle: the 80 French sayings in 8 levels (meanings, wrong meanings, scenes) and Madame's reactions
+js/lang/fr.js            Baguettelle: 96 French sayings in 12 levels (meanings, wrong meanings, scenes, origins) and Madame's reactions
+js/lang/de.js            Sprichwurst: 30 German sayings
+js/lang/es.js            Dichorizo: 30 Spanish sayings
+js/lang/it.js            Gran Proverbio: 30 Italian sayings
+js/langs.js              what each sayings game is: name, voice, piece, colours, its words (coins, levels, quiz lines), level names
 js/data.js               CSV loader + phrase analysis
 js/puzzle.js             path + island generator and the one-route-only solver
 js/board.js              canvas renderer: endless sea grid, island, snake, camera
 js/bard.js               Shakespeare's framed portrait + voice (recorded clips only)
-js/audio.js              music (6 tunes on viol or recorder, generated live; random per phrase) + sound effects
+js/audio.js              music (about 6 songs per game, generated live on viol, recorder, accordion, piano or mandolin) + sound effects
 js/game.js               game state, input, tide, scoring, home screen, the unwinding scroll
 assets/quotes.csv        the quote bank (125 quotes from 21 plays; edit this)
 assets/passages.json     the lines around each quote, from the play (also js/passages.js)
@@ -305,3 +308,19 @@ The crosshairs on the bar glide the view back to the snake's head; a second tap 
   Italian uses the English tunes for now.
 - **Title screen**: the four sayings games two by two with softened flags, Snakespeare across the bottom.
 - **Reading glasses**: running text about twice the size; titles and buttons a third larger.
+
+## v51
+
+- Fixed: Baguettelle crashed (blank scroll) after playing another language — a function was calling itself.
+- Every sayings game now has the full Défi: 30 sayings each in levels of 8 (4 levels), its own timer, quizzes, reviews,
+  coins (Taler / doblones / fiorini), level names (German: Tourist … Dichter und Denker; Spanish and Italian: Turista … Académico / Accademico),
+  and its own start word (Los geht's! / ¡Vamos! / Andiamo!).
+- Pieces: bratwurst and chorizo have even, round ends; the chorizo is cut into slices on the straights.
+  The Italian flag starts square, waves slower and softer, and stops at the car's tail.
+- Glasses on the torn-paper phrase: half as large again (the lines re-break to fit).
+- Title: the games one per row; flags toned down.
+- After a saying: "Hear it in English" and "Repeat in German/Spanish/Italian"; it always starts in the game's language.
+- Music: about six songs per game (new German, Spanish and Italian songs, two more French), a piano, and a mandolin for Italian.
+  No music on the Phrase Islands title (it starts again with a game).
+- Files: the sayings live in `js/lang/` (one file per language) and `js/langs.js` describes each game.
+  Adding a language = a new `js/lang/xx.js`, an entry in `js/langs.js`, a script tag, and a few songs.

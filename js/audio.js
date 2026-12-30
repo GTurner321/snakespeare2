@@ -140,11 +140,153 @@
         [60, .5], [60, .5], [60, .5], [64, 1.5], [67, 2], [null, .5],
         [72, .5], [74, .5], [72, .5], [70, .5], [69, .5], [67, .5], [65, 3]],
       bass: [F2, F2, F2, C3, C3, C3, C3, F2]
+    },
+    // more French songs (Baguettelle)
+    avignon: {
+      name: "Sur le pont d'Avignon", family: 'fr', beat: 0.3, bar: 4, pickup: [],
+      melody: [
+        [60, 1], [60, 1], [60, 2], [62, 1], [62, 1], [62, 2], [64, 1], [65, 1], [67, 1], [60, 1], [64, 1], [62, 1], [60, 2],
+        [60, 1], [60, 1], [60, 2], [62, 1], [62, 1], [62, 2], [64, 1], [65, 1], [67, 1], [60, 1], [62, 2], [55, 2], [60, 4]],
+      bass: [C3, G2, C3, C3, C3, G2, G2, C3]
+    },
+    tabac: {
+      name: "J'ai du bon tabac", family: 'fr', beat: 0.32, bar: 4, pickup: [],
+      melody: [
+        [60, 1], [62, 1], [64, 1], [60, 1], [62, 1], [62, .5], [64, .5], [65, 1], [65, 1], [64, 2], [64, 2],
+        [60, 1], [62, 1], [64, 1], [60, 1], [62, 1], [62, .5], [64, .5], [65, 1], [67, 1], [60, 4]],
+      bass: [C3, G2, F2, C3, C3, G2, G2, C3]
+    },
+    // more German songs (Sprichwurst)
+    tannenbaum: {
+      name: 'O Tannenbaum', family: 'de', beat: 0.42, bar: 3, pickup: [[62, 1]],
+      melody: [
+        [67, 1.5], [67, .5], [67, 1], [69, 1.5], [71, .5], [71, 1], [71, 1], [69, 1], [71, 1], [72, 2], [66, 1], [69, 1], [67, 2], [62, 1],
+        [67, 1.5], [67, .5], [67, 1], [69, 1.5], [71, .5], [71, 1], [71, 1], [69, 1], [71, 1], [72, 2], [66, 1], [69, 1], [67, 3]],
+      bass: [G2, D3, G2, C3, D3, G2, G2, D3, G2, C3, D3, G2]
+    },
+    kuckuck: {
+      name: "Kuckuck, Kuckuck, ruft's aus dem Wald", family: 'de', beat: 0.36, bar: 3, pickup: [],
+      melody: [
+        [67, 1], [64, 2], [67, 1], [64, 2], [62, 1], [60, 1], [62, 1], [60, 3],
+        [62, 1], [62, 1], [64, 1], [65, 2], [62, 1], [64, 1], [64, 1], [65, 1], [67, 2], [64, 1],
+        [67, 1], [64, 2], [67, 1], [64, 2], [65, 1], [64, 1], [62, 1], [60, 3]],
+      bass: [C3, C3, G2, C3, G2, G2, C3, C3, C3, C3, G2, C3]
+    },
+    fuchs: {
+      name: 'Fuchs, du hast die Gans gestohlen', family: 'de', beat: 0.3, bar: 4, pickup: [],
+      melody: [
+        [60, 1], [62, 1], [64, 1], [65, 1], [67, 1], [67, 1], [67, 1], [67, 1],
+        [69, 1], [65, 1], [72, 1], [69, 1], [67, 4],
+        [69, 1], [65, 1], [72, 1], [69, 1], [67, 4],
+        [67, 1], [65, 1], [65, 1], [65, 1], [65, 1], [64, 1], [64, 1], [64, 1],
+        [64, 1], [62, 1], [64, 1], [62, 1], [60, 4]],
+      bass: [C3, C3, F2, C3, F2, C3, G2, C3, G2, C3]
+    },
+    mond: {
+      name: 'Der Mond ist aufgegangen', family: 'de', beat: 0.48, bar: 4, pickup: [],
+      melody: [
+        [60, 1], [62, 1], [60, 1], [65, 1], [64, 2], [62, 2], [60, 1], [62, 1], [64, 1], [62, 1], [60, 4],
+        [64, 1], [65, 1], [67, 1], [67, 1], [69, 2], [67, 2], [65, 1], [64, 1], [62, 1], [64, 1], [60, 4]],
+      bass: [C3, G2, C3, C3, C3, F2, G2, C3]
+    },
+    // more Spanish songs (Dichorizo)
+    cielito: {
+      name: 'Cielito lindo', family: 'es', beat: 0.34, bar: 3, pickup: [[67, 1]],
+      melody: [
+        [72, 2], [72, 1], [71, 1], [69, 1], [71, 1], [72, 3], [null, 1], [69, 1], [67, 1],
+        [65, 2], [65, 1], [64, 1], [62, 1], [64, 1], [65, 3], [null, 1], [67, 1], [67, 1],
+        [71, 2], [71, 1], [69, 1], [67, 1], [69, 1], [71, 3], [null, 1], [67, 1], [65, 1],
+        [64, 2], [64, 1], [62, 1], [60, 1], [62, 1], [60, 3]],
+      bass: [C3, C3, G2, G2, G2, G2, C3, C3, G2, G2, C3, C3]
+    },
+    arroz: {
+      name: 'Arroz con leche', family: 'es', beat: 0.3, bar: 4, pickup: [],
+      melody: [
+        [67, 1], [67, 1], [64, 1], [60, 1], [64, 1], [67, 1], [67, 2],
+        [69, 1], [67, 1], [65, 1], [64, 1], [62, 4],
+        [65, 1], [65, 1], [62, 1], [59, 1], [62, 1], [65, 1], [65, 2],
+        [67, 1], [65, 1], [64, 1], [62, 1], [60, 4]],
+      bass: [C3, C3, F2, G2, G2, G2, G2, C3]
+    },
+    pollitos: {
+      name: 'Los pollitos dicen', family: 'es', beat: 0.3, bar: 4, pickup: [],
+      melody: [
+        [60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2],
+        [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2],
+        [67, 1], [67, 1], [65, 1], [65, 1], [64, 1], [64, 1], [62, 2],
+        [67, 1], [67, 1], [65, 1], [65, 1], [64, 1], [62, 1], [60, 2]],
+      bass: [C3, C3, F2, C3, C3, G2, C3, C3]
+    },
+    colores: {
+      name: 'De colores', family: 'es', beat: 0.36, bar: 3, pickup: [],
+      melody: [
+        [60, 1], [64, 1], [67, 1], [67, 2], [67, 1], [69, 1], [67, 1], [65, 1], [64, 3],
+        [62, 1], [65, 1], [69, 1], [69, 2], [69, 1], [71, 1], [69, 1], [67, 1], [65, 3],
+        [64, 1], [67, 1], [72, 1], [72, 2], [71, 1], [69, 1], [67, 1], [65, 1], [64, 1], [62, 1], [60, 3]],
+      bass: [C3, C3, C3, C3, G2, G2, G2, G2, C3, C3, G2, C3]
+    },
+    // Italian songs (Gran Proverbio)
+    funiculi: {
+      name: 'Funiculì, funiculà', family: 'it', beat: 0.26, bar: 4, pickup: [],
+      melody: [
+        [67, 1], [67, 1], [67, 1], [67, 1], [72, 2], [72, 2], [71, 1], [71, 1], [71, 1], [71, 1], [67, 4],
+        [67, 1], [67, 1], [67, 1], [67, 1], [71, 2], [71, 2], [69, 1], [69, 1], [69, 1], [69, 1], [72, 4],
+        [76, 2], [74, 2], [72, 2], [71, 2], [69, 1], [71, 1], [72, 2], [67, 4]],
+      bass: [C3, C3, G2, G2, G2, G2, F2, C3, C3, G2, C3, C3]
+    },
+    lucia: {
+      name: 'Santa Lucia', family: 'it', beat: 0.42, bar: 3, pickup: [],
+      melody: [
+        [67, 1.5], [67, .5], [72, 1], [72, 2], [71, 1], [71, 1.5], [69, .5], [69, 1], [69, 3],
+        [65, 1.5], [65, .5], [69, 1], [69, 2], [67, 1], [67, 1.5], [65, .5], [64, 1], [64, 3],
+        [67, 1.5], [67, .5], [72, 1], [72, 2], [74, 1], [74, 1.5], [72, .5], [71, 1], [72, 3]],
+      bass: [C3, C3, G2, F2, F2, C3, C3, C3, G2, C3]
+    },
+    solemio: {
+      name: "'O sole mio", family: 'it', beat: 0.4, bar: 4, pickup: [],
+      melody: [
+        [67, 1], [69, 1], [71, 1.5], [69, .5], [67, 2], [64, 2], [65, 1], [67, 1], [69, 1.5], [67, .5], [65, 4],
+        [64, 1], [65, 1], [67, 1.5], [65, .5], [64, 2], [62, 2], [64, 1], [62, 1], [60, 1.5], [59, .5], [60, 4]],
+      bass: [C3, C3, F2, F2, C3, C3, G2, C3]
+    },
+    mobile: {
+      name: 'La donna è mobile', family: 'it', beat: 0.3, bar: 3, pickup: [],
+      melody: [
+        [71, 1], [71, 1], [71, 1], [74, 1.5], [72, .5], [69, 1], [69, 1], [69, 1], [72, 1.5], [71, .5], [67, 1],
+        [67, 1], [69, 1], [71, 1], [72, 1], [71, 1], [69, 1], [67, 3],
+        [71, 1], [71, 1], [71, 1], [74, 1.5], [72, .5], [69, 1], [69, 1], [69, 1], [72, 1.5], [71, .5], [67, 1],
+        [69, 1], [71, 1], [69, 1], [67, 3]],
+      bass: [G2, D3, D3, G2, C3, G2, G2, D3, D3, G2, D3, G2]
+    },
+    tarantella: {
+      name: 'Tarantella napoletana', family: 'it', beat: 0.2, bar: 6, pickup: [],
+      melody: [
+        [64, 1], [64, 1], [64, 1], [65, 2], [64, 1], [62, 1], [62, 1], [62, 1], [64, 2], [62, 1],
+        [60, 1], [60, 1], [60, 1], [62, 2], [60, 1], [59, 3], [55, 3],
+        [64, 1], [64, 1], [64, 1], [65, 2], [64, 1], [62, 1], [62, 1], [62, 1], [64, 2], [62, 1],
+        [60, 2], [64, 1], [62, 2], [59, 1], [60, 6]],
+      bass: [A2, E2, A2, E2, A2, E2, E2, A2]
+    },
+    barca: {
+      name: 'Al pasar la barca', family: 'es', beat: 0.34, bar: 3, pickup: [],
+      melody: [
+        [64, 1], [67, 1], [67, 1], [67, 2], [65, 1], [64, 1], [65, 1], [62, 1], [62, 3],
+        [62, 1], [65, 1], [65, 1], [65, 2], [64, 1], [62, 1], [64, 1], [60, 1], [60, 3],
+        [64, 1], [67, 1], [67, 1], [69, 2], [67, 1], [65, 1], [64, 1], [62, 1], [60, 3]],
+      bass: [C3, C3, G2, G2, G2, G2, C3, C3, C3, F2, G2, C3]
+    },
+    torna: {
+      name: 'Quel mazzolin di fiori', family: 'it', beat: 0.34, bar: 3, pickup: [],
+      melody: [
+        [64, 1], [64, 1], [65, 1], [67, 2], [67, 1], [69, 1], [67, 1], [65, 1], [64, 3],
+        [62, 1], [62, 1], [64, 1], [65, 2], [65, 1], [67, 1], [65, 1], [64, 1], [62, 3],
+        [64, 1], [64, 1], [65, 1], [67, 2], [72, 1], [71, 1], [69, 1], [67, 1], [65, 1], [64, 1], [62, 1], [60, 3]],
+      bass: [C3, C3, F2, C3, G2, G2, G2, C3, C3, F2, G2, C3]
     }
   };
 
   /* ---------- instruments ---------- */
-  const INSTRUMENTS = { viol: 'viol', recorder: 'recorder', accordion: 'accordion', guitar: 'guitar' };
+  const INSTRUMENTS = { viol: 'viol', recorder: 'recorder', accordion: 'accordion', guitar: 'guitar', piano: 'piano', mandolin: 'mandolin' };
 
   let ctx = null, master = null, musicBus = null, sfxBus = null, reverb = null;
   let enabled = true, playing = false, timer = null, sfxOn = true, muted = false;
@@ -210,10 +352,12 @@
     events = []; let t = 0;
     T.melody.forEach(([m, b]) => { if (m) events.push({ t, f: hz(m), dur: b, kind: 'mel' }); t += b; });
     loopLen = t;
-    T.bass.forEach((root, bar) => {
-      events.push({ t: bar * T.bar, f: hz(root), dur: T.bar - 1, kind: 'bass' });
-      events.push({ t: bar * T.bar + T.bar - 1, f: hz(root + 7), dur: 1, kind: 'bass2' });
-    });
+    // the bass line repeats bar by bar to fill the tune (and stops with it)
+    for (let bar = 0; bar * T.bar < loopLen; bar++) {
+      const root = T.bass[bar % T.bass.length], len = Math.min(T.bar, loopLen - bar * T.bar);
+      events.push({ t: bar * T.bar, f: hz(root), dur: Math.max(0.5, len - 1), kind: 'bass' });
+      if (len > 1) events.push({ t: bar * T.bar + len - 1, f: hz(root + 7), dur: 1, kind: 'bass2' });
+    }
     events.sort((a, b) => a.t - b.t);
   }
 
@@ -279,6 +423,14 @@
         if (mel) sustain(ev.f, when, dur, { gain: 0.15, attack: 0.03, release: 0.07, waves: ['sawtooth', 'square', 'sawtooth'], detune: [-11, 0, 11], cutoff: 2400, vib: 0.002 });
         else sustain(ev.f, when, dur * (bass2 ? 1 : 0.55), { gain: bass2 ? 0.08 : 0.15, attack: 0.02, release: 0.06, waves: ['square', 'sawtooth'], detune: [-4, 4], cutoff: 800 });
         break;
+      case 'piano':           // a soft piano: struck, bright at first, a long gentle fade
+        if (mel) { pluck(ev.f, when, { gain: 0.3, decay: Math.max(1.1, dur * 2.4), bright: 4200, wave2: 'sine', octave: true }); }
+        else pluck(ev.f, when, { gain: bass2 ? 0.12 : 0.26, decay: bass2 ? 1.0 : 1.9, bright: 1400, wave2: 'sine' });
+        break;
+      case 'mandolin':        // a mandolin: quick repeated plucks on the longer notes
+        if (mel) { const n = Math.max(1, Math.round(dur / 0.11)); for (let i = 0; i < n; i++) pluck(ev.f, when + i * dur / n, { gain: i ? 0.18 : 0.3, decay: 0.35, bright: 3800, octave: true }); }
+        else pluck(ev.f, when, { gain: bass2 ? 0.12 : 0.28, decay: 1.2, bright: 1200, wave2: 'triangle' });
+        break;
       case 'guitar':          // a nylon-string guitar, plucked
         if (mel) pluck(ev.f, when, { gain: 0.4, decay: Math.max(0.7, dur * 1.8), bright: 2600, wave2: 'triangle' });
         else pluck(ev.f, when, { gain: bass2 ? 0.15 : 0.34, decay: bass2 ? 0.9 : 1.6, bright: 1100, wave2: 'triangle' });
@@ -338,14 +490,17 @@
     /* a different tune on a random instrument (called for each new phrase) */
     randomise(family = 'en') {
       // English tunes on viol or recorder; French songs (Baguettelle) on accordion or the same recorder (flute)
-      // German songs on accordion or recorder; the Spanish song on recorder or viol; Italian borrows the English tunes for now
+      // each game's own songs: accordion, recorder and piano; mandolin for the Italian ones
       let keys = Object.keys(TUNES).filter(k => k !== tuneKey && (TUNES[k].family || 'en') === family);
       if (!keys.length) keys = Object.keys(TUNES).filter(k => (TUNES[k].family || 'en') === family);   // only one tune: play it again
       if (!keys.length) keys = Object.keys(TUNES).filter(k => k !== tuneKey && !TUNES[k].family);
       tuneKey = keys[Math.floor(Math.random() * keys.length)];
-      inst = family === 'fr' || family === 'de' ? (Math.random() < 0.6 ? 'accordion' : 'recorder')
-        : family === 'es' ? (Math.random() < 0.5 ? 'recorder' : 'viol')
-        : (Math.random() < 0.5 ? 'viol' : 'recorder');
+      const pick = a => a[Math.floor(Math.random() * a.length)];
+      inst = family === 'fr' ? pick(['accordion', 'accordion', 'recorder', 'piano'])
+        : family === 'de' ? pick(['accordion', 'recorder', 'piano'])
+        : family === 'es' ? pick(['recorder', 'piano', 'viol'])
+        : family === 'it' ? pick(['mandolin', 'mandolin', 'accordion', 'piano'])
+        : pick(['viol', 'recorder']);
       if (playing) { this.stopMusic(); this.startMusic(); }
       return this.nowPlaying();
     },

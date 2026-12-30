@@ -401,8 +401,9 @@
       const rad = s => { const e = Math.min(s.d, dist - s.d) / (S * 0.3), k = Math.min(1, e); return S * (0.1 + 0.15 * Math.sqrt(k)); };
       const disc = (x, y, r) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); };
       const gold = g.won;
-      if (g.piece === 'bratwurst') return this.pieceWurst(g, now, smp, dist, rad, disc);
-      if (g.piece === 'chorizo') return this.pieceChorizo(g, now, smp, dist, rad, disc);
+      const even = s => { const e = Math.min(1, Math.min(s.d, dist - s.d) / (S * 0.12)); return S * (0.2 + 0.02 * e); };   // sausages: round ends
+      if (g.piece === 'bratwurst') return this.pieceWurst(g, now, smp, dist, even, disc);
+      if (g.piece === 'chorizo') return this.pieceChorizo(g, now, smp, dist, even, disc);
       if (g.piece === 'car') return this.pieceCar(g, now, smp, dist, rad, disc);
       ctx.fillStyle = '#6b3d12'; ctx.beginPath(); smp.forEach(s => disc(s.x, s.y, rad(s) + S * 0.025)); ctx.fill();
       ctx.fillStyle = gold ? '#e2a64a' : '#c98a3e'; ctx.beginPath(); smp.forEach(s => disc(s.x, s.y, rad(s))); ctx.fill();
@@ -434,9 +435,9 @@
       ctx.fillStyle = hi; ctx.beginPath(); smp.forEach(s => { const r = rad(s); disc(s.x + s.uy * r * 0.25, s.y - s.ux * r * 0.25, r * 0.5); }); ctx.fill();
     }
     // a line along the body, offset across it by off(s, r) (in pixels)
-    strokeAlong(smp, rad, off, color, w, from = 0, to = Infinity) {
+    strokeAlong(smp, rad, off, color, w, from = 0, to = Infinity, cap = 'round') {
       const ctx = this.ctx;
-      ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+      ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = cap; ctx.lineJoin = 'round'; ctx.beginPath();
       let started = false;
       smp.forEach(s => {
         if (s.d < from || s.d > to) return;
@@ -470,26 +471,30 @@
         if (f < 0.45) continue;
         ctx.beginPath(); ctx.arc(s.x - s.uy * r * (f2 - 0.5) * 1.3, s.y + s.ux * r * (f2 - 0.5) * 1.3, Math.max(0.8, S * 0.02), 0, Math.PI * 2); ctx.fill();
       }
-      // a slice on every third square of the route
-      (g.route || []).forEach((k, i) => {
-        if (i % 3 !== 1 || i >= g.route.length - 1) return;
-        const p = g.cellXY(k), x = (p.x + 0.5) * S, y = (p.y + 0.5) * S, r = S * 0.24;
-        ctx.fillStyle = '#4a0d06'; ctx.beginPath(); ctx.arc(x, y, r + S * 0.025, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#b7321c'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255, 225, 205, 0.85)';
-        for (let j = 0; j < 7; j++) { const t = j * 2.4 + i, d = r * (0.25 + 0.5 * ((j * 37 % 10) / 10)); ctx.beginPath(); ctx.arc(x + Math.cos(t) * d, y + Math.sin(t) * d, S * 0.025, 0, Math.PI * 2); ctx.fill(); }
-        ctx.strokeStyle = 'rgba(255, 210, 190, 0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r * 0.82, 0, Math.PI * 2); ctx.stroke();
-      });
+      // on the straights it's cut into slices: a thin cut across the body every so often, with the pale cut face beside it
+      const straight = k => { const a = smp[Math.max(0, k - 6)], b = smp[Math.min(smp.length - 1, k + 6)], c = smp[k]; return a.ux * b.ux + a.uy * b.uy > 0.995 && a.ux * c.ux + a.uy * c.uy > 0.995; };
+      for (let next = S * 0.3, k = 0; k < smp.length; k++) {
+        const sm = smp[k]; if (sm.d < next || dist - sm.d < S * 0.3) continue;
+        if (!straight(k)) { next = sm.d + S * 0.05; continue; }
+        next = sm.d + S * 0.34;
+        const r = rad(sm) * 0.98, nx = -sm.uy, ny = sm.ux;
+        ctx.lineCap = 'butt';
+        ctx.strokeStyle = 'rgba(40, 8, 4, 0.85)'; ctx.lineWidth = Math.max(1.2, S * 0.035);
+        ctx.beginPath(); ctx.moveTo(sm.x - nx * r, sm.y - ny * r); ctx.lineTo(sm.x + nx * r, sm.y + ny * r); ctx.stroke();
+        ctx.strokeStyle = 'rgba(232, 140, 110, 0.55)'; ctx.lineWidth = Math.max(1, S * 0.025);
+        const fx = sm.x + sm.ux * S * 0.03, fy = sm.y + sm.uy * S * 0.03;
+        ctx.beginPath(); ctx.moveTo(fx - nx * r * 0.9, fy - ny * r * 0.9); ctx.lineTo(fx + nx * r * 0.9, fy + ny * r * 0.9); ctx.stroke();
+      }
     }
     // Italian: the Italian flag streaming along the route, a red racing car at its head
     pieceCar(g, now, smp, dist, rad, disc) {
-      const S = this.S, ctx = this.ctx, w = S * 0.15, wave = (s, base) => base + Math.sin(s.d / (S * 0.6) - now * 4) * S * 0.04 * Math.min(1, s.d / S);
-      const end = dist - S * 0.25;
-      if (smp.length > 2) {
-        this.strokeAlong(smp, rad, s => wave(s, 0), 'rgba(30, 40, 30, 0.35)', w * 3 + S * 0.04, S * 0.05, end);   // a soft edge
-        this.strokeAlong(smp, rad, s => wave(s, -w), '#3d9a5a', w, S * 0.05, end);
-        this.strokeAlong(smp, rad, s => wave(s, 0), '#f8f4ea', w, S * 0.05, end);
-        this.strokeAlong(smp, rad, s => wave(s, w), '#cf3a3a', w, S * 0.05, end);
+      const S = this.S, ctx = this.ctx, w = S * 0.14, wave = (s, base) => base + Math.sin(s.d / (S * 0.9) - now * 1.5) * S * 0.025 * Math.min(1, s.d / S);
+      const start = S * 0.12, end = dist - S * 0.95;                       // the flag stops at the car's tail
+      if (smp.length > 2 && end > start) {
+        this.strokeAlong(smp, rad, s => wave(s, 0), 'rgba(30, 40, 30, 0.28)', w * 3 + S * 0.035, start, end, 'butt');   // a soft edge
+        this.strokeAlong(smp, rad, s => wave(s, -w), '#6fa47c', w, start, end, 'butt');
+        this.strokeAlong(smp, rad, s => wave(s, 0), '#f2eee2', w, start, end, 'butt');
+        this.strokeAlong(smp, rad, s => wave(s, w), '#c96f69', w, start, end, 'butt');
       }
       // the car, pointing the way it last went
       const hd = smp[smp.length - 1], ang = g.spinning ? now * 2.2 : (g.lastAngle || Math.atan2(hd.uy, hd.ux));
