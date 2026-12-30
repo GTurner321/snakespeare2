@@ -1,4 +1,4 @@
-# Phrase Islands (v48) — Snakespeare & Baguettelle
+# Phrase Islands (v50) — Snakespeare & Baguettelle
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -8,6 +8,7 @@ Trace a hidden line of Shakespeare across an island of letters before the tide t
 index.html               page shell
 css/snakespeare.css      all styles
 js/quotes.js             embedded copy of the quote bank (fallback when opened from disk)
+js/sayings.js            Sprichwurst (German), Dichorizo (Spanish), Gran Proverbio (Italian): sayings and each game's words
 js/french.js             Baguettelle: the 80 French sayings in 8 levels (meanings, wrong meanings, scenes) and Madame's reactions
 js/data.js               CSV loader + phrase analysis
 js/puzzle.js             path + island generator and the one-route-only solver
@@ -277,3 +278,30 @@ The crosshairs on the bar glide the view back to the snake's head; a second tap 
 - Title: game names centred and larger, explanation on the line below ("Shakespeare's quotes"), bigger snake tile.
   Choosing a game switches to full screen where the phone allows (full screen is the standard).
 - Phone scrolls keep a clear margin from both edges in every mode (`--scroll-w`).
+
+## v49
+
+- **Sea helpers**: five per phrase, each on its own cycle (`helpSlots`): surfaces 2–3 squares off the island (on screen
+  or not), fades in 4 s, stays 8 s, fades out 2 s, rests 1–5 s, surfaces somewhere else; first appearances 2–12 s in.
+  One that's used is gone for the rest of the phrase.
+- **Head-neighbour erosion** much rarer (`HEAD_SINK_CHANCE = 0.12`).
+- **Reading glasses** on every scroll (top roller, right): larger text (remembered); nothing is folded away, the scroll
+  scrolls.
+- **Shakespeare's voice**: the recorded clips rest (`RECORDED = false` in bard.js); lines are spoken by the device's
+  English voice, a British man's where there is one, slower and lower (`BARD_RATE`, `BARD_PITCH`).
+- **Baguettelle**: 96 sayings, 12 levels of 8 (new ranks Sage and Maître before Académicien; Grand Tour after level 12).
+  Plainer English for meanings, scene translations and "In English" where the old idiom might not be known (e.g. "To say
+  it like it is" for "Appeler un chat un chat"). Review is the default after a level; the other button is "Skip review".
+
+## v50
+
+- **Three new sayings games** (practice only for now; levels and quizzes to come), in `js/sayings.js`:
+  Sprichwurst (German: a bratwurst with a straight line of ketchup and a weaving line of mustard), Dichorizo (Spanish:
+  a chorizo with a slice on every third square), Gran Proverbio (Italian: a red racing car trailing the flag). Eight
+  sayings each, with wrong meanings, scenes, origins and English matches; praise, verdicts and the question in each
+  language, spoken in that language's voice. Their own home (Play, umbrella, full screen); no portrait yet.
+  German islands handle ß (two S squares); each language has its own letter frequencies for the decoys.
+  Music: German folk songs (Alle meine Entchen, Hänschen klein) on accordion or recorder; La cucaracha for Spanish;
+  Italian uses the English tunes for now.
+- **Title screen**: the four sayings games two by two with softened flags, Snakespeare across the bottom.
+- **Reading glasses**: running text about twice the size; titles and buttons a third larger.

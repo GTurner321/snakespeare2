@@ -16,6 +16,10 @@
   const FREQ = 'EEEEEEEEEEEETTTTTTTTTAAAAAAAAOOOOOOOIIIIIIINNNNNNNSSSSSSHHHHHHRRRRRRDDDDLLLLCCCUUUMMWWFFGGYYPPBVKJXQZ';
   // French letter frequencies, for Baguettelle's islands
   const FREQ_FR = 'EEEEEEEEEEEEEEEAAAAAAAASSSSSSSSIIIIIIINNNNNNNTTTTTTTRRRRRRRUUUUUULLLLLLOOOOODDDDCCCCPPPMMMVVQQFFBBGGHHJXYZ';
+  // roughly how often each letter turns up in German, Spanish and Italian (for the decoy letters)
+  const FREQ_DE = 'EEEEEEEEEEEEEEEEENNNNNNNNNNIIIIIIIISSSSSSSRRRRRRRAAAAAATTTTTTDDDDDHHHHHUUUUULLLLCCCGGGMMMOOOBBWWFFKKZZPVJYXQ';
+  const FREQ_ES = 'EEEEEEEEEEEEEAAAAAAAAAAAAOOOOOOOOOSSSSSSSRRRRRRNNNNNNIIIIIIDDDDDLLLLLCCCCTTTTUUUUMMMPPPBBGGVYQHFZJXK';
+  const FREQ_IT = 'EEEEEEEEEEEAAAAAAAAAAAIIIIIIIIIIOOOOOOOOONNNNNNNLLLLLLRRRRRRTTTTTTSSSSSCCCCCDDDDPPPUUUMMMVVGGHFBZQ';
   let freq = FREQ;                                       // the frequencies in use for the island being built
   const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const rnd = n => Math.floor(Math.random() * n);
@@ -235,7 +239,7 @@
   }
 
   SS.buildPuzzle = function (info, easy = 0, last = 0, lang = 'en') {
-    freq = lang === 'fr' ? FREQ_FR : FREQ;
+    freq = { fr: FREQ_FR, de: FREQ_DE, es: FREQ_ES, it: FREQ_IT }[lang] || FREQ;
     const L = info.letters;
     for (let attempt = 0; attempt < 40; attempt++) {
       const path = makePath(L.length, easy);

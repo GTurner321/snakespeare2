@@ -67,6 +67,9 @@
         if (/^[A-Za-z0-9]$/.test(base)) {
           chars.push({ ch: ch.toUpperCase(), li: letters.length });
           shown.push(ch.toUpperCase()); letters.push(base.toUpperCase());
+        } else if (ch === 'ß') {                       // ß (German) is two squares, S then S
+          chars.push({ ch: 'S', li: letters.length }); shown.push('S'); letters.push('S');
+          chars.push({ ch: 'S', li: letters.length }); shown.push('S'); letters.push('S');
         } else if (ch === 'œ' || ch === 'Œ') {          // œ is two squares, O then E
           chars.push({ ch: 'O', li: letters.length }); shown.push('O'); letters.push('O');
           chars.push({ ch: 'E', li: letters.length }); shown.push('E'); letters.push('E');

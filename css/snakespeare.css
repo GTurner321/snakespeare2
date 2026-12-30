@@ -649,7 +649,7 @@ html.phone body.demo #demoPlay, html.phone body.demo #phrasePanel { max-width: c
 .btn.game-btn > span:last-child { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .btn.game-btn small { display: inline; }
 /* Baguettelle v47: ten levels (two rows of five) and the Grand Tour; the choices after a level's quiz */
-.levels.fr-levels { grid-template-columns: repeat(5, 1fr); }
+.levels.fr-levels { grid-template-columns: repeat(4, 1fr); }
 .levels.fr-levels .lvl.tour { grid-column: 1 / -1; flex-direction: row; gap: 8px; justify-content: center; }
 .fr-next { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0 4px; }
 .fr-next .btn { min-width: 0; }
@@ -671,3 +671,36 @@ body.quiz-open .sheet-inner [data-tool="home"] { display: none; }
 .fr-origin { margin: 6px auto 2px; max-width: 34em; padding: 8px 12px; border-left: 3px solid var(--gilt, #c9a24a); background: rgba(255, 250, 235, .6); border-radius: 4px; font-size: .95em; }
 .fr-origin p { margin: 3px 0; }
 .fr-origin b { display: block; font-size: .78em; letter-spacing: .06em; text-transform: uppercase; color: #8a6a2a; }
+
+/* reading glasses: a small button at the top right of every scroll; larger text when on (the scroll scrolls) */
+.scroll { position: relative; }
+.read-btn { position: absolute; top: -3px; right: 22px; z-index: 3; width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid rgba(138, 98, 56, .5); background: rgba(253, 248, 232, .9); color: #6b4a22; font-size: 15px;
+  display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 3px rgba(60, 40, 15, .25); }
+.read-btn.on { background: #3f9f5c; color: #fcf4d6; border-color: #2f7d47; }
+html.phone .read-btn { width: 34px; height: 34px; font-size: 16px; top: -4px; right: 20px; }
+
+/* reading glasses: running text about twice the size; titles and buttons a third larger (the scroll scrolls) */
+html.big-text .sheet-inner .part > * { zoom: 2; }
+html.big-text .sheet-inner .part > :is(.title-tiles, .levels, .modes, .home-tools, .icon-row, .choices, .fr-next, .fr-opts, .plays,
+  .game-pick, .promo, .score-line, .splash-btns, .fr-quiz-head, .fr-score, .verdict, .praise, .fr-praise) { zoom: 1.33; }
+html.big-text .sheet-inner .part > .tagline-row { zoom: 1; }
+html.big-text .sheet-inner .part > .tagline-row > .tagline { zoom: 2; }
+html.big-text #modal.splash .sheet-inner .part > * { zoom: 1.5; }
+html.big-text #modal.splash .sheet-inner .part > :is(.title-tiles, .game-pick) { zoom: 1.2; }
+/* the sayings games without a portrait yet */
+#modal.no-bard .bard-slot { display: none; }
+/* little flags: softened colours, the same tones as the title tiles */
+.flag { display: inline-block; width: 34px; height: 23px; border-radius: 3px; flex: none; box-shadow: 0 0 0 1px rgba(80, 60, 30, .25); vertical-align: middle; }
+.flag-fr { background: linear-gradient(90deg, #7088b4 0 33.3%, #f6f0e0 33.3% 66.6%, #c26d6a 66.6%); }
+.flag-it { background: linear-gradient(90deg, #5e9e6e 0 33.3%, #f6f0e0 33.3% 66.6%, #c26d6a 66.6%); }
+.flag-de { background: linear-gradient(180deg, #4a4a4a 0 33.3%, #c0504d 33.3% 66.6%, #d9b44a 66.6%); }
+.flag-es { background: linear-gradient(180deg, #c0504d 0 25%, #e2b84e 25% 75%, #c0504d 75%); }
+.modes .btn .flag { width: 26px; height: 18px; margin-right: 6px; }
+/* the title: four sayings games two by two, Snakespeare across the bottom */
+.game-pick { grid-template-columns: 1fr 1fr; max-width: 26em; }
+.game-pick .btn.game-btn.lang { flex-direction: column; gap: 4px; padding: 8px 6px; }
+.game-pick .btn.game-btn.lang b { font-size: 1.05em; }
+.game-pick .btn.game-btn.wide { grid-column: 1 / -1; }
+html.phone #modal.splash .game-pick .btn.game-btn.lang { padding: calc(6px * var(--sp-k, 1)) 4px; }
+html.phone #modal.splash .game-pick .flag { width: calc(30px * var(--sp-k, 1)); height: calc(20px * var(--sp-k, 1)); }

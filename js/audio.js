@@ -108,6 +108,38 @@
         [60, .5], [62, .5], [64, 1], [64, 1], [62, .5], [60, .5], [62, .5], [64, .5], [60, 1], [55, 1], [null, 1],
         [60, .5], [62, .5], [64, 1], [64, 1], [62, .5], [60, .5], [62, .5], [64, .5], [60, 2], [null, 1]],
       bass: [C3, G2, C3, G2]
+    },
+    // German folk songs (Sprichwurst)
+    entchen: {
+      name: 'Alle meine Entchen', family: 'de', beat: 0.34, bar: 4, pickup: [],
+      melody: [
+        [60, 1], [62, 1], [64, 1], [65, 1], [67, 2], [67, 2],
+        [69, 1], [69, 1], [69, 1], [69, 1], [67, 4],
+        [69, 1], [69, 1], [69, 1], [69, 1], [67, 4],
+        [65, 1], [65, 1], [65, 1], [65, 1], [64, 2], [64, 2],
+        [62, 1], [62, 1], [62, 1], [62, 1], [60, 4]],
+      bass: [C3, C3, F2, C3, F2, C3, F2, C3, G2, C3]
+    },
+    haenschen: {
+      name: 'Hänschen klein', family: 'de', beat: 0.34, bar: 4, pickup: [],
+      melody: [
+        [67, 1], [64, 1], [64, 2], [65, 1], [62, 1], [62, 2],
+        [60, 1], [62, 1], [64, 1], [65, 1], [67, 1], [67, 1], [67, 2],
+        [67, 1], [64, 1], [64, 2], [65, 1], [62, 1], [62, 2],
+        [60, 1], [64, 1], [67, 1], [67, 1], [60, 4]],
+      bass: [C3, G2, C3, C3, C3, G2, C3, C3]
+    },
+    // a Spanish song (Dichorizo)
+    cucaracha: {
+      name: 'La cucaracha', family: 'es', beat: 0.3, bar: 4, pickup: [],
+      melody: [
+        [60, .5], [60, .5], [60, .5], [65, 1.5], [69, 1], [null, .5],
+        [60, .5], [60, .5], [60, .5], [65, 1.5], [69, 2], [null, .5],
+        [65, .5], [65, .5], [64, .5], [64, .5], [62, .5], [62, .5], [60, 3],
+        [60, .5], [60, .5], [60, .5], [64, 1.5], [67, 1], [null, .5],
+        [60, .5], [60, .5], [60, .5], [64, 1.5], [67, 2], [null, .5],
+        [72, .5], [74, .5], [72, .5], [70, .5], [69, .5], [67, .5], [65, 3]],
+      bass: [F2, F2, F2, C3, C3, C3, C3, F2]
     }
   };
 
@@ -306,9 +338,14 @@
     /* a different tune on a random instrument (called for each new phrase) */
     randomise(family = 'en') {
       // English tunes on viol or recorder; French songs (Baguettelle) on accordion or the same recorder (flute)
-      const keys = Object.keys(TUNES).filter(k => k !== tuneKey && (TUNES[k].family || 'en') === family);
+      // German songs on accordion or recorder; the Spanish song on recorder or viol; Italian borrows the English tunes for now
+      let keys = Object.keys(TUNES).filter(k => k !== tuneKey && (TUNES[k].family || 'en') === family);
+      if (!keys.length) keys = Object.keys(TUNES).filter(k => (TUNES[k].family || 'en') === family);   // only one tune: play it again
+      if (!keys.length) keys = Object.keys(TUNES).filter(k => k !== tuneKey && !TUNES[k].family);
       tuneKey = keys[Math.floor(Math.random() * keys.length)];
-      inst = family === 'fr' ? (Math.random() < 0.6 ? 'accordion' : 'recorder') : (Math.random() < 0.5 ? 'viol' : 'recorder');
+      inst = family === 'fr' || family === 'de' ? (Math.random() < 0.6 ? 'accordion' : 'recorder')
+        : family === 'es' ? (Math.random() < 0.5 ? 'recorder' : 'viol')
+        : (Math.random() < 0.5 ? 'viol' : 'recorder');
       if (playing) { this.stopMusic(); this.startMusic(); }
       return this.nowPlaying();
     },

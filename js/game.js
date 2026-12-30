@@ -19,7 +19,7 @@
   const HEAD_SINK_TIME = 2.0;      // a square beside the head goes under more slowly
   const ERODE_SPARE = 0;           // the tide takes the last spare square just as the glass runs out
   const ISLAND_GROWTH = false;     // resting: islands that grew slowly over the early rounds (now only the first phrase is small)
-  const HEAD_SINK_CHANCE = 0.45;   // how often a wave also takes a square beside the head (else only shore squares anywhere)
+  const HEAD_SINK_CHANCE = 0.12;   // how often a wave also takes a square beside the head (else only shore squares anywhere)
   const TIME_MIN = 120, TIME_MAX = 240;   // the glass: 2 minutes for the shortest quotes, up to 4 for the longest
   const HINTS_ENABLED = false;     // hints are shelved for now (code kept; set true to bring them back)
   const HINT_COST = 1;             // ducats per hint (the first hint of each phrase is free)
@@ -85,14 +85,15 @@
     // Baguettelle's hostess: used once assets/madame.jpg exists (until then La Fontaine stands in)
     frLady: { name: 'madame', src: 'assets/madame.jpg', alt: 'Madame de Sévigné', plaque: 'MME DE SÉVIGNÉ', left: -6 }
   };
-  const FR_LEVELS = 10, FR_PER_LEVEL = 8, FR_REVIEW = 3, FR_TOUR = 8;   // Le Défi: 10 levels of 8; reviews of 3; Grand Tour laps of 8
+  const FR_LEVELS = 12, FR_PER_LEVEL = 8, FR_REVIEW = 3, FR_TOUR = 8;   // Le Défi: 10 levels of 8; reviews of 3; Grand Tour laps of 8
   const FR_QUIZ_EVERY = 8;                  // Baguettelle: after every 8 sayings, a quick quiz on those 8 (one of them met before)
   const FR_GAP = 5;                         // Baguettelle: a saying doesn't come round again within 5 phrases
   // helper squares that surface in the sea: tap one (or leave it) to reveal a letter of the current word
   const SURF_FIRST = 10;                     // the first surfaces 10 s into play
   const SURF_IN = 4, SURF_HOLD = 8, SURF_OUT = 2;   // fade in, stay, fade out (seconds); tappable throughout
-  const SURF_MAX = 5;                        // at most 5 helpers can be used in a phrase
-  const SURF_STAGGER = [1.5, 6];             // 2 or 3 afloat at once, each a random 1.5–6 s after the one before
+  const SURF_MAX = 5;                        // five helpers float round each island; one used is gone for that phrase
+  const SURF_REST = [1, 5];                  // after sinking, a helper rests 1–5 s and surfaces somewhere else
+  const SURF_START = [2, 12];                // each first surfaces at its own time in the first seconds (not in step)
   const HELPER_BONUS = 5, CLEAN_BONUS = 1;   // +5 for using no helpers (one less for each used); +1 for no wrong turns
   const NUDGE_AFTER = 5;                    // first round: if the first square isn't tapped within 5 s, a note points to it
   const SPEAK_CHATTER = false;              // spoken reactions, questions and replies (off for a faster game; quote + retort only)
@@ -177,6 +178,14 @@
       { const im = new Image(); im.onload = () => { this.madameOK = true; }; im.src = PERSONA.frLady.src; }   // is Madame's portrait here?
       this.board = new SS.Board($('#board'));
       this.bard = new SS.Bard($('.bard-slot'), 'assets/shakespeare.jpg');
+      // the words for each line, for the device's voice (the recorded clips are resting)
+      this.bard.textOf = k => {
+        let m;
+        if ((m = /^quote-(.+)$/.exec(k))) { const p = (this.phrases || []).find(x => String(x.Id) === m[1]); return p && p.phrase; }
+        if ((m = /^retort-(.+)$/.exec(k))) { const p = (this.phrases || []).find(x => String(x.Id) === m[1]); return p && p.retort; }
+        if ((m = /^line-(.+)-(\d+)$/.exec(k))) { const g = LINES[m[1]]; return g && g[+m[2] - 1]; }
+        return null;
+      };
       this.settings = Object.assign({ mode: 'challenge', play: 'all', music: true, voice: true, sfx: true, mute: false, level: 1, follow: false,
         game: 'en', frMode: 'challenge', frLevel: 1, frPractice: 'all' }, store.get('settings', {}));
       this.frProgress = Object.assign({ max: 1, done: [] }, store.get('frProgress', {}));
@@ -245,6 +254,7 @@
       const c = $('#rankCaption');
       if (this.settings.mode === 'french') {
         const again = this.phrase && this.phrase.isRepeat ? ' · encore une fois' : '';
+        if (this.sayLang() !== 'fr') { c.textContent = `${this.L().name} · ${this.L().lang} sayings`; return; }
         if (!this.frChallengeOn()) { const sc = this.settings.frPractice; c.textContent = `Baguettelle practice · ${sc === 'all' ? 'all sayings' : 'level ' + sc}${again}`; return; }
         const r = this.frRound() || {}, n = (r.done || []).length;
         if (r.kind === 'review') { c.textContent = `Révision · ${n + 1} of ${r.ids.length}`; return; }
@@ -274,6 +284,7 @@
       this.flashTime = FLASH_TIME;
       // Baguettelle (French sayings): phrase practice, no rounds, no glass
       this.french = this.settings.mode === 'french' && !this.demo;
+      this.piece = this.french ? this.L().piece : null;      // baguette, bratwurst, chorizo or racing car
       if (this.demo || this.french) { this.stage = 999; this.tutorial = this.tutorial2 = false; }
       this.phrase = this.demo ? this.demoPhrase() : this.french ? this.frenchPick() : this.pickPhrase();
       if (!this.demo) (this.tried = this.tried || new Set()).add(String(this.phrase.Id));
@@ -284,11 +295,11 @@
       const last = this.levelQuotes(1).length;
       // island size: the very first phrase of each game gets the tiny island; after that, full islands
       // (the slowly growing islands of the early rounds are resting: ISLAND_GROWTH)
-      const growEn = (parseInt(this.phrase.level, 10) || 1) === 1 ? Math.min(this.stage, last) : 0, frN = store.get('frRounds', 0);
+      const growEn = (parseInt(this.phrase.level, 10) || 1) === 1 ? Math.min(this.stage, last) : 0, frN = store.get(this.sayLang() + 'Rounds', 0);
       const easy = this.demo ? 3
         : this.french ? (ISLAND_GROWTH ? Math.min(8, 2 + frN) : frN === 0 ? 1 : 0)
         : (ISLAND_GROWTH ? growEn : this.stage === 1 ? 1 : 0);
-      let pz = SS.buildPuzzle(this.info, easy, last, this.french ? 'fr' : 'en');
+      let pz = SS.buildPuzzle(this.info, easy, last, this.french ? this.sayLang() : 'en');
       // the title screen's example prefers a low, wide island (no taller than 6 squares), so it can be shown large
       if (this.demo) {
         const span = (p, ax) => { let a = Infinity, b = -Infinity; for (const c of p.land.values()) { a = Math.min(a, c[ax]); b = Math.max(b, c[ax]); } return b - a + 1; };
@@ -313,8 +324,8 @@
       this.startRing = START_ORDER.map(([dx, dy]) => key(s0.x + dx, s0.y + dy)).filter(k => pz.land.has(k));
       this.startSeq = 0;                                // (the circling start squares are retired)
       // the glass: 2 minutes for the shortest quotes up to 4 for the longest, in steps of 5 s
-      const rk = this.french ? 'fr' : 'en'; this.lenRanges = this.lenRanges || {};
-      if (!this.lenRanges[rk]) { const ls = (this.french ? SS.FRENCH : this.phrases).map(p => SS.analysePhrase(p.phrase).letters.length); this.lenRanges[rk] = [Math.min(...ls), Math.max(...ls)]; }
+      const rk = this.french ? this.sayLang() : 'en'; this.lenRanges = this.lenRanges || {};
+      if (!this.lenRanges[rk]) { const ls = (this.french ? this.deck() : this.phrases).map(p => SS.analysePhrase(p.phrase).letters.length); this.lenRanges[rk] = [Math.min(...ls), Math.max(...ls)]; }
       const [l0, l1] = this.lenRanges[rk], f = l1 > l0 ? (this.info.letters.length - l0) / (l1 - l0) : 0;
       this.timeLimit = Math.round((TIME_MIN + f * (TIME_MAX - TIME_MIN)) / 5) * 5;
       this.elapsed = 0; this.nextWave = TIDE_INTERVAL; this.waves = 0;
@@ -339,7 +350,8 @@
       $('#coach').classList.remove('show');
       this.noHelp = false;
       this.surf = []; this.nextSurf = SURF_FIRST; this.surfTaps = {}; this.surfUsed = false; this.bonus = false;   // sea helpers: none yet; first at 10 s
-      this.surfCount = 0; this.surfConc = Math.random() < 0.5 ? 2 : 3; this.wrongTurns = 0; this.bonusHelp = 0; this.bonusClean = 0;
+      this.surfCount = 0; this.wrongTurns = 0; this.bonusHelp = 0; this.bonusClean = 0;
+      this.helpSlots = Array.from({ length: SURF_MAX }, () => ({ next: SURF_START[0] + Math.random() * (SURF_START[1] - SURF_START[0]), live: null, used: false }));
       this.rings = []; this.aids = this.planAids();
       $('#pauseVeil')?.classList.remove('open');
       this.caption();
@@ -367,7 +379,7 @@
       this.status = 'intro';
       this.introT = 0;
       this.elapsed = 0;
-      this.nowPlaying = SS.Audio.randomise(this.french ? 'fr' : 'en');   // a different tune and instrument for each phrase
+      this.nowPlaying = SS.Audio.randomise(this.french ? (this.sayLang() === 'fr' ? 'fr' : this.sayLang()) : 'en');   // a different tune and instrument for each phrase
       this.introView = this.islandView();
       this.board.setZoom(this.introView.zoom);
       this.board.snapTo(this.introView.x, this.introView.y);
@@ -670,7 +682,7 @@
       this.status = 'won'; this.won = true;
       this.roundDone();
       if (this.french) {                          // Baguettelle: count the rounds (islands grow) and note the saying for the quiz
-        store.set('frRounds', store.get('frRounds', 0) + 1);
+        store.set(this.sayLang() + 'Rounds', store.get(this.sayLang() + 'Rounds', 0) + 1);
         (this.frBatch = this.frBatch || []).push(this.phrase.Id);
         const seen = this.frSeen(); if (!seen.includes(this.phrase.Id)) { seen.push(this.phrase.Id); store.set('frSeen', seen); }
       }
@@ -811,7 +823,7 @@
         const fr = this.french;
         const FT = ['Le temps est écoulé !', 'Oh là là… the glass is empty.', 'Trop tard ! The sand has run out.', 'C’est fini… for now.'];
         const t = fr ? { text: FT[pickI(FT)] } : line('timeout');
-        if (fr) this.bard.setPersona(this.frPersona());
+        if (fr) this.sayPersona();
         const can = this.total >= OVERTIME_COST;
         const part = this.scrollAdd(`
           <p class="retort">${esc(t.text)}</p>
@@ -1059,6 +1071,14 @@
       document.addEventListener('fullscreenchange', fsIcon);
       document.addEventListener('webkitfullscreenchange', fsIcon);
       $('#hintBtn').addEventListener('click', () => this.useHint());
+      // reading glasses on every scroll: larger text (remembered); the scroll then scrolls if it needs to
+      const big = on => { document.documentElement.classList.toggle('big-text', on); $('.read-btn').classList.toggle('on', on); };
+      big(!!this.settings.bigText);
+      $('.read-btn').addEventListener('click', () => {
+        this.settings.bigText = !this.settings.bigText; this.saveSettings(); big(this.settings.bigText);
+        if ($('#modal').classList.contains('splash')) this.fitSplash(); else this.fit();
+        this.toast(this.settings.bigText ? 'Larger text' : 'Normal text');
+      });
       // the crosshairs: one tap glides the view back to the snake's head; a second tap soon after
       // switches keeping the view on the snake on or off
       $('#followBtn').addEventListener('click', () => {
@@ -1129,35 +1149,31 @@
        One surfaces 8 s into play, then another 5–15 s after the one before. Each fades in (1 s), stays (1 s) and fades
        out (1 s), rocking gently, and can be tapped at any point. Tapping one reveals a letter of the current word:
        first a later letter, then the next letter, then any other; ignore them and the phrase is all your own work. */
+    /* five helpers, each on its own cycle: surface 2–3 squares off the island, stay, sink, rest a moment, surface
+       somewhere else. They needn't be on screen. One that's used is gone for the rest of the phrase. */
     surfaceTick() {
-      const t = this.elapsed, n0 = this.surf.length;
-      this.surf = this.surf.filter(h => t - h.t0 < SURF_IN + SURF_HOLD + SURF_OUT);
-      if (this.surf.length < n0) this.surfGap(t);                    // one has sunk: the next comes a little later
-      if (t < this.nextSurf || this.surf.length >= this.surfConc) return;
-      if (this.surfCount + this.surf.length >= SURF_MAX) return;       // no more than 5 to use in a phrase
-      if (!this.helperTargets().length) return;                       // nothing left to reveal
-      const spot = this.surfSpot(); if (!spot) return;
-      this.surf.push({ x: spot.x, y: spot.y, key: key(spot.x, spot.y), t0: t, seed: Math.random() * 6.28 });
-      this.surfGap(t);
+      const t = this.elapsed, life = SURF_IN + SURF_HOLD + SURF_OUT;
+      if (!this.helpSlots) return;
+      this.surf = this.surf.filter(h => t - h.t0 < life);
+      for (const sl of this.helpSlots) {
+        if (sl.used || sl.live) { if (sl.live && !this.surf.includes(sl.live)) { sl.live = null; sl.next = t + SURF_REST[0] + Math.random() * (SURF_REST[1] - SURF_REST[0]); } continue; }
+        if (t < sl.next || !this.helperTargets().length) continue;
+        const spot = this.surfSpot(); if (!spot) { sl.next = t + 1; continue; }
+        sl.live = { x: spot.x, y: spot.y, key: key(spot.x, spot.y), t0: t, seed: Math.random() * 6.28, slot: sl };
+        this.surf.push(sl.live);
+      }
     },
-    surfGap(t) { this.nextSurf = Math.max(this.nextSurf, t + SURF_STAGGER[0] + Math.random() * (SURF_STAGGER[1] - SURF_STAGGER[0])); },
-    // a sea square that never touches the island (not even corner to corner) and is fully on screen: as close as can
-    // be (2–3 squares out), further only if those are off screen; none at all if no sea is in view
+    // a sea square 2–3 squares from the island (never touching it, not even corner to corner), not under another helper
     surfSpot() {
-      const B = this.board, ring = new Map();                 // sea square -> its distance from the island (in squares, diagonals count 1)
-      this.land.forEach(c => { for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
-        const k = key(c.x + dx, c.y + dy), d = Math.max(Math.abs(dx), Math.abs(dy));
-        if (!ring.has(k) || ring.get(k) > d) ring.set(k, d);
+      const ring = [], seen = new Set();
+      this.land.forEach(c => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+        const k = key(c.x + dx, c.y + dy); if (seen.has(k)) continue; seen.add(k);
+        if (this.land.has(k) || this.surf.some(h => h.key === k)) continue;
+        const x = c.x + dx, y = c.y + dy;
+        let d = 9; this.land.forEach(o => { d = Math.min(d, Math.max(Math.abs(o.x - x), Math.abs(o.y - y))); });
+        if (d >= 2 && d <= 3) ring.push({ x, y });
       } });
-      const ok = [];
-      ring.forEach((d, k) => {
-        if (d < 2 || this.land.has(k) || this.surf.some(h => h.key === k)) return;
-        const p = this.cellXY(k);
-        if (B.cellOnScreen(p.x, p.y, -0.05)) ok.push({ x: p.x, y: p.y, d });
-      });
-      if (!ok.length) return null;
-      const dMin = Math.min(...ok.map(o => o.d)), best = ok.filter(o => o.d <= Math.max(3, dMin));
-      return best[pickI(best)];
+      return ring.length ? ring[pickI(ring)] : null;
     },
     // the path positions still hidden in the current word (or the next word with any, if this one is all shown)
     helperTargets() {
@@ -1176,8 +1192,8 @@
     // but more often a later one
     takeSurfacer(h) {
       this.surf = this.surf.filter(x => x !== h);
+      if (h.slot) { h.slot.used = true; h.slot.live = null; }          // used: not replaced
       this.surfUsed = true; this.surfCount++;                          // each one used takes a point off the helper bonus
-      this.surfGap(this.elapsed);
       const now = performance.now() / 1000;
       this.rings.push({ x: h.x, y: h.y, t0: now });
       const T = this.helperTargets(); if (!T.length) return;
@@ -1414,7 +1430,7 @@
         else {
           if (S.mute) { S.mute = false; SS.Audio.setMute(false); }       // any other button turns sound back on
           if (k === 'music') { S.music = !S.music; SS.Audio.setMusic(S.music); }
-          if (k === 'tune') { this.nowPlaying = SS.Audio.randomise(this.french ? 'fr' : 'en'); if (!S.music) { S.music = true; SS.Audio.setMusic(true); } }
+          if (k === 'tune') { this.nowPlaying = SS.Audio.randomise(this.french ? (this.sayLang() === 'fr' ? 'fr' : this.sayLang()) : 'en'); if (!S.music) { S.music = true; SS.Audio.setMusic(true); } }
           if (k === 'sfx') { S.sfx = !S.sfx; SS.Audio.setSfx(S.sfx); if (S.sfx) SS.Audio.coin(); }
           if (k === 'voice') { S.voice = !S.voice; if (!S.voice) this.bard.stop(); }
         }
@@ -1482,7 +1498,8 @@
         const parts = [...inner.querySelectorAll('.part')];
         parts.forEach(p => p.classList.remove('rolled'));
         let i = 0;
-        while (inner.scrollHeight > max && i < parts.length - 1) parts[i++].classList.add('rolled');
+        // (with the reading glasses on, nothing is folded away: the larger text simply scrolls)
+        while (!this.settings.bigText && inner.scrollHeight > max && i < parts.length - 1) parts[i++].classList.add('rolled');
         $('.sheet').style.height = Math.min(inner.scrollHeight, max) + 'px';
         // anything still too tall can be swiped up and down (no scrollbar); show the newest part from its top
         const last = parts[parts.length - 1];
@@ -1503,7 +1520,9 @@
       $('#coach').classList.remove('show');
       $('#pauseVeil')?.classList.remove('open');
       const resumable = this.status === 'paused' || this.status === 'intro';
-      if (this.settings.game === 'fr') return this.showFrHome({ resumable: resumable && this.settings.mode === 'french' });
+      const g = this.settings.game;
+      if (g === 'fr') return this.showFrHome({ resumable: resumable && this.settings.mode === 'french' && this.sayLang() === 'fr' });
+      if (SS.LANGS[g]) return this.showLangHome(g, { resumable: resumable && this.settings.mode === 'french' && this.sayLang() === g });
       this.showHome({ resumable: resumable && this.settings.mode !== 'french', chooser });
     },
 
@@ -1639,20 +1658,30 @@
     /* ---------- Baguettelle: French sayings ---------- */
     // Madame in the frame (La Fontaine stands in if her portrait is missing)
     frPersona() { return this.madameOK ? PERSONA.frLady : PERSONA.fr; },
+    // which sayings game: fr (Baguettelle), de (Sprichwurst), es (Dichorizo), it (Gran Proverbio)
+    sayLang() { return this.settings.sayLang || 'fr'; },
+    L() { return SS.LANGS[this.sayLang()]; },
+    deck() { return SS.SAYINGS[this.sayLang()] || SS.FRENCH; },
+    // Madame for Baguettelle; the other games have no portrait yet
+    sayPersona() {
+      const fr = this.sayLang() === 'fr';
+      $('#modal').classList.toggle('no-bard', !fr);
+      if (fr) this.sayPersona();
+    },
     frKnown() { return []; },                     // (setting sayings aside is resting; store 'frKnown' is left alone)
     frSeen() { return store.get('frSeen', []); },
-    frLevelSayings(lv) { return SS.FRENCH.filter(p => p.level === lv); },
+    frLevelSayings(lv) { return this.deck().filter(p => p.level === lv); },
     frIsDone(p) { return this.frProgress.done.includes(p.Id); },
-    frChallengeOn() { return this.settings.frMode !== 'practice'; },
+    frChallengeOn() { return this.sayLang() === 'fr' && this.settings.frMode !== 'practice'; },   // the others: practice only, for now
     // each game keeps its own purse: ducats for Snakespeare, écus for Baguettelle
-    purseKey() { return this.settings.game === 'fr' ? 'frTotal' : 'total'; },
+    purseKey() { const g = this.settings.game; return g === 'fr' ? 'frTotal' : g && g !== 'en' ? g + 'Total' : 'total'; },
     loadPurse() { this.total = store.get(this.purseKey(), 0); },
     saveTotal() { store.set(this.purseKey(), this.total); },
     // Baguettelle's own home: its title, rank and levels, Le Défi (levels, glass, écus), Practice, and the way back to Snakespeare
     showFrHome({ resumable = false } = {}) {
       this.settings.game = 'fr'; this.saveSettings(); this.loadPurse(); this.updateHUD(true);
       this.scrollOpen();
-      this.bard.setPersona(this.frPersona());
+      this.sayPersona();
       $('#modal').classList.add('home');
       const tiles = 'BAGUETTELLE'.split('').map((ch, i) => `<span class="tile fr${i % 3}">${ch}</span>`).join('');
       const R = SS.FRENCH_RANKS, lv = this.settings.frLevel;
@@ -1722,6 +1751,38 @@
         else this.begin('french', { frMode: 'challenge' });
       }, { once: true }));
     },
+    // Sprichwurst, Dichorizo, Gran Proverbio: their own home — for now, practice with all their sayings
+    showLangHome(lang, { resumable = false } = {}) {
+      const L = SS.LANGS[lang];
+      this.settings.game = lang; this.settings.sayLang = lang; this.saveSettings(); this.loadPurse(); this.updateHUD(true);
+      this.scrollOpen(); $('#modal').classList.add('home', 'no-bard');
+      const tiles = L.name.replace(/ /g, '').toUpperCase().split('').map((ch, i) => `<span class="tile" style="background:${L.tiles[i % 3]};color:${L.ink[i % 3]}">${ch}</span>`).join('');
+      const n = (SS.SAYINGS[lang] || []).length;
+      const tool = (name, icon, label) => this.iconBtn(name, icon, label);
+      this.scrollAdd(`
+        <div class="title-tiles">${tiles}</div>
+        <ul class="rules">
+          <li>Start at the <b>emerald square</b> and trace a ${L.lang} saying, then guess what it means.</li>
+          <li>${n} sayings to start with; levels and quizzes are on their way.</li>
+        </ul>
+        <div class="modes"><button class="btn primary" data-lang-go>${this.flagHTML(lang)} Play</button></div>
+        <div class="home-tools">
+          ${tool('games', 'fa-umbrella-beach', 'Phrase Islands')}
+          ${resumable ? tool('resume', 'fa-play', 'Resume') : ''}
+          ${this.canInstall() ? tool('install', 'fa-download', 'Get the app') : ''}
+          ${this.fsOK ? tool('fs', (document.fullscreenElement || document.webkitFullscreenElement) ? 'fa-compress' : 'fa-expand', 'Full screen on or off') : ''}
+        </div>`);
+      const inner = $('.sheet-inner');
+      this.armIcons(inner, {
+        games: { tip: 'Tap again for the Phrase Islands title, to choose a game.', act: () => this.toGames() },
+        resume: { tip: 'Tap again to return to your saying.', act: () => this.resume() },
+        install: { act: () => this.install() },
+        fs: { act: () => this.toggleFullscreen() }
+      });
+      inner.querySelector('[data-lang-go]').addEventListener('click', () => { SS.Audio.unlock(); this.begin('french', { frMode: 'practice', frPractice: 'all', sayLang: lang }); }, { once: true });
+    },
+    // a little flag for each sayings game
+    flagHTML(lang) { return `<span class="flag flag-${lang}" aria-hidden="true"></span>`; },
     // Practice: no glass, no écus; all the sayings or one level's
     showFrPracticeChooser() {
       $('.sheet-inner').innerHTML = '';
@@ -1729,7 +1790,7 @@
       this.scrollAdd(`
         <p class="lead"><b>Practice</b>: no glass, no écus. Which sayings?</p>
         <div class="plays">
-          <button class="btn all primary" data-frp="all">All the sayings<small>${SS.FRENCH.length} sayings</small></button>
+          <button class="btn all primary" data-frp="all">All the sayings<small>${this.deck().length} sayings</small></button>
           ${R.map((r, i) => `<button class="btn" data-frp="${i + 1}">Level ${i + 1} · ${esc(r)}<small>10 sayings</small></button>`).join('')}
         </div>`);
       $('.sheet-inner').querySelectorAll('[data-frp]').forEach(b => b.addEventListener('click', () =>
@@ -1764,8 +1825,8 @@
     // review: after level 2, the 3 missed most so far; later, the one missed most plus two others, all from earlier levels
     frReviewIds(newLevel) {
       const known = this.frKnown();
-      const earlier = SS.FRENCH.filter(p => p.level < newLevel && !known.includes(p.Id));
-      const pool = earlier.length >= FR_REVIEW ? earlier : SS.FRENCH.filter(p => p.level < newLevel);
+      const earlier = this.deck().filter(p => p.level < newLevel && !known.includes(p.Id));
+      const pool = earlier.length >= FR_REVIEW ? earlier : this.deck().filter(p => p.level < newLevel);
       if (newLevel <= 3) return this.frHardest(pool, FR_REVIEW).map(p => p.Id);
       const hard = this.frHardest(pool, 1);
       const rest = SS.shuffle(pool.filter(p => !hard.includes(p))).slice(0, FR_REVIEW - hard.length);
@@ -1774,8 +1835,8 @@
     // the Grand Tour: 8 from all 80, a few of them among the missed most
     frTourIds(not = []) {
       const known = this.frKnown();
-      let pool = SS.FRENCH.filter(p => !known.includes(p.Id) && !not.includes(p.Id));
-      if (pool.length < FR_TOUR) pool = SS.FRENCH.filter(p => !not.includes(p.Id));
+      let pool = this.deck().filter(p => !known.includes(p.Id) && !not.includes(p.Id));
+      if (pool.length < FR_TOUR) pool = this.deck().filter(p => !not.includes(p.Id));
       const hard = this.frHardest(pool, 3).filter(p => (this.frMist()[p.Id] || 0) > 0);
       const rest = SS.shuffle(pool.filter(p => !hard.includes(p))).slice(0, FR_TOUR - hard.length);
       return SS.shuffle([...hard, ...rest]).map(p => p.Id);
@@ -1788,15 +1849,15 @@
       if (this.frChallengeOn()) {
         const r = this.frEnsureRound();
         let pool = (r.kind === 'level' ? this.frLevelSayings(r.level).map(p => p.Id) : r.ids)
-          .filter(id => !r.done.includes(id)).map(id => SS.FRENCH.find(p => p.Id === id));
+          .filter(id => !r.done.includes(id)).map(id => this.deck().find(p => p.Id === id));
         if (pool.length > 1 && this.phrase) pool = pool.filter(p => p.Id !== this.phrase.Id);   // a missed one returns, not straight away
         if (!pool.length) pool = this.frLevelSayings(Math.min(this.settings.frLevel, FR_LEVELS));
         pick = pool[pickI(pool)];
         again = r.kind !== 'level';
       } else {                                         // practice: any of the chosen ones, not among the last few
         const scope = this.settings.frPractice || 'all', inScope = p => scope === 'all' || p.level === scope;
-        let pool = SS.FRENCH.filter(p => inScope(p) && !known.includes(p.Id));
-        if (!pool.length) pool = SS.FRENCH.filter(inScope);
+        let pool = this.deck().filter(p => inScope(p) && !known.includes(p.Id));
+        if (!pool.length) pool = this.deck().filter(inScope);
         const fresh = pool.filter(p => !this.frRecent.includes(p.Id) && !batch.includes(p.Id));
         if (fresh.length) pool = fresh;
         pick = pool[pickI(pool)];
@@ -1807,6 +1868,7 @@
     // after a saying's result: on to the next, or the quiz when a round's sayings are all traced
     frAfterResult() {
       if (!this.frChallenge) {
+        if (this.sayLang() !== 'fr') { this.frBatch = []; return this.nextPhrase(); }   // (quizzes for the new games come later)
         if ((this.frBatch || []).length >= FR_QUIZ_EVERY) { const ids = [...new Set(this.frBatch)]; this.frBatch = []; return this.frQuiz(ids, 'practice'); }
         return this.nextPhrase();
       }
@@ -1832,7 +1894,7 @@
         if (rid !== this.resultId) return;
         const sheet = $('.sheet-inner'); sheet.innerHTML = '';
         if (!queue.length) return this.frQuizDone(kind, first, total);
-        const q = queue.shift(), p = SS.FRENCH.find(x => x.Id === q.id);
+        const q = queue.shift(), p = this.deck().find(x => x.Id === q.id);
         const opts = SS.shuffle([{ t: p.meaning, ok: true }, ...SS.shuffle(p.alts.slice()).slice(0, 2).map(t => ({ t, ok: false }))]);
         const dots = Array.from({ length: total }, (_, i) => `<i class="${i < answered ? 'done' : i === answered && !q.redo ? 'now' : ''}"></i>`).join('');
         this.scrollAdd(`
@@ -1857,7 +1919,7 @@
       };
       this.scrollOpen();
       document.body.classList.add('quiz-open');
-      this.bard.setPersona(this.frPersona());
+      this.sayPersona();
       ask();
     },
     // the quiz is all right at last: the level is passed (or the tour goes round again); offer a review where due
@@ -1877,7 +1939,7 @@
         const newL = this.settings.frLevel;
         if (L === FR_LEVELS) {
           promo = `<div class="promo"><div class="promo-crown"><i class="fa-solid fa-crown"></i></div><p class="promo-title">Académicien !</p>
-            <p class="promo-rank">All ten levels passed. Now the <b>Grand Tour</b>: all 80 sayings, round and round.</p></div>`;
+            <p class="promo-rank">All twelve levels passed. Now the <b>Grand Tour</b>: all 80 sayings, round and round.</p></div>`;
           choices = `<div class="fr-next"><button class="btn primary" data-fr-next="go">Start the Grand Tour</button></div>`;
         } else {
           promo = `<div class="promo"><div class="promo-crown"><i class="fa-solid fa-crown"></i></div><p class="promo-title">Level ${newL} !</p>
@@ -1885,8 +1947,8 @@
           const review = newL >= 3;
           choices = review
             ? `<p class="fr-aside">${newL === 3 ? 'A review first: three islands with the sayings you have found hardest.' : 'A quick review? Three islands with sayings from earlier levels.'}</p>
-               <div class="fr-next"><button class="btn ${newL === 3 ? 'primary' : ''}" data-fr-next="review"><i class="fa-solid fa-rotate"></i> Review 3 sayings</button>
-               <button class="btn ${newL === 3 ? '' : 'primary'}" data-fr-next="go">${newL === 3 ? 'Skip to level 3' : `On to level ${newL}`}</button></div>`
+               <div class="fr-next"><button class="btn primary" data-fr-next="review"><i class="fa-solid fa-rotate"></i> Review 3 sayings</button>
+               <button class="btn" data-fr-next="go">Skip review</button></div>`
             : `<div class="fr-next"><button class="btn primary" data-fr-next="go">On to level ${newL}</button></div>`;
         }
         this.celebrate();
@@ -1922,15 +1984,17 @@
       this.frSceneLast[p.Id] = i;
       return p.scenes[i];
     },
-    frSay(lines) { return this.bard.speakTTS(lines); },
+    frSay(lines) { const v = this.L().voice; return this.bard.speakTTS(lines.map(x => Array.isArray(x) ? x : [x, v])); },
     // after a saying: Madame's quip, then what does it mean? (the meaning or one of several plausible others), then the saying in use
     showFrenchResult(won = true) {
       const p = this.phrase, rid = this.resultId = (this.resultId || 0) + 1;
       this.scrollOpen();
       document.body.classList.add('quiz-open');
-      this.bard.setPersona(this.frPersona());
+      this.sayPersona();
+      const L = this.L(), fr = this.sayLang() === 'fr', [q0, q1] = L.q;
       if (!won) { this.frMiss(p.Id); if (!this.frChallenge) (this.frBatch = this.frBatch || []).push(p.Id); }   // missed: it counts as a mistake (and in practice, for the quiz)
-      const Q = SS.FRENCH_QUIPS, LOST = SS.FRENCH_LOST;
+      const Q = fr ? SS.FRENCH_QUIPS : L.praise, LOST = fr ? SS.FRENCH_LOST : L.lost;
+      if (this.quipLang !== this.sayLang()) { this.quipBag = null; this.quipLang = this.sayLang(); }
       this.quipBag = (this.quipBag && this.quipBag.length) ? this.quipBag : SS.shuffle(Q.map((_, i) => i));
       const quip = won ? Q[this.quipBag.pop()] : LOST[pickI(LOST)];   // every praise once before any comes round again
       const opts = SS.shuffle([{ t: p.meaning, ok: true }, { t: p.alts[pickI(p.alts)], ok: false }]);
@@ -1947,10 +2011,10 @@
       this.scrollAdd(`
         ${promo}${score}
         <p class="retort fr-praise">${esc(quip)}</p>
-        <p class="quote fr-quote">« ${esc(p.phrase)} »</p>
+        <p class="quote fr-quote">${q0}${esc(p.phrase)}${q1}</p>
         <p class="fr-literal">“${esc(p.literal)}”</p>
         ${p.isRepeat ? '<p class="fr-aside"><i class="fa-solid fa-rotate"></i> Encore une fois: a saying you have met before.</p>' : ''}
-        <p class="ask">Qu'est-ce que ça veut dire ? <small>What does it mean?</small></p>
+        <p class="ask">${esc(L.ask)} <small>What does it mean?</small></p>
         <div class="choices">${opts.map((o, i) => `<button class="btn" data-opt="${i}">${esc(o.t)}</button>`).join('')}</div>`);
       const said = [quip, p.phrase, p.literal];                     // praise, the saying, then word for word (still in French)
       this.frSay(this.promoted ? [`Promotion ! Vous êtes maintenant ${R[this.promoted - 1]}.`, ...said] : said);
@@ -1960,12 +2024,12 @@
         const o = opts[+b.dataset.opt];
         part.querySelectorAll('[data-opt]').forEach(x => { x.disabled = true; const ox = opts[+x.dataset.opt]; if (ox.ok) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
         o.ok ? SS.Audio.good() : (SS.Audio.bad(), this.frMiss(p.Id));
-        const RIGHT = SS.FRENCH_RIGHT.filter(r => r !== quip);          // never the same praise twice in a row
-        const verdict = o.ok ? RIGHT[pickI(RIGHT)] : SS.FRENCH_WRONG[pickI(SS.FRENCH_WRONG)];
+        const RIGHT = (fr ? SS.FRENCH_RIGHT : L.right).filter(r => r !== quip), WRONG = fr ? SS.FRENCH_WRONG : L.wrong;   // never the same praise twice in a row
+        const verdict = o.ok ? RIGHT[pickI(RIGHT)] : WRONG[pickI(WRONG)];
         const scene = this.frScene(p);
         const end = this.scrollAdd(`
           <p class="verdict">${esc(verdict)}</p>
-          <p class="gloss"><span class="fr-again">« ${esc(p.phrase)} »</span><b>${esc(p.meaning)}</b></p>
+          <p class="gloss"><span class="fr-again">${q0}${esc(p.phrase)}${q1}</span><b>${esc(p.meaning)}</b></p>
           <div class="fr-context">${scene.map(([fr, en]) => `<p class="fr-line"><span class="fr">${esc(fr)}</span><span class="en">${esc(en)}</span></p>`).join('')}</div>
           <div class="fr-opts">
             <button class="chip" data-scene-lang><i class="fa-solid fa-language"></i><span></span></button>
@@ -1978,11 +2042,11 @@
         const speakScene = first => {
           const en = this.settings.sceneLang === 'en';
           ctx.classList.toggle('english', en);
-          langBtn.querySelector('span').textContent = en ? 'Hear it in French' : 'Hear it in English';
-          const lines = scene.map(([fr, e]) => en ? [e, 'en-GB'] : [fr, 'fr-FR']);
+          langBtn.querySelector('span').textContent = en ? `Hear it in ${L.lang}` : 'Hear it in English';
+          const lines = scene.map(([nat, e]) => en ? [e, 'en-GB'] : [nat, L.voice]);
           this.frSay(first ? [verdict, ...lines] : lines);
         };
-        langBtn.addEventListener('click', () => { this.settings.sceneLang = this.settings.sceneLang === 'en' ? 'fr' : 'en'; this.saveSettings(); speakScene(false); });
+        langBtn.addEventListener('click', () => { this.settings.sceneLang = this.settings.sceneLang === 'en' ? 'native' : 'en'; this.saveSettings(); speakScene(false); });
         // the saying's origin, and the nearest English saying
         const oBtn = end.querySelector('[data-origin]'), oBox = end.querySelector('.fr-origin');
         if (oBtn) oBtn.addEventListener('click', () => {
@@ -2015,23 +2079,23 @@
         <div class="title-tiles fig-row">${row('ISLANDS', 6)}</div>
         <p class="tagline">Phrases hidden in islands of letters: trace them before the tide takes the shore.</p>
         <div class="game-pick">
-          <button class="btn game-btn" data-game="en"><span class="tile jewel mini"><i class="fa-solid fa-staff-snake"></i></span>
+          ${['fr', 'de', 'es', 'it'].map(g => `<button class="btn game-btn lang" data-game="${g}">${this.flagHTML(g)}
+            <span><b>${SS.LANGS[g].name}</b><small>${SS.LANGS[g].lang} sayings</small></span></button>`).join('')}
+          <button class="btn game-btn wide" data-game="en"><span class="tile jewel mini"><i class="fa-solid fa-staff-snake"></i></span>
             <span><b>Snakespeare</b><small>Shakespeare's quotes</small></span></button>
-          <button class="btn game-btn" data-game="fr"><span class="tricolore big" aria-hidden="true"></span>
-            <span><b>Baguettelle</b><small>French sayings</small></span></button>
-        </div>
-`);
+        </div>`);
       // full screen: a small button at the top right, off the scroll (shown only on the title screen)
       const sfs = $('#splashFs');
       if (sfs) { sfs.hidden = !this.fsOK; sfs.onclick = () => this.toggleFullscreen(); }
-      const last = this.settings.game === 'fr' ? 'fr' : 'en';
+      const last = SS.LANGS[this.settings.game] ? this.settings.game : 'en';
       $('.sheet-inner').querySelectorAll('[data-game]').forEach(b => {
         if (b.dataset.game === last) b.classList.add('primary', 'beckon');      // the game played last glows
         b.addEventListener('click', () => {
           // full screen is the standard: choosing a game switches to it where the phone allows (not iPhone Safari)
           if (this.fsOK && !(document.fullscreenElement || document.webkitFullscreenElement)) { try { this.toggleFullscreen(); } catch (e) {} }
           SS.Audio.unlock(); this.bard.unlock(); this.stopDemo();
-          b.dataset.game === 'fr' ? this.showFrHome() : this.showHome();
+          const g = b.dataset.game;
+          g === 'fr' ? this.showFrHome() : SS.LANGS[g] ? this.showLangHome(g) : this.showHome();
         }, { once: true });
       });
       this.startDemo();
@@ -2051,8 +2115,8 @@
     async begin(mode, play) {
       this.settings.mode = mode;
       if (mode === 'practice') this.settings.play = play || 'all';
-      if (mode === 'french') {                           // play = { frMode, frPractice }
-        Object.assign(this.settings, play || {}); this.settings.game = 'fr';
+      if (mode === 'french') {                           // play = { frMode, frPractice, sayLang }
+        this.settings.sayLang = 'fr'; Object.assign(this.settings, play || {}); this.settings.game = this.settings.sayLang;
         this.frBatch = []; this.frRepeated = false;      // a fresh round of 8
       }
       this.loadPurse(); this.updateHUD(true);
@@ -2062,7 +2126,7 @@
       $('.sheet-inner').querySelectorAll('button').forEach(b => (b.disabled = true));
       const w = mode === 'french' ? { text: 'Allons-y !' } : line('welcome', 0);
       this.scrollAdd(`<p class="retort">${esc(w.text)}</p>`);
-      await Promise.all([mode === 'french' ? this.bard.speakTTS(['Allons-y !']) : this.bard.say(w.key), wait(1100)]);
+      await Promise.all([mode === 'french' ? this.frSay([this.L().go]) : this.bard.say(w.key), wait(1100)]);
       $('#modal').className = '';
       this.phrase = null;
       this.newPuzzle();

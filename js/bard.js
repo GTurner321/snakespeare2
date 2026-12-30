@@ -110,6 +110,8 @@
     }
 
     play(key, my) {
+      // the recorded clips are resting: Shakespeare speaks with the device's English voice, slow and deep
+      if (!RECORDED) return this.playTTS(key, my);
       return new Promise(res => {
         const a = this.player();
         a.pause(); a.muted = false;
@@ -130,6 +132,22 @@
         onTime = () => { if (a.duration && a.duration - a.currentTime < 0.22) { a.removeEventListener('timeupdate', onTime); end(true); } };
         a.addEventListener('timeupdate', onTime);
         setTimeout(() => { if (!started && !done) { a.pause(); end(false); } }, 8000);
+      });
+    }
+
+    /* one line in the device's voice: a man's British voice where there is one, slower and lower than usual */
+    playTTS(key, my) {
+      const synth = window.speechSynthesis, text = this.textOf && this.textOf(key);
+      if (!synth || !text) return Promise.resolve(false);
+      return new Promise(res => {
+        const u = new SpeechSynthesisUtterance(text), voice = pickVoice('en-GB', MEN);
+        u.lang = 'en-GB'; if (voice) u.voice = voice;
+        u.rate = BARD_RATE; u.pitch = BARD_PITCH;
+        let done = false; const end = ok => { if (done) return; done = true; if (this.finish === end) this.finish = null; res(ok); };
+        this.finish = end;
+        u.onstart = () => { if (my === this.token) { this.setSpeaking(true); if (this.onStart) { this.onStart(); this.onStart = null; } } };
+        u.onend = () => end(true); u.onerror = () => end(false);
+        synth.speak(u);
       });
     }
 
@@ -177,14 +195,21 @@
      Microsoft), then any of that language. French for Madame; English (British first) for a scene in English. */
   const WOMEN = {
     fr: ['Amélie', 'Amelie', 'Audrey', 'Aurélie', 'Aurelie', 'Marie', 'Julie', 'Denise', 'Eloise', 'Vivienne', 'Google français', 'Thomas'],
+    de: ['Anna', 'Petra', 'Helena', 'Katja', 'Marlene', 'Vicki', 'Google Deutsch'],
+    es: ['Mónica', 'Monica', 'Paulina', 'Helena', 'Laura', 'Elvira', 'Lucia', 'Google español'],
+    it: ['Alice', 'Federica', 'Elsa', 'Isabella', 'Paola', 'Google italiano'],
     en: ['Serena', 'Kate', 'Stephanie', 'Martha', 'Google UK English Female', 'Libby', 'Sonia', 'Hazel', 'Susan', 'Maisie', 'Fiona', 'Moira', 'Karen', 'Samantha', 'Zira']
   };
-  function pickVoice(lang) {
+  // Shakespeare's voice: older and deeper — slower, lower; British men's voices first
+  const RECORDED = false;                  // true: use the ElevenLabs clips in assets/voice/ again
+  const BARD_RATE = 0.84, BARD_PITCH = 0.72;
+  const MEN = { en: ['Daniel', 'Arthur', 'Oliver', 'Google UK English Male', 'Ryan', 'George', 'Thomas', 'Alfie', 'Malcolm', 'Gordon', 'Aaron', 'Fred', 'David', 'Mark'] };
+  function pickVoice(lang, names = WOMEN) {
     const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
     const pre = lang.slice(0, 2).toLowerCase();
     const ok = vs.filter(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(pre));
     const exact = ok.filter(v => (v.lang || '').toLowerCase().replace('_', '-') === lang.toLowerCase());
-    for (const pool of [exact, ok]) for (const n of WOMEN[pre] || []) { const v = pool.find(x => x.name.includes(n)); if (v) return v; }
+    for (const pool of [exact, ok]) for (const n of names[pre] || []) { const v = pool.find(x => x.name.includes(n)); if (v) return v; }
     return exact[0] || ok[0] || null;
   }
   if (window.speechSynthesis) speechSynthesis.getVoices();   // some browsers load the list lazily

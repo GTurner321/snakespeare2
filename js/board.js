@@ -363,6 +363,9 @@
     /* the snake: a smooth, tapering body with an olive back, dark saddle markings and a soft sheen,
        and a spade-shaped head with amber, slit-pupilled eyes */
     /* Baguettelle: the "snake" is a baguette, golden crust with diagonal scores, rounded at both ends */
+    /* the sayings games' pieces, all drawn along the same smoothed path: a baguette (French), a bratwurst with a
+       straight line of ketchup and a weaving line of mustard (German), a chorizo with the odd slice (Spanish), and a
+       red racing car trailing the Italian flag (Italian) */
     drawBaguette(g, now) {
       const ctx = this.ctx, S = this.S;
       const pts = g.route.map(k => { const p = g.cellXY(k); return { x: (p.x + 0.5) * S, y: (p.y + 0.5) * S }; });
@@ -398,6 +401,9 @@
       const rad = s => { const e = Math.min(s.d, dist - s.d) / (S * 0.3), k = Math.min(1, e); return S * (0.1 + 0.15 * Math.sqrt(k)); };
       const disc = (x, y, r) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); };
       const gold = g.won;
+      if (g.piece === 'bratwurst') return this.pieceWurst(g, now, smp, dist, rad, disc);
+      if (g.piece === 'chorizo') return this.pieceChorizo(g, now, smp, dist, rad, disc);
+      if (g.piece === 'car') return this.pieceCar(g, now, smp, dist, rad, disc);
       ctx.fillStyle = '#6b3d12'; ctx.beginPath(); smp.forEach(s => disc(s.x, s.y, rad(s) + S * 0.025)); ctx.fill();
       ctx.fillStyle = gold ? '#e2a64a' : '#c98a3e'; ctx.beginPath(); smp.forEach(s => disc(s.x, s.y, rad(s))); ctx.fill();
       ctx.fillStyle = gold ? '#f4c977' : '#e0a95c'; ctx.beginPath(); smp.forEach(s => { const r = rad(s); disc(s.x + s.uy * r * 0.2, s.y - s.ux * r * 0.2, r * 0.62); }); ctx.fill();
@@ -418,6 +424,87 @@
         const s = smp[k], r = rad(s), h = Math.sin(k * 12.9898) * 43758.5453, f = h - Math.floor(h);
         ctx.beginPath(); ctx.arc(s.x - s.uy * r * (f - 0.5) * 1.2, s.y + s.ux * r * (f - 0.5) * 1.2, Math.max(0.8, S * 0.012), 0, Math.PI * 2); ctx.fill();
       }
+    }
+
+    // a sausage body in three tones (edge, base, highlight)
+    sausage(smp, rad, disc, edge, base, hi) {
+      const ctx = this.ctx, S = this.S;
+      ctx.fillStyle = edge; ctx.beginPath(); smp.forEach(s => disc(s.x, s.y, rad(s) + S * 0.025)); ctx.fill();
+      ctx.fillStyle = base; ctx.beginPath(); smp.forEach(s => disc(s.x, s.y, rad(s))); ctx.fill();
+      ctx.fillStyle = hi; ctx.beginPath(); smp.forEach(s => { const r = rad(s); disc(s.x + s.uy * r * 0.25, s.y - s.ux * r * 0.25, r * 0.5); }); ctx.fill();
+    }
+    // a line along the body, offset across it by off(s, r) (in pixels)
+    strokeAlong(smp, rad, off, color, w, from = 0, to = Infinity) {
+      const ctx = this.ctx;
+      ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+      let started = false;
+      smp.forEach(s => {
+        if (s.d < from || s.d > to) return;
+        const o = off(s, rad(s)), x = s.x - s.uy * o, y = s.y + s.ux * o;
+        if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+    // German: a grilled bratwurst, ketchup in a straight line, mustard weaving back and forth like a sine curve
+    pieceWurst(g, now, smp, dist, rad, disc) {
+      const S = this.S, gold = g.won, ctx = this.ctx;
+      this.sausage(smp, rad, disc, '#5a2a10', gold ? '#cf8240' : '#b5652e', gold ? '#e8a868' : '#d08a50');
+      // grill marks
+      ctx.strokeStyle = 'rgba(70, 30, 8, 0.5)'; ctx.lineWidth = Math.max(1, S * 0.03);
+      for (let next = S * 0.3, k = 0; k < smp.length; k++) {
+        const s = smp[k]; if (s.d < next || dist - s.d < S * 0.2) continue; next = s.d + S * 0.5;
+        const r = rad(s) * 0.8, a = Math.atan2(s.uy, s.ux) + 1.1;
+        ctx.beginPath(); ctx.moveTo(s.x - Math.cos(a) * r, s.y - Math.sin(a) * r); ctx.lineTo(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r); ctx.stroke();
+      }
+      const a = S * 0.18, b = dist - S * 0.18;
+      this.strokeAlong(smp, rad, () => 0, '#c8261e', Math.max(2, S * 0.07), a, b);                                // ketchup: straight
+      this.strokeAlong(smp, rad, (s, r) => Math.sin(s.d / (S * 0.34) * Math.PI) * r * 0.55, '#ecc12e', Math.max(2, S * 0.055), a, b);   // mustard: a wave
+    }
+    // Spanish: a chorizo, deep red with flecks of fat, and now and then a slice cut from it lying on top
+    pieceChorizo(g, now, smp, dist, rad, disc) {
+      const S = this.S, gold = g.won, ctx = this.ctx;
+      this.sausage(smp, rad, disc, '#4a0d06', gold ? '#b8402a' : '#8e2414', gold ? '#d0623e' : '#ad3a22');
+      ctx.fillStyle = 'rgba(255, 228, 214, 0.75)';
+      for (let k = 0; k < smp.length; k += 2) {
+        const s = smp[k], r = rad(s), h = Math.sin(k * 78.233) * 43758.5453, f = h - Math.floor(h), h2 = Math.sin(k * 12.9898) * 1000, f2 = h2 - Math.floor(h2);
+        if (f < 0.45) continue;
+        ctx.beginPath(); ctx.arc(s.x - s.uy * r * (f2 - 0.5) * 1.3, s.y + s.ux * r * (f2 - 0.5) * 1.3, Math.max(0.8, S * 0.02), 0, Math.PI * 2); ctx.fill();
+      }
+      // a slice on every third square of the route
+      (g.route || []).forEach((k, i) => {
+        if (i % 3 !== 1 || i >= g.route.length - 1) return;
+        const p = g.cellXY(k), x = (p.x + 0.5) * S, y = (p.y + 0.5) * S, r = S * 0.24;
+        ctx.fillStyle = '#4a0d06'; ctx.beginPath(); ctx.arc(x, y, r + S * 0.025, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#b7321c'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 225, 205, 0.85)';
+        for (let j = 0; j < 7; j++) { const t = j * 2.4 + i, d = r * (0.25 + 0.5 * ((j * 37 % 10) / 10)); ctx.beginPath(); ctx.arc(x + Math.cos(t) * d, y + Math.sin(t) * d, S * 0.025, 0, Math.PI * 2); ctx.fill(); }
+        ctx.strokeStyle = 'rgba(255, 210, 190, 0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r * 0.82, 0, Math.PI * 2); ctx.stroke();
+      });
+    }
+    // Italian: the Italian flag streaming along the route, a red racing car at its head
+    pieceCar(g, now, smp, dist, rad, disc) {
+      const S = this.S, ctx = this.ctx, w = S * 0.15, wave = (s, base) => base + Math.sin(s.d / (S * 0.6) - now * 4) * S * 0.04 * Math.min(1, s.d / S);
+      const end = dist - S * 0.25;
+      if (smp.length > 2) {
+        this.strokeAlong(smp, rad, s => wave(s, 0), 'rgba(30, 40, 30, 0.35)', w * 3 + S * 0.04, S * 0.05, end);   // a soft edge
+        this.strokeAlong(smp, rad, s => wave(s, -w), '#3d9a5a', w, S * 0.05, end);
+        this.strokeAlong(smp, rad, s => wave(s, 0), '#f8f4ea', w, S * 0.05, end);
+        this.strokeAlong(smp, rad, s => wave(s, w), '#cf3a3a', w, S * 0.05, end);
+      }
+      // the car, pointing the way it last went
+      const hd = smp[smp.length - 1], ang = g.spinning ? now * 2.2 : (g.lastAngle || Math.atan2(hd.uy, hd.ux));
+      const L = S * 1.0, W = S * 0.46;                       // a little behind the head square, so its letter shows
+      ctx.save(); ctx.translate(hd.x - Math.cos(ang) * S * 0.42, hd.y - Math.sin(ang) * S * 0.42); ctx.rotate(ang);
+      ctx.fillStyle = '#1a1a1a';                                               // wheels
+      [[-L * 0.3, -W * 0.62], [-L * 0.3, W * 0.62], [L * 0.24, -W * 0.58], [L * 0.24, W * 0.58]].forEach(([x, y]) => { ctx.beginPath(); ctx.ellipse(x, y, L * 0.1, W * 0.17, 0, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = g.won ? '#e84a3a' : '#cc1f1a';
+      ctx.beginPath(); ctx.moveTo(-L * 0.46, -W * 0.38); ctx.lineTo(L * 0.18, -W * 0.3); ctx.lineTo(L * 0.5, -W * 0.08); ctx.lineTo(L * 0.5, W * 0.08); ctx.lineTo(L * 0.18, W * 0.3); ctx.lineTo(-L * 0.46, W * 0.38); ctx.closePath(); ctx.fill();
+      ctx.fillRect(L * 0.42, -W * 0.5, L * 0.08, W);                         // front wing
+      ctx.fillRect(-L * 0.52, -W * 0.55, L * 0.09, W * 1.1);                 // rear wing
+      ctx.fillStyle = '#2b2b2b'; ctx.beginPath(); ctx.ellipse(-L * 0.06, 0, L * 0.12, W * 0.17, 0, 0, Math.PI * 2); ctx.fill();   // cockpit
+      ctx.fillStyle = '#f6dc86'; ctx.beginPath(); ctx.arc(-L * 0.06, 0, W * 0.09, 0, Math.PI * 2); ctx.fill();   // helmet
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(L * 0.14, -W * 0.06, L * 0.22, W * 0.12);   // a white stripe on the nose
+      ctx.restore();
     }
 
     drawSnake(g, now) {
