@@ -128,7 +128,7 @@
       [["Encore une question, Maman ?", "One more question, Mum?"], ["Tu me casses les pieds ! C'est la centième.", "You're getting on my nerves! That's the hundredth."]],
       [["Le voisin joue de la trompette à minuit.", "The neighbour plays the trumpet at midnight."], ["Il nous casse les pieds, avec sa trompette.", "He's driving us mad with his trumpet."]],
       [["Arrête de chanter la même chanson !", "Stop singing the same song!"], ["Je te casse les pieds ? Tant mieux.", "Am I getting on your nerves? Good."]]]),
-    S(24, "C'est la fin des haricots", "It's the end of the beans", "It's the end; all is lost",
+    S(24, "C'est la fin des haricots", "It's the end of the beans", "All hope is gone",
       ["Dinner is nearly over", "It's time to go home", "It's the end of the season"], [
       [["Le wifi est coupé et il n'y a plus de café.", "The wifi is down and there's no coffee left."], ["C'est la fin des haricots.", "That's the last straw."]],
       [["La voiture est en panne, et maintenant il neige.", "The car has broken down, and now it's snowing."], ["Vraiment, c'est la fin des haricots.", "Really, it's the end of everything."]],
@@ -183,12 +183,12 @@
       [["Attention, le chef est soupe au lait.", "Careful, the chef is quick-tempered."], ["Ne touche surtout pas à sa sauce.", "Whatever you do, don't touch his sauce."]],
       [["Pourquoi il crie pour une miette ?", "Why is he shouting over a crumb?"], ["Il est soupe au lait. Ça passe vite.", "He's got a short fuse. It passes quickly."]],
       [["Ma tante est un peu soupe au lait.", "My aunt has a bit of a temper."], ["Un peu ? Elle a jeté la télécommande par la fenêtre.", "A bit? She threw the remote out of the window."]]]),
-    S(35, "Prendre la mouche", "To take the fly", "To take offence easily",
+    S(35, "Prendre la mouche", "To take the fly", "To get annoyed over nothing",
       ["To leave without a word", "To catch on quickly", "To have a short nap"], [
       [["J'ai dit que ton pull était original.", "I said your jumper was original."], ["Et il a pris la mouche. C'était un cadeau de sa grand-mère.", "And he took offence. It was a gift from his granny."]],
       [["Ne prends pas la mouche, mais ton gâteau est un peu sec.", "Don't take offence, but your cake is a little dry."], ["Sec ? C'est un gâteau du désert !", "Dry? It's a desert cake!"]],
       [["Pourquoi elle est partie ?", "Why did she leave?"], ["Elle a pris la mouche quand j'ai parlé de son chapeau.", "She took offence when I mentioned her hat."]]]),
-    S(36, "Sauter du coq à l'âne", "To jump from the cockerel to the donkey", "To jump from one subject to another",
+    S(36, "Sauter du coq à l'âne", "To jump from the cockerel to the donkey", "To keep changing the subject abruptly",
       ["To change your mind", "To leap before you look", "To climb the career ladder"], [
       [["On parlait de politique, et tu parles de ton chien ?", "We were talking politics, and you're talking about your dog?"], ["Pardon, je saute du coq à l'âne.", "Sorry, I'm jumping from one thing to another."]],
       [["Le film était bien. Au fait, tu as vu mes clés ?", "The film was good. By the way, have you seen my keys?"], ["Tu sautes du coq à l'âne !", "You're hopping from topic to topic!"]],
@@ -277,7 +277,7 @@
       [["Tu viens courir avec moi ?", "Coming running with me?"], ["Non, j'ai la flemme. Il y a un film à la télé.", "No, can't be bothered. There's a film on TV."]],
       [["Pourquoi tu n'as pas fait la vaisselle ?", "Why haven't you done the washing-up?"], ["J'avais la flemme. Demain, promis.", "I couldn't be bothered. Tomorrow, promise."]],
       [["On va à la plage à pied ?", "Shall we walk to the beach?"], ["J'ai la flemme. Prenons le bus.", "Can't be bothered. Let's take the bus."]]]),
-    S(53, "Donner un coup de main", "To give a blow of the hand", "To lend a hand",
+    S(53, "Donner un coup de main", "To give a blow of the hand", "To help out",
       ["To slap someone", "To shake hands on a deal", "To wave goodbye"], [
       [["Tu peux me donner un coup de main avec ce carton ?", "Can you give me a hand with this box?"], ["Bien sûr. Qu'est-ce qu'il y a dedans ? Des briques ?", "Of course. What's in it? Bricks?"]],
       [["Les voisins nous ont donné un coup de main pour déménager.", "The neighbours gave us a hand moving house."], ["On leur doit un gâteau. Un grand.", "We owe them a cake. A big one."]],
@@ -292,7 +292,7 @@
       [["Tu chantes devant toute l'école ce soir ?", "You're singing in front of the whole school tonight?"], ["Oui, et j'ai le trac !", "Yes, and I've got stage fright!"]],
       [["Même les grands acteurs ont le trac.", "Even great actors get stage fright."], ["Ça me rassure. Un peu.", "That reassures me. A little."]],
       [["Pourquoi tu trembles ?", "Why are you shaking?"], ["J'ai le trac. C'est mon premier discours.", "Stage fright. It's my first speech."]]]),
-    S(56, "Être têtu comme une mule", "To be stubborn as a mule", "To be very stubborn",
+    S(56, "Être têtu comme une mule", "To be stubborn as a mule", "To refuse to change your mind",
       ["To work very hard", "To be very strong", "To eat a lot"], [
       [["Il ne veut pas mettre de manteau, même sous la neige.", "He won't wear a coat, even in the snow."], ["Il est têtu comme une mule.", "He's as stubborn as a mule."]],
       [["Ma fille refuse de manger des carottes.", "My daughter refuses to eat carrots."], ["Têtue comme une mule… comme sa mère.", "Stubborn as a mule… like her mother."]],
@@ -387,7 +387,7 @@
       [["Je dois accepter ce travail ?", "Should I accept this job?"], ["La nuit porte conseil. Réponds demain.", "Wait until tomorrow. Answer then."]],
       [["Rouge ou bleu pour la cuisine ?", "Red or blue for the kitchen?"], ["La nuit porte conseil.", "Wait until tomorrow to decide."]],
       [["Il veut acheter un bateau. Ce soir.", "He wants to buy a boat. Tonight."], ["Dis-lui que la nuit porte conseil.", "Tell him to wait until tomorrow."]]]),
-    S(75, "Mieux vaut tard que jamais", "Better late than never", "Better late than never",
+    S(75, "Mieux vaut tard que jamais", "Better late than never", "Doing it late beats not doing it at all",
       ["Slow and steady wins the race", "There's no rush", "Never put off till tomorrow"], [
       [["Tu arrives enfin ! Le dîner est froid.", "Here you are at last! Dinner's cold."], ["Mieux vaut tard que jamais !", "Better late than never!"]],
       [["Mon grand-père apprend à nager à quatre-vingts ans.", "My grandpa is learning to swim at eighty."], ["Mieux vaut tard que jamais.", "Better late than never."]],
@@ -645,7 +645,7 @@
       [["Il lui écrit des poèmes tous les jours.", "He writes her poems every day."], ["Qu'il est fleur bleue !", "What a softie!"]],
       [["Un dîner aux chandelles ? Tu es fleur bleue.", "A candlelit dinner? You're such a romantic."], ["Et alors ?", "So what?"]]],
       "From the blue flower of the German Romantic poet Novalis, a symbol of longing and dreamy love.", "To be a hopeless romantic"),
-    S(98, "Il fait un froid de canard", "It's a duck's cold", "It's freezing cold",
+    S(98, "Il fait un froid de canard", "It's a duck's cold", "It's freezing outside",
       ["It's raining", "Ducks are flying south", "It's foggy"], [
       [["Prends ton écharpe !", "Take your scarf!"], ["Oui, il fait un froid de canard.", "Yes, it's bitterly cold."]],
       [["On va à la plage ?", "Shall we go to the beach?"], ["Avec ce froid de canard ? Non merci.", "In this freezing cold? No thanks."]],

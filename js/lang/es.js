@@ -43,7 +43,7 @@
       [["El equipo va perdiendo dos a cero.", "The team is losing two-nil."], ["Tienen que ponerse las pilas.", "They need to get going."]],
       [["Las vacaciones se acabaron. ¡A ponerse las pilas!", "The holidays are over. Time to get going!"], ["Cinco minutos más…", "Five more minutes…"]]],
       "A modern saying: a toy or torch with fresh batteries springs back to life.", "To get your act together"),
-    S(7, "Más vale tarde que nunca", "Better late than never", "Better late than never",
+    S(7, "Más vale tarde que nunca", "Better late than never", "Doing it late beats not doing it at all",
       ["Never put off till tomorrow", "Slow and steady wins the race", "There's no rush"], [
       [["¡Por fin llegas! La cena está fría.", "Here you are at last! Dinner's cold."], ["Más vale tarde que nunca.", "Better late than never."]],
       [["Mi padre aprende a nadar a los setenta años.", "My dad is learning to swim at seventy."], ["Más vale tarde que nunca.", "Better late than never."]],
@@ -61,7 +61,7 @@
       [["Las entradas del concierto cuestan un ojo de la cara.", "The concert tickets cost a fortune."], ["Pues lo vemos en la tele.", "Then we'll watch it on TV."]],
       [["Este jamón cuesta un ojo de la cara.", "This ham costs a fortune."], ["Pero está buenísimo.", "But it's delicious."]]],
       "Your eyes are among the most precious things you have.", "To cost an arm and a leg"),
-    S(10, "Echar una mano", "To throw a hand", "To lend a hand",
+    S(10, "Echar una mano", "To throw a hand", "To help someone out",
       ["To wave goodbye", "To give up", "To throw something away"], [
       [["¿Me echas una mano con las maletas?", "Can you give me a hand with the suitcases?"], ["Claro. ¿Qué llevas aquí? ¿Piedras?", "Of course. What's in here? Rocks?"]],
       [["Los vecinos nos echaron una mano con la mudanza.", "The neighbours gave us a hand with the move."], ["Hay que invitarlos a cenar.", "We must invite them for dinner."]],
@@ -79,7 +79,7 @@
       [["Mi perro y mi gato son uña y carne.", "My dog and my cat are inseparable."], ["¡Qué raro!", "How unusual!"]],
       [["Desde el colegio, somos uña y carne.", "Since school, we've been inseparable."], ["Como dos guisantes en una vaina.", "Like two peas in a pod."]]],
       "A fingernail and the flesh beneath it can't be pulled apart.", "Thick as thieves"),
-    S(13, "Estar hasta las narices", "To be up to the nostrils", "To be completely fed up",
+    S(13, "Estar hasta las narices", "To be up to the nostrils", "To have had more than enough",
       ["To have a cold", "To be very nosy", "To be full after eating"], [
       [["Otra vez llueve.", "It's raining again."], ["Estoy hasta las narices de la lluvia.", "I'm sick and tired of the rain."]],
       [["El vecino pone música a las dos de la mañana.", "The neighbour plays music at two in the morning."], ["Estamos hasta las narices.", "We're fed up to the back teeth."]],
@@ -115,13 +115,13 @@
       [["Es fácil: aprieta el botón verde.", "It's easy: press the green button."], ["Ah. Le estaba buscando tres pies al gato.", "Ah. I was making it too complicated."]],
       [["Siempre le busca tres pies al gato.", "He always makes things complicated."], ["Y al final, el gato tiene cuatro.", "And in the end, the cat has four."]]],
       "Originally 'five feet': looking for something that isn't there. A cat has four feet, so three are easy to find — and pointless to look for.", "To make a mountain out of a molehill"),
-    S(19, "No hay mal que por bien no venga", "There's no bad that doesn't come for good", "Good can come from bad",
+    S(19, "No hay mal que por bien no venga", "There's no bad that doesn't come for good", "Something unlucky can turn out well",
       ["Bad things always happen", "Be careful what you wish for", "Never give up"], [
       [["Perdí el autobús, pero conocí a mi mejor amigo en la parada.", "I missed the bus, but I met my best friend at the stop."], ["No hay mal que por bien no venga.", "Every cloud has a silver lining."]],
       [["Se canceló el viaje, y nos quedamos en la playa.", "The trip was cancelled, so we stayed at the beach."], ["No hay mal que por bien no venga.", "Good came out of it."]],
       [["Me rompí la pierna y aprendí a tocar la guitarra.", "I broke my leg and learnt to play the guitar."], ["No hay mal que por bien no venga.", "Every cloud has a silver lining."]]],
       "An old proverb: even bad luck can bring something good.", "Every cloud has a silver lining"),
-    S(20, "Llover a cántaros", "To rain by the jugful", "To pour with rain",
+    S(20, "Llover a cántaros", "To rain by the jugful", "To bucket down",
       ["To be very hot", "To drink a lot", "To be windy"], [
       [["¿Vamos al parque?", "Shall we go to the park?"], ["Está lloviendo a cántaros.", "It's pouring with rain."]],
       [["Llovía a cántaros y no tenía paraguas.", "It was pouring and I had no umbrella."], ["¡Estás empapado!", "You're soaked!"]],
@@ -313,7 +313,7 @@
       [["Gracias por ayudarme con la mudanza.", "Thanks for helping me move."], ["De nada. — ¡Eres un cielo!", "No problem. — You're a star!"]],
       [["El bebé no llora nunca.", "The baby never cries."], ["Es un cielo.", "He's a little darling."]]],
       "Heaven ('cielo' means both sky and heaven) is as good as it gets.", "To be an angel"),
-    S(52, "Estar de mala uva", "To be of bad grape", "To be in a bad mood",
+    S(52, "Estar de mala uva", "To be of bad grape", "To be grumpy and irritable",
       ["To be drunk", "To be unlucky", "To dislike wine"], [
       [["¿Qué le pasa a papá?", "What's up with Dad?"], ["Está de mala uva, perdió su equipo.", "He's in a foul mood, his team lost."]],
       [["Hoy estoy de mala uva, no me hables.", "I'm grumpy today, don't talk to me."], ["Vale, vale.", "OK, OK."]],
@@ -481,7 +481,7 @@
       [["Esa canción es del año de la pera.", "That song is as old as the hills."], ["Pero me encanta.", "But I love it."]],
       [["Mi profesor lleva un traje del año de la pera.", "My teacher wears a suit from the year dot."], ["Retro.", "Retro."]]],
       "A long-ago year nobody can date, famous only for its pears.", "From the year dot"),
-    S(80, "Irse por los cerros de Úbeda", "To go off by the hills of Úbeda", "To go off on a tangent",
+    S(80, "Irse por los cerros de Úbeda", "To go off by the hills of Úbeda", "To wander off the point",
       ["To go hiking", "To get lost while driving", "To travel abroad"], [
       [["Te pregunté la hora y me hablas de tu tía.", "I asked you the time and you're talking about your aunt."], ["Perdona, me fui por los cerros de Úbeda.", "Sorry, I went off on a tangent."]],
       [["El conferenciante se fue por los cerros de Úbeda.", "The speaker went right off topic."], ["Y nos dormimos.", "And we fell asleep."]],

@@ -378,12 +378,18 @@
        red racing car trailing the Italian flag (Italian) */
     drawBaguette(g, now) {
       const ctx = this.ctx, S = this.S;
-      const pts = g.route.map(k => { const p = g.cellXY(k); return { x: (p.x + 0.5) * S, y: (p.y + 0.5) * S }; });
+      let pts = g.route.map(k => { const p = g.cellXY(k); return { x: (p.x + 0.5) * S, y: (p.y + 0.5) * S }; });
       const head = this.headPoint(g, now);
       pts[pts.length - 1] = head;
+      if (g.piece === 'fish' && pts.length > 1 && g.wordAt && g.info) {
+        const wi = g.wordAt[Math.min(pts.length - 1, g.wordAt.length - 1)], w = g.info.words[wi];
+        const i0 = w ? Math.min(w.start, pts.length - 1) : 0;
+        if (i0 > 0) { this.fishChips(g, pts.slice(0, i0 + 1)); pts = pts.slice(i0); }
+      }
+      if (g.piece === 'pasta') return this.piecePasta(g, now, pts);
       let line = pts.slice();
       if (pts.length === 1) {                        // just the heel: a short loaf, turning while it waits
-        const a = g.spinning ? now * 2.2 : (g.lastAngle || 0);
+        const a = g.spinning || g.piece === 'fish' ? now * 2.2 : (g.lastAngle || 0);
         line = [{ x: head.x - Math.cos(a) * S * 0.32, y: head.y - Math.sin(a) * S * 0.32 }, { x: head.x + Math.cos(a) * S * 0.32, y: head.y + Math.sin(a) * S * 0.32 }];
       } else {
         const a = pts[0], b = pts[1];
@@ -511,6 +517,85 @@
       });
     }
     // English: a piece of battered fish at the head, golden batter all along, and chips laid beside the straights
+    // the words already done: a scattering of chips along their squares
+    fishChips(g, pts) {
+      const S = this.S, ctx = this.ctx, gold = g.won;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1], L = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
+        [0.3, 0.75].forEach((f, j) => {
+          const side = (i + j) % 2 ? 1 : -1, h = Math.sin((i * 2 + j) * 12.9898) * 43758.5453, r = h - Math.floor(h);
+          const x = a.x + (b.x - a.x) * f - uy * side * S * (0.08 + 0.12 * r), y = a.y + (b.y - a.y) * f + ux * side * S * (0.08 + 0.12 * r);
+          ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(uy, ux) + (r - 0.5) * 1.6);
+          const cl = S * 0.32, cw = S * 0.085;
+          ctx.fillStyle = 'rgba(20, 30, 40, 0.18)'; roundRect(ctx, -cl / 2 + 1.5, -cw / 2 + 2, cl, cw, cw * 0.4); ctx.fill();
+          ctx.fillStyle = '#9a6a20'; roundRect(ctx, -cl / 2 - 1, -cw / 2 - 1, cl + 2, cw + 2, cw * 0.4); ctx.fill();
+          ctx.fillStyle = gold ? '#ffe08a' : '#f3cf6a'; roundRect(ctx, -cl / 2, -cw / 2, cl, cw, cw * 0.35); ctx.fill();
+          ctx.restore();
+        });
+      }
+    }
+    // Italian (Linguine): a bowl of pasta with tomato sauce turning on the first square, and one thin strand of linguine
+    // wriggling from it along the line; on the straights it curls into loops
+    piecePasta(g, now, pts) {
+      const S = this.S, ctx = this.ctx, gold = g.won;
+      // the strand: sampled along the route, with a wriggle across it and, on the straights, a curl along it too (loops)
+      if (pts.length > 1) {
+        const out = []; let dist = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i], b = pts[i + 1], L = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
+          const prev = i > 0 ? pts[i - 1] : null, next = pts[i + 2];
+          const turnA = prev && Math.abs((a.x - prev.x) * uy - (a.y - prev.y) * ux) > 1, turnB = next && Math.abs((next.x - b.x) * uy - (next.y - b.y) * ux) > 1;
+          for (let t = 0; t < L; t += Math.max(1, S * 0.04)) {
+            const d = dist + t, f = t / L;
+            // how 'straight' this bit is: full curls in the middle of a straight run, calmer near the corners
+            const st = Math.min(1, (turnA ? f * 2 : 1), (turnB ? (1 - f) * 2 : 1));
+            // a gentle wave near corners; on a long straight the curl outgrows the wave and it loops like a telephone cord
+            const ph = d / (S * 0.21) - now * 1.6, amp = S * (0.05 + 0.1 * st), curl = S * 0.33 * st * st;
+            const grow = Math.min(1, d / (S * 0.5));          // it leaves the bowl gently
+            out.push({ x: a.x + ux * t + (-uy * Math.sin(ph) * amp + ux * Math.cos(ph) * curl) * grow,
+                       y: a.y + uy * t + (ux * Math.sin(ph) * amp + uy * Math.cos(ph) * curl) * grow });
+          }
+          dist += L;
+        }
+        out.push(pts[pts.length - 1]);
+        const stroke = (w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); out.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.stroke(); };
+        stroke(S * 0.13, 'rgba(20, 30, 40, 0.18)');
+        stroke(S * 0.11, '#b88a2e');
+        stroke(S * 0.08, gold ? '#ffe9a8' : '#f4d98a');
+        stroke(S * 0.025, 'rgba(255, 255, 240, 0.55)');
+        // a few dabs of sauce clinging to it
+        ctx.fillStyle = '#c4382a';
+        for (let i = 12; i < out.length - 4; i += 23) { const q = out[i]; ctx.beginPath(); ctx.arc(q.x, q.y, S * 0.045, 0, Math.PI * 2); ctx.fill(); }
+        // its free end
+        const e = out[out.length - 1];
+        ctx.fillStyle = gold ? '#ffe9a8' : '#f4d98a'; ctx.strokeStyle = '#b88a2e'; ctx.lineWidth = Math.max(1, S * 0.02);
+        ctx.beginPath(); ctx.arc(e.x, e.y, S * 0.065, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      // the bowl, on the first square, turning slowly
+      const c = g.cellXY(g.route[0]), x = (c.x + 0.5) * S, y = (c.y + 0.5) * S, R = S * 0.44, spin = now * 0.9;
+      ctx.save(); ctx.translate(x, y);
+      ctx.fillStyle = 'rgba(20, 30, 40, 0.25)'; ctx.beginPath(); ctx.ellipse(S * 0.03, S * 0.05, R, R * 0.96, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f7f3ea'; ctx.strokeStyle = '#b9b0a0'; ctx.lineWidth = Math.max(1, S * 0.02);
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#6f9ccf'; ctx.lineWidth = Math.max(1, S * 0.025); ctx.beginPath(); ctx.arc(0, 0, R * 0.88, 0, Math.PI * 2); ctx.stroke();   // a blue band round the rim
+      ctx.fillStyle = '#e9e1d0'; ctx.beginPath(); ctx.arc(0, 0, R * 0.76, 0, Math.PI * 2); ctx.fill();
+      ctx.rotate(spin);
+      // a nest of pasta: loops of strands
+      for (let k = 0; k < 7; k++) {
+        const a0 = k * Math.PI * 2 / 7;
+        ctx.strokeStyle = '#b88a2e'; ctx.lineWidth = S * 0.075; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.ellipse(Math.cos(a0) * R * 0.22, Math.sin(a0) * R * 0.22, R * 0.42, R * 0.2, a0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = gold ? '#ffe9a8' : '#f4d98a'; ctx.lineWidth = S * 0.05;
+        ctx.beginPath(); ctx.ellipse(Math.cos(a0) * R * 0.22, Math.sin(a0) * R * 0.22, R * 0.42, R * 0.2, a0, 0, Math.PI * 2); ctx.stroke();
+      }
+      // tomato sauce on top, and a basil leaf
+      ctx.fillStyle = '#c4382a'; ctx.beginPath();
+      for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI * 2, r = R * (0.3 + 0.05 * Math.sin(a * 5)); k ? ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255, 190, 170, 0.5)'; ctx.beginPath(); ctx.arc(-R * 0.1, -R * 0.1, R * 0.08, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3f8f4a'; ctx.beginPath(); ctx.ellipse(R * 0.12, R * 0.02, R * 0.16, R * 0.08, -0.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
     pieceFish(g, now, smp, dist, rad, disc) {
       const S = this.S, gold = g.won, ctx = this.ctx;
       this.sausage(smp, rad, disc, '#8a5418', gold ? '#f0c060' : '#e0a947', gold ? '#fbe39a' : '#f2cd7c');
@@ -528,7 +613,7 @@
       for (let next = S * 0.5, k = 0; k < smp.length; k++) {
         const c = smp[k]; if (c.d < next || dist - c.d < S * 0.9) continue;
         if (!straight(k)) { next = c.d + S * 0.05; continue; }
-        next = c.d + S * 0.55; n++;
+        next = c.d + S * 0.4; n++;
         const r = rad(c), side = n % 2 ? 1 : -1, x = c.x - c.uy * side * r * 1.9, y = c.y + c.ux * side * r * 1.9;
         ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(c.uy, c.ux) + 0.5 * side + Math.sin(n * 3.1) * 0.3);
         const cl = S * 0.34, cw = S * 0.09;
@@ -537,7 +622,7 @@
         ctx.restore();
       }
       // the fish's head at the front (pointing the way it last went) and its tail at the start
-      const hd = smp[smp.length - 1], ang = g.spinning ? now * 2.2 : (g.lastAngle || Math.atan2(hd.uy, hd.ux));
+      const hd = smp[smp.length - 1], ang = Math.atan2(hd.uy, hd.ux);
       const tl = smp[0], ta = smp.length > 1 ? Math.atan2(smp[1].uy, smp[1].ux) : ang;
       ctx.save(); ctx.translate(tl.x, tl.y); ctx.rotate(ta);
       ctx.fillStyle = '#8a5418'; ctx.beginPath(); ctx.moveTo(S * 0.05, 0); ctx.lineTo(-S * 0.3, -S * 0.24); ctx.quadraticCurveTo(-S * 0.2, 0, -S * 0.3, S * 0.24); ctx.closePath(); ctx.fill();

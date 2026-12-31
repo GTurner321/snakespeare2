@@ -1504,7 +1504,7 @@
 
     /* a button's words stay on one line (a <small> line underneath may stand on its own): shrink them if need be */
     fitButtons(root = $('.sheet-inner')) {
-      requestAnimationFrame(() => root.querySelectorAll('.btn:not(.icon), .chip').forEach(b => {
+      requestAnimationFrame(() => root.querySelectorAll('.btn:not(.icon):not([data-opt]), .chip').forEach(b => {
         b.style.fontSize = ''; b.classList.add('one-line');
         let f = parseFloat(getComputedStyle(b).fontSize), n = 0;
         while (b.scrollWidth > b.clientWidth + 1 && f > 9 && n++ < 20) { f *= 0.93; b.style.fontSize = f + 'px'; }
@@ -1687,7 +1687,7 @@
     /* ---------- Baguettelle: French sayings ---------- */
     // Madame in the frame (La Fontaine stands in if her portrait is missing)
     frPersona() { return this.madameOK ? PERSONA.frLady : PERSONA.fr; },
-    // which sayings game: fr (Baguettelle), de (Sprichwurst), es (Dichorizo), it (Gran Proverbio)
+    // which sayings game: fr (Baguettelle), de (Sprichwurst), es (Dichorizo), it (Linguine)
     sayLang() { return this.settings.sayLang || 'fr'; },
     sk(name) { return this.sayLang() + name; },          // per-game store keys: frProgress, deRound, esMist, itTotal …
     nLevels() { return Math.max(...this.deck().map(p => p.level || 1)); },
@@ -1752,7 +1752,7 @@
         <p class="rank">${rankLine(lv)}</p>
         <div class="levels fr-levels">${levels}</div>
         <div class="modes">
-          <button class="btn primary" data-go="frchallenge">${this.flagHTML(lang)} ${esc(Wd.challenge)}${lang === 'eng' ? '' : ' <small>· the challenge</small>'}</button>
+          <button class="btn primary" data-go="frchallenge">${this.flagHTML(lang)} <span class="lbl">${esc(Wd.challenge)}${lang === 'eng' ? '' : '<small>the challenge</small>'}</span></button>
         </div>
         <div class="home-tools">
           ${tool('games', 'fa-umbrella-beach', 'Phrase Islands')}
@@ -2008,6 +2008,7 @@
       document.body.classList.add('quiz-open');
       this.sayPersona();
       const L = this.L(), fr = this.sayLang() === 'fr', eng = this.sayLang() === 'eng', [q0, q1] = L.q;
+      const plain = eng || p.plain;            // no word-for-word line when it would give the meaning away (or it's English already)
       if (!won) { this.frMiss(p.Id); if (!this.frChallenge) (this.frBatch = this.frBatch || []).push(p.Id); }   // missed: it counts as a mistake (and in practice, for the quiz)
       const Q = L.praise, LOST = L.lost;
       if (this.quipLang !== this.sayLang()) { this.quipBag = null; this.quipLang = this.sayLang(); }
@@ -2028,11 +2029,12 @@
         ${promo}${score}
         <p class="retort fr-praise">${esc(quip)}</p>
         <p class="quote fr-quote">${q0}${esc(p.phrase)}${q1}</p>
-        ${eng ? '' : `<p class="fr-literal">“${esc(p.literal)}”</p>`}
+        ${plain ? '' : `<p class="fr-literal">“${esc(p.literal)}”</p>`}
         ${p.isRepeat ? '<p class="fr-aside"><i class="fa-solid fa-rotate"></i> ${esc(this.W().again)}: a saying you have met before.</p>' : ''}
         <p class="ask">${esc(L.ask)}${eng ? '' : ' <small>What does it mean?</small>'}</p>
         <div class="choices">${opts.map((o, i) => `<button class="btn" data-opt="${i}">${esc(o.t)}</button>`).join('')}</div>`);
-      const said = eng ? [quip, p.phrase] : [quip, p.phrase, p.literal];   // praise, the saying, then word for word (still in its language)
+      // praise, the saying, word for word (in the game's own voice, English words and all), then: what does it mean?
+      const said = plain ? [quip, p.phrase, L.ask] : [quip, p.phrase, p.literal, L.ask];
       this.frSay(this.promoted ? [`${this.W().promo} ${this.W().now} ${R[this.promoted - 1]}.`, ...said] : said);
       const part = $('.sheet-inner');
       part.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => {
@@ -2045,7 +2047,7 @@
         const scene = this.frScene(p);
         const end = this.scrollAdd(`
           <p class="verdict">${esc(verdict)}</p>
-          <p class="gloss"><span class="fr-again">${q0}${esc(p.phrase)}${q1}</span>${eng ? '' : `<span class="lit">“${esc(p.literal)}”, or,</span>`}<b>${esc(eng ? p.meaning : lc1(p.meaning))}</b></p>
+          <p class="gloss"><span class="fr-again">${q0}${esc(p.phrase)}${q1}</span>${plain ? '' : `<span class="lit">“${esc(p.literal)}”, or,</span>`}<b>${esc(plain ? p.meaning : lc1(p.meaning))}</b></p>
           <div class="fr-context">${scene.map(([fr, en]) => `<p class="fr-line"><span class="fr">${esc(fr)}</span>${en && !eng ? `<span class="en">${esc(en)}</span>` : ''}</p>`).join('')}</div>
           <div class="fr-opts">
             ${eng ? '' : '<button class="chip" data-scene-en><i class="fa-solid fa-language"></i><span>Hear it in English</span></button>'}
@@ -2063,8 +2065,9 @@
           if (enBtn) enBtn.classList.toggle('on', en);
           const lines = scene.map(([nat, e]) => en ? [e, 'en-GB'] : [nat, L.voice]);
           // first time: the verdict, the saying, then in English what it says word for word "or" what it means
-          const intro = eng ? [verdict, [p.phrase, L.voice], [p.meaning, L.voice]]
-            : [verdict, [p.phrase, L.voice], [`${p.literal}, or, ${lc1(p.meaning)}`, 'en-GB']];
+          // all in the game's own voice: English is spoken in an English voice only when the scene is switched to English
+          const intro = plain ? [verdict, [p.phrase, L.voice], [p.meaning, L.voice]]
+            : [verdict, [p.phrase, L.voice], [`${p.literal}, or, ${lc1(p.meaning)}`, L.voice]];
           this.frSay(first ? [...intro, ...lines] : lines);
         };
         if (enBtn) enBtn.addEventListener('click', () => speakScene(false, true));

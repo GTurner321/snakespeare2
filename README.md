@@ -1,4 +1,4 @@
-# Phrase Islands (v54) — Snakespeare & Baguettelle
+# Phrase Islands (v56) — Snakespeare & Baguettelle
 
 Trace a hidden line of Shakespeare across an island of letters before the tide takes the shore.
 
@@ -361,3 +361,23 @@ The crosshairs on the bar glide the view back to the snake's head; a second tap 
 - The scroll keeps its top margin when the bar is showing (big text no longer pushes it off the top).
 - No portrait for the sayings games for now (Shakespeare keeps his).
 - Shakespeare's voice: a known man's voice is used where the phone has one; otherwise the pitch goes much deeper.
+
+## v55
+
+- All five sayings games follow one pattern. Question: praise, the saying, word for word, then "What does it mean?" (always spoken).
+  Answer: verdict, the saying, "word for word, or, meaning". All of it in the game's own voice (a French voice reading the
+  English, which is the fun of it); an English voice is heard only when the scene is switched to English.
+- Sayings whose word-for-word version gives the meaning away (it *is* the English idiom, e.g. "Better late than never",
+  "head in the clouds") are shown without it (`plain`, worked out in js/langs.js; a few checked by hand keep theirs).
+  34 meanings that echoed their literal were rewritten as plain explanations.
+- Meaning choices: larger, wrapping, centred; the buttons grow to fit. Other buttons: main words on one line, explanation beneath.
+- Home buttons: a thin outline in the house's colour round the faint flag.
+- Fish & Quips: a new fish for each word (it turns on the spot at the start of each word); earlier words keep a scattering of chips.
+- The Italian game is now **Linguine**: a bowl of pasta with tomato sauce turning on the first square, and one thin strand of
+  linguine wriggling from it, looping on the straights.
+- Snakespeare: the recorded voice clips are back on (assets/voice/*.mp3, named as in lines.csv). Any clip that's missing or
+  won't load is spoken by the device voice instead, so nothing goes silent.
+
+## v56
+
+- The Italian game is renamed **Linguine** (the pasta, with *lingua* inside it).

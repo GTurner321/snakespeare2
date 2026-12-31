@@ -7,7 +7,7 @@
   const SS = (window.SS = window.SS || {});
   const S = (n, phrase, literal, meaning, alts, scenes, origin, english) => ({ Id: 'de' + n, phrase, literal, meaning, alts, scenes, origin, english });
   (SS.SAYINGS = SS.SAYINGS || {}).de = [
-    S(1, "Ich verstehe nur Bahnhof", "I only understand 'station'", "I don't understand a thing",
+    S(1, "Ich verstehe nur Bahnhof", "I only understand 'station'", "It makes no sense to me at all",
       ["I want to go home", "I'm in a hurry", "I'm lost"], [
       [["Verstehst du die Hausaufgaben?", "Do you understand the homework?"], ["Ich verstehe nur Bahnhof.", "It's all Greek to me."]],
       [["Der Techniker erklärt das neue Handy…", "The technician is explaining the new phone…"], ["…und ich verstehe nur Bahnhof.", "…and I don't understand a word."]],
@@ -25,7 +25,7 @@
       [["Er hat das Stoppschild nicht gesehen.", "He didn't see the stop sign."], ["Er hatte wohl Tomaten auf den Augen.", "He must have been blind."]],
       [["Ich finde die Butter nicht.", "I can't find the butter."], ["Sie steht direkt vor dir. Tomaten auf den Augen?", "It's right in front of you. Can't you see?"]]],
       "Perhaps from red, swollen eyes after too little sleep, which see nothing clearly.", "Can't see what's right in front of you"),
-    S(4, "Das ist nicht mein Bier", "That's not my beer", "That's not my problem",
+    S(4, "Das ist nicht mein Bier", "That's not my beer", "That's nothing to do with me",
       ["I don't like that", "That's not my turn", "I didn't order that"], [
       [["Der Drucker ist schon wieder kaputt!", "The printer is broken again!"], ["Das ist nicht mein Bier. Ruf den Techniker.", "Not my problem. Call the technician."]],
       [["Dein Bruder hat sein Zimmer nicht aufgeräumt.", "Your brother hasn't tidied his room."], ["Das ist nicht mein Bier.", "That's not my problem."]],
@@ -61,7 +61,7 @@
       [["Sollen wir um sieben oder um acht gehen?", "Shall we go at seven or eight?"], ["Mir ist das Wurst.", "It's all the same to me."]],
       [["Rot oder blau für dein Zimmer?", "Red or blue for your room?"], ["Ehrlich gesagt: Das ist mir Wurst.", "Honestly: I couldn't care less."]]],
       "A sausage has two identical ends, so it doesn't matter which you start from.", "I don't mind"),
-    S(10, "Auf dem Holzweg sein", "To be on the timber track", "To be on the wrong track",
+    S(10, "Auf dem Holzweg sein", "To be on the timber track", "To be completely mistaken",
       ["To be going for a walk", "To be working very hard", "To be on holiday"], [
       [["Ich glaube, der Gärtner war der Dieb.", "I think the gardener was the thief."], ["Da bist du auf dem Holzweg. Er war im Urlaub.", "You're on the wrong track. He was on holiday."]],
       [["Wenn ich mehr Zucker nehme, wird der Kuchen besser.", "If I use more sugar, the cake will be better."], ["Da bist du auf dem Holzweg.", "You're barking up the wrong tree."]],
@@ -133,7 +133,7 @@
       [["Mit dem Schiedsrichter habe ich noch ein Hühnchen zu rupfen!", "I've got a bone to pick with the referee!"], ["Beruhig dich, es ist nur ein Spiel.", "Calm down, it's only a game."]],
       [["Du hast mein Fahrrad kaputt gemacht.", "You broke my bike."], ["Okay, rupf ruhig dein Hühnchen mit mir.", "OK, go ahead and have it out with me."]]],
       "Plucking a chicken takes a long time; settling an argument can too.", "To have a bone to pick with someone"),
-    S(22, "Sich zum Affen machen", "To make yourself into a monkey", "To make a fool of yourself",
+    S(22, "Sich zum Affen machen", "To make yourself into a monkey", "To look ridiculous in front of others",
       ["To climb very well", "To eat lots of bananas", "To be very cheeky"], [
       [["Er hat im Restaurant laut gesungen.", "He sang loudly in the restaurant."], ["Er hat sich zum Affen gemacht.", "He made a fool of himself."]],
       [["Soll ich auf der Party tanzen?", "Should I dance at the party?"], ["Klar, mach dich ruhig zum Affen!", "Sure, go and make a fool of yourself!"]],
@@ -145,7 +145,7 @@
       [["Wir brauchen eine Riesenparty mit hundert Gästen!", "We need a huge party with a hundred guests!"], ["Lass die Kirche im Dorf.", "Let's keep things in proportion."]],
       [["Wegen einer Fliege rufst du die Feuerwehr?", "You're calling the fire brigade because of a fly?"], ["Okay, okay, die Kirche bleibt im Dorf.", "OK, OK, I'll calm down."]]],
       "Religious processions that went too far, carrying the church's treasures out of the village, were told to stay home.", "Let's not get carried away"),
-    S(24, "Alles in Butter", "Everything in butter", "Everything's fine",
+    S(24, "Alles in Butter", "Everything in butter", "All is well, no problems",
       ["It's all very rich", "Everything's slippery", "It's all gone wrong"], [
       [["Wie geht's dir nach dem Umzug?", "How are you after the move?"], ["Alles in Butter!", "All good!"]],
       [["Ist das Auto wieder repariert?", "Is the car repaired again?"], ["Ja, alles in Butter.", "Yes, everything's fine."]],
@@ -175,7 +175,7 @@
       [["Der Bäcker hat schon um vier Uhr angefangen.", "The baker started at four."], ["Morgenstund hat Gold im Mund.", "The early bird catches the worm."]],
       [["Steh auf! Morgenstund hat Gold im Mund!", "Get up! The early bird catches the worm!"], ["Und Abendstund hat Schlaf im Mund.", "And the evening hour has sleep in its mouth."]]],
       "From a Latin saying, 'Aurora habet aurum in ore': the dawn has gold in its mouth.", "The early bird catches the worm"),
-    S(29, "Übung macht den Meister", "Practice makes the master", "Practice makes perfect",
+    S(29, "Übung macht den Meister", "Practice makes the master", "You get good at something by doing it again and again",
       ["Masters never practise", "A good teacher is everything", "Work smarter, not harder"], [
       [["Ich kann immer noch nicht jonglieren.", "I still can't juggle."], ["Übung macht den Meister.", "Practice makes perfect."]],
       [["Mein erstes Brot sah aus wie ein Stein.", "My first loaf looked like a stone."], ["Übung macht den Meister!", "Practice makes perfect!"]],
@@ -451,7 +451,7 @@
       [["Am Sonntag schlafe ich bis in die Puppen.", "On Sundays I sleep in really late."], ["Ich auch.", "Me too."]],
       [["Die Nachbarn haben bis in die Puppen Musik gehört.", "The neighbours played music until the small hours."], ["Ich habe kein Auge zugemacht.", "I didn't sleep a wink."]]],
       "Berliners in the 1700s walked out to the statues, nicknamed 'Puppen', in the Tiergarten park, a long way from town.", "Till all hours"),
-    S(75, "Dumm wie Bohnenstroh", "As stupid as bean straw", "Very stupid",
+    S(75, "Dumm wie Bohnenstroh", "As stupid as bean straw", "Not at all bright",
       ["Very thin", "Very cheap", "Very dry"], [
       [["Er hat Salz statt Zucker in den Kuchen getan.", "He put salt instead of sugar in the cake."], ["Dumm wie Bohnenstroh!", "Thick as two short planks!"]],
       [["Der Dieb hat seinen Ausweis am Tatort vergessen.", "The thief left his ID at the scene."], ["Dumm wie Bohnenstroh.", "Not the sharpest tool in the box."]],
@@ -493,7 +493,7 @@
       [["Die neue Brücke kostet immer mehr.", "The new bridge keeps costing more."], ["Ein Fass ohne Boden.", "A bottomless pit."]],
       [["Mein Sohn isst den ganzen Kühlschrank leer.", "My son empties the whole fridge."], ["Teenager sind ein Fass ohne Boden.", "Teenagers are bottomless pits."]]],
       "From Greek myth: the Danaids were condemned to fill a barrel with holes in its bottom, for ever.", "A bottomless pit"),
-    S(82, "Mein Name ist Hase, ich weiß von nichts", "My name is Hare, I know nothing", "Don't ask me, I know nothing about it",
+    S(82, "Mein Name ist Hase, ich weiß von nichts", "My name is Hare, I know nothing", "I'm keeping out of it, so don't ask",
       ["I'm very shy", "I'm a fast runner", "I'm new here"], [
       [["Wer hat die Schokolade gegessen?", "Who ate the chocolate?"], ["Mein Name ist Hase, ich weiß von nichts.", "Don't look at me, I know nothing."]],
       [["Wo ist die Fernbedienung?", "Where's the remote?"], ["Mein Name ist Hase…", "No idea…"]],
@@ -517,7 +517,7 @@
       [["Oma sammelt jede Münze in einem Glas.", "Grandma collects every coin in a jar."], ["Wer den Pfennig nicht ehrt…", "Look after the pennies…"]],
       [["Warum hebst du die Münze auf?", "Why are you picking up the coin?"], ["Wer den Pfennig nicht ehrt, ist des Talers nicht wert.", "Take care of the pennies and the pounds take care of themselves."]]],
       "The Pfennig was the smallest coin, the Taler a big silver one; the Taler gave the dollar its name.", "Look after the pennies and the pounds look after themselves"),
-    S(86, "Sich einen Ast lachen", "To laugh yourself a branch", "To laugh yourself silly",
+    S(86, "Sich einen Ast lachen", "To laugh yourself a branch", "To be in fits of giggles",
       ["To climb a tree", "To laugh at someone", "To pretend to laugh"], [
       [["Hast du den Film gesehen?", "Have you seen the film?"], ["Ja, ich habe mich einen Ast gelacht!", "Yes, I nearly died laughing!"]],
       [["Papa ist beim Tanzen umgefallen.", "Dad fell over while dancing."], ["Alle haben sich einen Ast gelacht.", "Everyone was in stitches."]],
@@ -553,7 +553,7 @@
       [["Ich habe die Weisheit auch nicht mit Löffeln gegessen…", "I'm no genius either…"], ["…aber das hier ist einfach.", "…but this is easy."]],
       [["Wer hat den Zucker in den Kühlschrank gestellt?", "Who put the sugar in the fridge?"], ["Jemand, der die Weisheit nicht mit Löffeln gegessen hat.", "Someone who's not too clever."]]],
       "A comic image: some lucky people seem to have spooned up wisdom by the bowlful.", "Not the sharpest knife in the drawer"),
-    S(92, "Wie die Made im Speck leben", "To live like the maggot in the bacon", "To live in luxury",
+    S(92, "Wie die Made im Speck leben", "To live like the maggot in the bacon", "To be pampered with every comfort",
       ["To live in a dirty house", "To be lazy", "To eat too much meat"], [
       [["Seit er reich ist, lebt er wie die Made im Speck.", "Since he got rich, he's been living the life of Riley."], ["Mit Pool und Koch.", "With a pool and a chef."]],
       [["Unsere Katze lebt wie die Made im Speck.", "Our cat lives in the lap of luxury."], ["Drei Mahlzeiten und ein Sofa.", "Three meals and a sofa."]],
@@ -589,7 +589,7 @@
       [["Schnee im August? Willst du mich auf den Arm nehmen?", "Snow in August? Are you kidding me?"], ["Doch, schau raus!", "Really, look outside!"]],
       [["Er nimmt alle gern auf den Arm.", "He loves teasing everyone."], ["Ein Spaßvogel.", "A joker."]]],
       "You carry a little child on your arm; treating a grown-up like one is having them on.", "To pull someone's leg"),
-    S(98, "Eine Schnapsidee", "A schnapps idea", "A crazy idea",
+    S(98, "Eine Schnapsidee", "A schnapps idea", "A daft plan that will never work",
       ["A good plan", "A drinking game", "A sudden inspiration"], [
       [["Lass uns im Winter zelten!", "Let's go camping in winter!"], ["Was für eine Schnapsidee!", "What a crazy idea!"]],
       [["Die Fahrt mit dem Tretboot nach Dänemark war eine Schnapsidee.", "The pedalo trip to Denmark was a mad idea."], ["Aber lustig.", "But fun."]],
@@ -625,7 +625,7 @@
       [["Das Hotel liegt, wo sich Fuchs und Hase gute Nacht sagen.", "The hotel is out in the sticks."], ["Herrlich ruhig.", "Wonderfully quiet."]],
       [["Kein Bus, kein Laden, nichts.", "No bus, no shop, nothing."], ["Da sagen sich Fuchs und Hase gute Nacht.", "Middle of nowhere."]]],
       "So far from people that only wild animals are left to wish each other good night.", "In the back of beyond"),
-    S(104, "Alter Schwede!", "Old Swede!", "Wow! (or: my old mate!)",
+    S(104, "Alter Schwede!", "Old Swede!", "Wow! (or a hearty hello to a friend)",
       ["Go away!", "How old are you?", "Bless you!"], [
       [["Alter Schwede! Was für ein Auto!", "Wow! What a car!"], ["Gefällt's dir?", "Do you like it?"]],
       [["Alter Schwede, lange nicht gesehen!", "Well, old mate, long time no see!"], ["Zehn Jahre!", "Ten years!"]],

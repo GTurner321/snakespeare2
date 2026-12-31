@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PHRASE ISLANDS — lang/it.js · Gran Proverbio (Italian sayings)
+   PHRASE ISLANDS — lang/it.js · Linguine (Italian sayings)
    Each: phrase, literal, meaning, alts (wrong meanings), scenes ([Italian, English] lines), origin, english.
    Levels of eight follow the order here (easiest first); see langs.js.
    ========================================================================== */
@@ -139,7 +139,7 @@
       [["Questo ristorante sembra brutto.", "This restaurant looks shabby."], ["L'abito non fa il monaco. Assaggia la pasta!", "Don't judge a book by its cover. Taste the pasta!"]],
       [["Ha un vestito elegantissimo, ma è maleducato.", "He has a very smart suit, but he's rude."], ["L'abito non fa il monaco.", "Clothes don't make the man."]]],
       "The same medieval saying as in French: wearing a monk's habit doesn't make you a monk.", "Don't judge a book by its cover"),
-    S(23, "Meglio tardi che mai", "Better late than never", "Better late than never",
+    S(23, "Meglio tardi che mai", "Better late than never", "Doing it late beats not doing it at all",
       ["Never put off till tomorrow", "Slow and steady wins the race", "There's no rush"], [
       [["Finalmente sei arrivato! La cena è fredda.", "You've finally arrived! Dinner's cold."], ["Meglio tardi che mai.", "Better late than never."]],
       [["Mio padre impara a nuotare a settant'anni.", "My dad is learning to swim at seventy."], ["Meglio tardi che mai.", "Better late than never."]],
@@ -211,7 +211,7 @@
       [["Un'auto nuova a metà prezzo?", "A new car at half price?"], ["Gatta ci cova.", "I smell a rat."]],
       [["Il capo è stranamente gentile oggi.", "The boss is strangely nice today."], ["Mmh, gatta ci cova.", "Hmm, something's going on."]]],
       "A cat sitting very still may be hiding something underneath it.", "I smell a rat"),
-    S(35, "Non è farina del tuo sacco", "It's not flour from your own sack", "It's not your own work",
+    S(35, "Non è farina del tuo sacco", "It's not flour from your own sack", "Someone else did it for you",
       ["It's not your business", "It's not good enough", "You're not a baker"], [
       [["Ecco il mio tema!", "Here's my essay!"], ["Bello, ma non è farina del tuo sacco.", "Nice, but it's not your own work."]],
       [["Questa idea è geniale!", "This idea is brilliant!"], ["Confessa, non è farina del tuo sacco.", "Come on, you didn't think of that."]],
@@ -337,7 +337,7 @@
       [["Senza Marco non so cosa farei.", "I don't know what I'd do without Marco."], ["È il tuo braccio destro.", "He's your right-hand man."]],
       [["Mia figlia in cucina è il mio braccio destro.", "In the kitchen my daughter is my right hand."], ["Che brava!", "How good of her!"]]],
       "The right arm does most of the work for most people.", "To be someone's right-hand man"),
-    S(56, "Toccare ferro", "To touch iron", "To touch wood, for luck",
+    S(56, "Toccare ferro", "To touch iron", "Said to keep bad luck away",
       ["To do metalwork", "To be very strong", "To get an electric shock"], [
       [["Non sono mai stato malato quest'anno.", "I haven't been ill once this year."], ["Tocca ferro!", "Touch wood!"]],
       [["Speriamo che non piova al matrimonio.", "Let's hope it doesn't rain at the wedding."], ["Tocchiamo ferro.", "Fingers crossed."]],
@@ -433,7 +433,7 @@
       [["Il nostro cane è un pezzo di pane con i bambini.", "Our dog is a big softie with the children."], ["Che tenero.", "How sweet."]],
       [["Sembra severo ma è un pezzo di pane.", "He seems strict but he's a gentle soul."], ["Lo so.", "I know."]]],
       "Bread is simple, soft and good, and everyone needs it.", "As good as gold"),
-    S(72, "Fare lo gnorri", "To play the gnorri", "To play dumb",
+    S(72, "Fare lo gnorri", "To play the gnorri", "To pretend to know nothing",
       ["To be rude", "To be a clown", "To fall asleep"], [
       [["Chi ha mangiato la torta?", "Who ate the cake?"], ["Non fare lo gnorri, hai la crema sul naso!", "Don't play dumb, you've got cream on your nose!"]],
       [["Quando chiedo dei soldi fa lo gnorri.", "When I ask about the money, he plays innocent."], ["Classico.", "Classic."]],
@@ -463,7 +463,7 @@
       [["Mamma e papà litigano e io sono tra l'incudine e il martello.", "Mum and Dad are arguing and I'm caught in the middle."], ["Che situazione.", "What a situation."]],
       [["Pagare o rischiare la multa?", "Pay or risk the fine?"], ["Tra l'incudine e il martello.", "Damned if you do, damned if you don't."]]],
       "Whatever lies between a smith's hammer and anvil gets hammered.", "Between a rock and a hard place"),
-    S(77, "Essere nato con la camicia", "To be born with a shirt on", "To be born lucky",
+    S(77, "Essere nato con la camicia", "To be born with a shirt on", "To have always been lucky",
       ["To be born rich", "To be well dressed", "To be born early"], [
       [["Ha vinto la lotteria due volte.", "He won the lottery twice."], ["È nato con la camicia.", "He was born lucky."]],
       [["L'incidente e non si è fatto niente?", "The accident and he wasn't hurt?"], ["È proprio nato con la camicia.", "He really was born under a lucky star."]],
@@ -541,7 +541,7 @@
       [["Arriva sempre tardi e oggi il capo lo ha visto.", "He's always late and today the boss saw him."], ["Tanto va la gatta al lardo che ci lascia lo zampino.", "His luck ran out."]],
       [["Ruba sempre i biscotti, prima o poi…", "He's always stealing biscuits, sooner or later…"], ["…ci lascerà lo zampino!", "…he'll get caught!"]]],
       "A cat that keeps stealing from the larder will one day get its paw caught.", "The pitcher goes to the well once too often"),
-    S(90, "Conosco i miei polli", "I know my chickens", "I know exactly what these people are like",
+    S(90, "Conosco i miei polli", "I know my chickens", "Nothing they do surprises me",
       ["I'm a farmer", "I like chicken", "I'm a good cook"], [
       [["Pensi che i ragazzi faranno i compiti?", "Do you think the kids will do their homework?"], ["Conosco i miei polli: no.", "I know them too well: no."]],
       [["I miei studenti diranno che il cane ha mangiato il quaderno.", "My students will say the dog ate their exercise book."], ["Conosci i tuoi polli!", "You know your lot!"]],
@@ -595,7 +595,7 @@
       [["Tutti hanno avuto il regalo tranne me.", "Everyone got a present except me."], ["Sei rimasto a bocca asciutta?", "You missed out?"]],
       [["Al buffet sono arrivato tardi e sono rimasto a bocca asciutta.", "I got to the buffet late and there was nothing left."], ["Peccato.", "Shame."]]],
       "Like someone who arrives too late to the table and gets nothing to eat or drink.", "To miss out"),
-    S(99, "Andare a letto con le galline", "To go to bed with the hens", "To go to bed very early",
+    S(99, "Andare a letto con le galline", "To go to bed with the hens", "To be asleep early in the evening",
       ["To live on a farm", "To sleep badly", "To be lazy"], [
       [["Sono solo le otto e già dormi?", "It's only eight and you're asleep already?"], ["Vado a letto con le galline.", "I go to bed with the chickens."]],
       [["Il nonno va a letto con le galline.", "Grandpa goes to bed at sunset."], ["E si alza alle cinque.", "And gets up at five."]],
@@ -613,7 +613,7 @@
       [["Lui ama la montagna, lei il mare.", "He loves the mountains, she loves the sea."], ["Come il diavolo e l'acqua santa.", "Total opposites."]],
       [["Quei due gatti sono come il diavolo e l'acqua santa.", "Those two cats are like oil and water."], ["Litigano sempre.", "They always fight."]]],
       "The devil is said to flee from holy water; the two can never mix.", "Like chalk and cheese"),
-    S(102, "Non capire un tubo", "Not to understand a pipe", "Not to understand a thing",
+    S(102, "Non capire un tubo", "Not to understand a pipe", "To be totally confused",
       ["To be bad at plumbing", "To be lost", "To be bored"], [
       [["Hai capito la lezione di fisica?", "Did you understand the physics lesson?"], ["Non ho capito un tubo.", "I didn't understand a thing."]],
       [["Il manuale è in giapponese.", "The manual is in Japanese."], ["Non si capisce un tubo.", "You can't make head or tail of it."]],

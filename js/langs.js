@@ -5,7 +5,7 @@
      fr  Baguettelle     French sayings     a baguette
      de  Sprichwurst     German sayings     a bratwurst with ketchup and mustard
      es  Dichorizo       Spanish sayings    a chorizo, with the odd slice
-     it  Gran Proverbio  Italian sayings    a red racing car trailing the flag
+     it  Linguine        Italian sayings    a bowl of pasta turning on the first square, one strand of linguine wriggling out
    Each has 12 levels of 8, then a bonus level of 8 (level 13), then the endless Grand Tour.
    SS.LANGS holds each game's name, colours, voice and the words its host uses.
    ========================================================================== */
@@ -64,6 +64,18 @@
     const top = Math.max(...SS.SAYINGS[l].filter(p => !p.bonus).map(p => p.level || 1));
     if (SS.SAYINGS[l].some(p => p.bonus)) { SS.SAYINGS[l].forEach(p => { if (p.bonus) p.level = top + 1; }); RANKS[l] = RANKS[l].slice(0, top).concat(BONUS[l]); }
   });
+  // A word-for-word version that is itself the English idiom ("Better late than never", "Head in the clouds"), or close
+  // to the meaning, would give the answer away: those sayings are shown without it (p.plain), in the question and the answer.
+  // A saying can set plain: true or plain: false itself to override this.
+  const STOP = new Set("a an the to be is it of in on and or you your one s are with for at by its that this not no".split(' '));
+  const words = t => (t || '').toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).map(w => w.replace(/'s$/, '')).filter(w => w && !STOP.has(w));
+  const sim = (a, b) => { const A = new Set(words(a)), B = new Set(words(b)); if (!A.size || !B.size) return 0; let n = 0; A.forEach(w => { if (B.has(w)) n++; }); return n / Math.min(A.size, B.size); };
+  const KEEP = new Set(['fr72', 'de22', 'de60', 'de69', 'es79', 'es80', 'es99']);   // checked by hand: the literal doesn't give it away
+  ['fr', 'de', 'es', 'it'].forEach(l => SS.SAYINGS[l].forEach(p => {
+    if (KEEP.has(p.Id)) p.plain = false;
+    if (p.plain === undefined) p.plain = sim(p.literal, p.english) >= 0.6 || sim(p.literal, p.meaning) >= 0.6;
+  }));
+  SS.SAYINGS.eng.forEach(p => { p.plain = true; });
   SS.LANG_WORDS = W; SS.LANG_RANKS = RANKS;
 
   // each game: name, title colours, the piece, voice, quote marks, and the host's words
@@ -85,7 +97,7 @@
       praise: ['¡Muy bien!', '¡Genial!', '¡Estupendo!', '¡Perfecto!', '¡Olé!', '¡Fenomenal!', '¡Bravo!', '¡Qué bien!', '¡Fantástico!', '¡Bien hecho!'],
       right: ['¡Exacto!', '¡Correcto!', '¡Eso es!', '¡Así es!'], wrong: ['Pues no.', '¡Qué va!', 'Casi… pero no.', 'Lo siento, no.'],
       lost: ['¡Qué pena! El mar fue más rápido.', '¡Ay, la marea! Aquí está el dicho.', 'No pasa nada. Aquí está.'] },
-    it: { name: 'Gran Proverbio', lang: 'Italian', voice: 'it-IT', piece: 'car', tiles: ['#7aa684', '#f6f0e0', '#c26d6a'], ink: ['#fdf8e8', '#3f5444', '#fdf8e8'],
+    it: { name: 'Linguine', lang: 'Italian', voice: 'it-IT', piece: 'pasta', tiles: ['#7aa684', '#f6f0e0', '#c26d6a'], ink: ['#fdf8e8', '#3f5444', '#fdf8e8'],
       q: ['«', '»'], ask: 'Che cosa vuol dire?', go: 'Andiamo!',
       praise: ['Bravo!', 'Benissimo!', 'Ottimo!', 'Perfetto!', 'Fantastico!', 'Bello!', 'Magnifico!', 'Grande!', 'Bene!', 'Splendido!'],
       right: ['Esatto!', 'Giusto!', 'Proprio così!', 'Corretto!'], wrong: ['Purtroppo no.', 'Sbagliato!', 'Quasi… ma no.', 'Eh no!'],

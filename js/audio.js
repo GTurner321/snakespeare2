@@ -225,7 +225,7 @@
         [64, 1], [67, 1], [72, 1], [72, 2], [71, 1], [69, 1], [67, 1], [65, 1], [64, 1], [62, 1], [60, 3]],
       bass: [C3, C3, C3, C3, G2, G2, G2, G2, C3, C3, G2, C3]
     },
-    // Italian songs (Gran Proverbio)
+    // Italian songs (Linguine)
     funiculi: {
       name: 'Funiculì, funiculà', family: 'it', beat: 0.26, bar: 4, pickup: [],
       melody: [

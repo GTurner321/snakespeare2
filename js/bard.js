@@ -110,8 +110,9 @@
     }
 
     play(key, my) {
-      // the recorded clips are resting: Shakespeare speaks with the device's English voice, slow and deep
+      // Shakespeare's recorded clip; if it isn't there (or won't load), the device's English voice says the line instead
       if (!RECORDED) return this.playTTS(key, my);
+      const fallback = () => this.playTTS(key, my);
       return new Promise(res => {
         const a = this.player();
         a.pause(); a.muted = false;
@@ -120,18 +121,19 @@
         let started = false, done = false, onTime = () => {};
         const off = () => { a.removeEventListener('ended', onEnd); a.removeEventListener('error', onErr); a.removeEventListener('timeupdate', onTime); };
         const end = ok => { if (done) return; done = true; off(); if (this.finish === end) this.finish = null; res(ok); };
-        const onEnd = () => end(true), onErr = () => end(false);
+        const toTTS = () => { if (done) return; done = true; off(); a.pause(); if (this.finish === end) this.finish = null; fallback().then(res); };
+        const onEnd = () => end(true), onErr = () => (started ? end(false) : toTTS());
         this.finish = end;
         a.addEventListener('ended', onEnd);
         a.addEventListener('error', onErr);
         a.play().then(() => {
           started = true;
           if (my === this.token) { this.setSpeaking(true); if (this.onStart) { this.onStart(); this.onStart = null; } }
-        }).catch(() => end(false));
+        }).catch(() => toTTS());
         // clips end with a little silence: move on to the next one just before it, so lines follow closely
         onTime = () => { if (a.duration && a.duration - a.currentTime < 0.22) { a.removeEventListener('timeupdate', onTime); end(true); } };
         a.addEventListener('timeupdate', onTime);
-        setTimeout(() => { if (!started && !done) { a.pause(); end(false); } }, 8000);
+        setTimeout(() => { if (!started && !done) toTTS(); }, 8000);
       });
     }
 
@@ -203,7 +205,7 @@
     en: ['Serena', 'Kate', 'Stephanie', 'Martha', 'Google UK English Female', 'Libby', 'Sonia', 'Hazel', 'Susan', 'Maisie', 'Fiona', 'Moira', 'Karen', 'Samantha', 'Zira']
   };
   // Shakespeare's voice: a man's voice at normal speed, a little deeper than usual; British men first, then any English man
-  const RECORDED = false;                  // true: use the ElevenLabs clips in assets/voice/ again
+  const RECORDED = true;                   // Shakespeare's recorded clips (assets/voice/*.mp3); any clip missing falls back to the device voice
   const BARD_RATE = 1, BARD_PITCH = 0.85, BARD_PITCH_DEEP = 0.62;
   const MEN = { en: ['Daniel', 'Arthur', 'Oliver', 'Google UK English Male', 'Ryan', 'George', 'Thomas', 'Alfie', 'Malcolm', 'Gordon',
     'gb-x-rjs', 'gb-x-gbb', 'gb-x-gbd', 'Aaron', 'Fred', 'Alex', 'Tom', 'Evan', 'Nathan', 'Rishi', 'Lee', 'David', 'Mark', 'Guy', 'Christopher', 'Eric', 'Brian',
